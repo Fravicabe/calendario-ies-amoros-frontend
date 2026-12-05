@@ -50,6 +50,13 @@ Aplicación de una sola página en React 19 con Vite y TypeScript estricto, desp
 | Mi curso: alumnos, invitaciones, delegados | Profesorado, tutores | P4, P6 |
 | Panel de administración: cursos, asignaturas, profesores, límites | Administración | P7 |
 | Preferencias: idioma, enlace iCal | Todos | RF-06, RF-07 |
+| Calendario escolar: revisar festivos, vacaciones y días de libre disposición | Administración | P8, RF-08 |
+
+## Festivos y carga por día
+
+- Los días no lectivos se pintan con su nombre escrito ("Inmaculada Concepción", "Vacaciones de Navidad") y un fondo distinto, nunca solo con color.
+- Un día con 2 exámenes, o con 3 elementos entre exámenes y entregas, lleva la etiqueta "Día cargado".
+- Al guardar un examen o una entrega, la interfaz gestiona los avisos `WORKLOAD_LIMIT_EXCEEDED` y `NON_LECTIVE_DAY` con un diálogo que ofrece "Elegir otra fecha" o "Guardar igualmente".
 
 ## Panel de administración para personas no técnicas (P7)
 
