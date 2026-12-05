@@ -38,6 +38,8 @@ description: "Tareas del frontend para la especificación 001"
 - [ ] T016 🅾 [P7] `src/features/admin/`: panel con una tarea por pantalla, botones de al menos 48 px, texto de 18 px, asistentes con "Paso 2 de 3" y botón "Deshacer" durante 10 segundos.
 - [ ] T017 🆂 [P4] `src/features/course-admin/`: alumnos del curso, invitaciones y delegados.
 - [ ] T018 🆂 [P7] Prueba de uso con una persona de jefatura y ajustes. **Requiere al usuario.**
+- [ ] T034 [P] 🆂 [P8] Tests E2E del calendario escolar en el panel: revisar festivos, añadir un día de libre disposición y deshacerlo.
+- [ ] T035 🆂 [P8] `src/features/admin/school-calendar`: pantalla "Calendario escolar" con la lista de días no lectivos, sus nombres en los tres idiomas y botón "Deshacer".
 
 ## Fase 4: P1 y P2, calendario 🎯 MVP
 
@@ -53,6 +55,8 @@ description: "Tareas del frontend para la especificación 001"
 
 - [ ] T024 [P] 🆂 [P3] Tests E2E del aviso de sobrecarga y de la vista de carga.
 - [ ] T025 🆂 [P3] `src/features/workload/`: cuadrícula por semanas con escala de colores y texto alternativo, y diálogo de aviso al guardar un examen.
+- [ ] T036 [P] 🆂 [P3][P8] Tests E2E de la etiqueta "Día cargado", de los días no lectivos con su nombre y del aviso `NON_LECTIVE_DAY`.
+- [ ] T037 🆂 [P3][P8] Pintar los festivos y vacaciones en el calendario y en la vista de carga, y gestionar los avisos de límite y de día no lectivo con un diálogo "Elegir otra fecha" o "Guardar igualmente".
 
 ## Fase 6: P5 y P6, notas
 
@@ -72,4 +76,5 @@ description: "Tareas del frontend para la especificación 001"
 
 - Fase 1 bloquea todo. Fase 2 bloquea las fases 3 a 7.
 - Las fases del frontend siguen a las del backend; entre ambos, el contrato `openapi.json` es el único punto de acuerdo.
+- T034 a T037 se hacen en las fases 3 y 5 y dependen de las tareas T041 a T044 del backend.
 - Tareas que requieren al usuario: T004, T008, T018.
