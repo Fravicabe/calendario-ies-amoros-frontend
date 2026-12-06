@@ -46,6 +46,16 @@ export default defineConfig(
           selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
           message: 'No se permite dangerouslySetInnerHTML (riesgo de XSS).',
         },
+        // Todo el texto visible pasa por i18next (castellano, valenciano e inglés).
+        {
+          selector: 'JSXText[value=/[^\\s]/]',
+          message: 'Texto literal en un componente: usa t() de react-i18next.',
+        },
+        {
+          selector:
+            'JSXAttribute[name.name=/^(aria-label|aria-description|title|alt|placeholder)$/] > Literal',
+          message: 'Texto literal en un atributo: usa t() de react-i18next.',
+        },
       ],
     },
   },

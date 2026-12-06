@@ -17,7 +17,7 @@ description: "Tareas del frontend para la especificación 001"
 - [x] T003 [P] 🆂 Vitest, Testing Library y MSW en `tests/mocks/`, con datos inventados.
 - [x] T004 🆂 `.github/workflows/ci.yml` (lint, tipos, tests con cobertura del 80 %, build con presupuesto de 200 KB de JavaScript inicial, `npm audit`), más CodeQL, Dependency Review y Dependabot. Después, el usuario añade el check de CI al ruleset de `main`.
 - [x] T005 🅾 `vercel.json`: rewrite de `/api/*` al backend y cabeceras de seguridad (CSP `script-src 'self'`, HSTS, `frame-ancestors 'none'`, `Referrer-Policy`).
-- [ ] T006 🆂 `src/i18n/`: i18next con `es`, `ca-valencia` y `en`, selector de idioma y una regla de lint que prohíbe texto literal en componentes.
+- [x] T006 🆂 `src/i18n/`: i18next con `es`, `ca-valencia` y `en`, selector de idioma y una regla de lint que prohíbe texto literal en componentes.
 - [ ] T007 [P] 🆂 `src/styles/`: variables CSS de la identidad visual sacadas de la web del IES Hermanos Amorós y comprobación automática de contraste 4,5:1.
 - [ ] T008 🆂 Desplegar a Vercel (proyecto del usuario). **Requiere acciones del usuario.**
 
