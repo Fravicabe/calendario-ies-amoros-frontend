@@ -123,6 +123,7 @@
     "INVALID_SETUP_SECRET": "La clave de configuración no es correcta.",
     "SETUP_DONE": "La aplicación ya tiene una cuenta de administración. Inicia sesión con ella.",
     "SETUP_DISABLED": "La primera configuración no está activada en el servidor.",
+    "LAST_ADMIN": "Es la última cuenta de administración activa. Invita antes a otra persona y espera a que active su cuenta.",
     "UNKNOWN": "Algo ha fallado. Vuelve a intentarlo en un momento."
   },
   "theme": {
@@ -155,6 +156,10 @@
       "schoolCalendar": {
         "title": "Calendario escolar",
         "text": "Festivos, vacaciones y días de libre disposición del curso."
+      },
+      "admins": {
+        "title": "Administración",
+        "text": "Quién puede usar este panel. Desde aquí se invita a otra persona y se cede la administración."
       }
     },
     "courses": {
@@ -378,6 +383,39 @@
       },
       "submit": "Añadir el día",
       "cancel": "Cancelar y volver al calendario escolar"
+    },
+    "admins": {
+      "title": "Administración",
+      "intro": "Las personas que pueden usar este panel. Para ceder la administración, invita a otra persona; cuando haya activado su cuenta, retira la tuya.",
+      "add": "Invitar a otra persona",
+      "you": "(tú)",
+      "remove": "Retirar",
+      "removeSelf": "Retirar mi cuenta",
+      "removed": "Cuenta de {{name}} retirada.",
+      "confirmRemove": "¿Retirar a {{name}} de la administración?",
+      "confirmRemoveSelfTitle": "¿Retirar tu cuenta de administración?",
+      "confirmRemoveButton": "Sí, retirarla",
+      "confirmRemoveActive": "Dejará de tener acceso al panel y se cerrará su sesión.",
+      "confirmRemoveInvited": "Su invitación dejará de valer.",
+      "confirmRemoveSelf": "Dejarás de tener acceso y se cerrará tu sesión. Hazlo solo cuando la otra persona ya haya entrado con su cuenta."
+    },
+    "newAdmin": {
+      "title": "Invitar a otra persona",
+      "intro": "Le enviaremos una invitación al correo del centro. Podrá hacer lo mismo que tú en este panel.",
+      "fields": {
+        "name": "Nombre y apellidos",
+        "email": "Correo del centro",
+        "locale": "Idioma de la invitación"
+      },
+      "hints": {
+        "email": "Tiene que terminar en @edu.gva.es"
+      },
+      "errors": {
+        "name": "Escribe el nombre.",
+        "email": "Escribe un correo que termine en @edu.gva.es."
+      },
+      "submit": "Invitar y enviar la invitación",
+      "cancel": "Cancelar y volver a la administración"
     }
   },
   "invitation": {
@@ -479,12 +517,12 @@
     "hints": {
       "secret": "La que pusiste en SETUP_SECRET al configurar el servidor en Vercel.",
       "name": "Como lo verá el profesorado. Por ejemplo: Jefatura de Estudios",
-      "email": "Tiene que terminar en @edu.gva.es."
+      "email": "Normalmente termina en @edu.gva.es. Si eres el alumno que mantiene la aplicación, puedes usar tu correo @alu.edu.gva.es de forma provisional y cederla después desde el panel."
     },
     "errors": {
       "secret": "Escribe la clave de configuración.",
       "name": "Escribe tu nombre.",
-      "email": "Escribe un correo que termine en @edu.gva.es."
+      "email": "Escribe un correo del centro: @edu.gva.es o @alu.edu.gva.es."
     },
     "submit": "Crear la cuenta",
     "done": {

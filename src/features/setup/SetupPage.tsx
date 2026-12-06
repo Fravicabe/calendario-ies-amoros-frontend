@@ -10,7 +10,7 @@ import { Notice } from '../../components/Notice';
 import { PasswordField } from '../../components/PasswordField';
 import { TextField } from '../../components/TextField';
 import { isLanguage, LANGUAGES, type Language } from '../../i18n';
-import { STAFF_EMAIL } from '../auth/validation';
+import { STAFF_EMAIL, STUDENT_EMAIL } from '../auth/validation';
 import '../auth/auth.css';
 
 interface Errors {
@@ -53,7 +53,11 @@ export function SetupPage() {
     const next: Errors = {};
     if (!secret) next.secret = t('setup.errors.secret');
     if (!name.trim()) next.name = t('setup.errors.name');
-    if (!STAFF_EMAIL.test(email.trim().toLowerCase())) next.email = t('setup.errors.email');
+    const normalized = email.trim().toLowerCase();
+    // La primera cuenta puede ser de alumnado: quien mantiene la app la cede después.
+    if (!STAFF_EMAIL.test(normalized) && !STUDENT_EMAIL.test(normalized)) {
+      next.email = t('setup.errors.email');
+    }
     setErrors(next);
     if (next.secret || next.name || next.email) return;
     create.mutate();

@@ -63,4 +63,12 @@ export const adminRoutes: RouteObject[] = [
       Component: (await import('./school-calendar/AddNonLectiveDayPage')).AddNonLectiveDayPage,
     }),
   },
+  {
+    path: 'administracion',
+    lazy: async () => ({ Component: (await import('./admins/AdminsPage')).AdminsPage }),
+  },
+  {
+    path: 'administracion/nueva',
+    lazy: async () => ({ Component: (await import('./admins/NewAdminPage')).NewAdminPage }),
+  },
 ];

@@ -8,6 +8,7 @@ const SECTIONS = [
   { to: '/admin/asignaturas', key: 'subjects' },
   { to: '/admin/calendario-escolar', key: 'schoolCalendar' },
   { to: '/admin/limites', key: 'limits' },
+  { to: '/admin/administracion', key: 'admins' },
 ] as const;
 
 /** Portada del panel: una tarea por pantalla, cada una explicada en una frase. */
