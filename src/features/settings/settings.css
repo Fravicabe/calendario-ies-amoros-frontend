@@ -1,0 +1,43 @@
+/* Ajustes: «Añadir a mi calendario» */
+.settings-section {
+  margin-block: var(--space-6);
+}
+
+.settings-ical__privacy {
+  color: var(--color-text-muted);
+}
+
+.settings-ical__link {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 40rem;
+}
+
+.settings-ical__link .field__input {
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+
+.settings-ical__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+
+.settings-ical__help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.settings-ical__status:empty {
+  display: none;
+}
+
+.settings-ical__status {
+  font-weight: 600;
+}
+
+.settings-ical__actions a.btn {
+  text-decoration: none;
+}

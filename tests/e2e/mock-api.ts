@@ -396,6 +396,15 @@ export async function mockApi(
       limits = limitsHistory.pop() ?? limits;
       return json(route, 200, settings());
     }
+    if (path === '/ical/token') {
+      if (request.method() === 'POST') {
+        return json(route, 201, {
+          url: `https://calendario.example.test/api/v1/ical/${'e'.repeat(64)}.ics`,
+        });
+      }
+      if (request.method() === 'DELETE') return route.fulfill({ status: 204 });
+      return json(route, 200, { active: false });
+    }
     if (path === '/school-calendar') {
       const asked = new URL(request.url()).searchParams.get('academicYear');
       if (asked !== schoolYear) {

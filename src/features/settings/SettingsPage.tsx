@@ -2,8 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePageTitle } from '../../app/usePageTitle';
 import { ThemeSelector } from '../../theme/ThemeSelector';
+import { IcalSection } from './IcalSection';
+import './settings.css';
 
-// El idioma y el enlace iCal llegan en T029.
+/** Ajustes de la cuenta: apariencia, «Añadir a mi calendario» y contraseña. El idioma está en la cabecera. */
 export function SettingsPage() {
   const { t } = useTranslation();
   usePageTitle(t('nav.settings'));
@@ -12,6 +14,7 @@ export function SettingsPage() {
       <h1>{t('nav.settings')}</h1>
       <h2>{t('settings.appearance')}</h2>
       <ThemeSelector />
+      <IcalSection />
       <h2>{t('settings.security')}</h2>
       <p>
         <Link to="/ajustes/contrasena">{t('settings.changePassword')}</Link>
