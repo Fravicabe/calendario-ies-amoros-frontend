@@ -14,7 +14,7 @@ export function SettingsPage() {
       <ThemeSelector />
       <h2>{t('settings.security')}</h2>
       <p>
-        <Link to="/preferencias/contrasena">{t('settings.changePassword')}</Link>
+        <Link to="/ajustes/contrasena">{t('settings.changePassword')}</Link>
       </p>
     </>
   );

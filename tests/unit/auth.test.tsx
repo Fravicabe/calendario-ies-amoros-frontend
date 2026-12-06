@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -10,7 +10,10 @@ import { server } from '../mocks/server';
 import { expectNoA11yViolations } from '../helpers/axe';
 import { renderApp, signInAs } from '../helpers/render-app';
 
+// Formato anterior (base64url): sigue valiendo hasta que caduque.
 const TOKEN = 'a'.repeat(40) + '_-9';
+// Formato actual: 64 caracteres hexadecimales, sin «_» ni «-» que Discord pueda romper.
+const HEX_TOKEN = '0123456789abcdef'.repeat(4);
 const GOOD_PASSWORD = 'una frase larga de prueba';
 
 function apiError(status: number, code: string) {
@@ -128,7 +131,7 @@ describe('inicio de sesión', () => {
 });
 
 describe('activación de la cuenta', () => {
-  it('quita el token de la dirección, activa la cuenta y entra al calendario', async () => {
+  it('mantiene el token hasta activar, activa la cuenta y entra al calendario', async () => {
     const user = userEvent.setup();
     const bodies = capturePosts('/auth/activate', () => {
       signInAs(fakeStudent, [fakeCourse]);
@@ -136,9 +139,8 @@ describe('activación de la cuenta', () => {
     });
     const { router, container } = renderApp(`/activar#${TOKEN}`);
     await screen.findByRole('heading', { name: 'Activar tu cuenta' });
-    await waitFor(() => {
-      expect(router.state.location.hash).toBe('');
-    });
+    // Se queda en la dirección: recargar o abrirlo en otro navegador sigue funcionando.
+    expect(router.state.location.hash).toBe(`#${TOKEN}`);
     await expectNoA11yViolations(container);
 
     await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
@@ -147,23 +149,45 @@ describe('activación de la cuenta', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Calendario' });
     expect(bodies).toEqual([{ token: TOKEN, password: GOOD_PASSWORD }]);
+    // La entrada del historial con el token se sustituye al activar.
+    expect(router.state.location.hash).toBe('');
+    expect(router.state.historyAction).toBe('REPLACE');
   });
 
-  it.each(['', '#corto', `#${'a'.repeat(42)}$`])(
-    'con un enlace incorrecto (%s) explica que pida otro',
-    async (hash) => {
-      renderApp(`/activar${hash}`);
+  it('acepta los enlaces nuevos, en hexadecimal', async () => {
+    const user = userEvent.setup();
+    const bodies = capturePosts('/auth/activate', () => {
+      signInAs(fakeStudent, [fakeCourse]);
+      return HttpResponse.json({ user: fakeStudent, csrfToken: fakeCsrfToken });
+    });
+    renderApp(`/activar#${HEX_TOKEN}`);
 
-      expect(
-        await screen.findByText(/El enlace de invitación no es válido o ha caducado/),
-      ).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Activar cuenta' })).not.toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute(
-        'href',
-        '/entrar',
-      );
-    },
-  );
+    await user.type(await screen.findByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
+    await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
+
+    await screen.findByRole('heading', { level: 1, name: 'Calendario' });
+    expect(bodies).toEqual([{ token: HEX_TOKEN, password: GOOD_PASSWORD }]);
+  });
+
+  it.each([
+    '',
+    '#corto',
+    `#${HEX_TOKEN.slice(1)}`,
+    `#${HEX_TOKEN.toUpperCase()}`,
+    `#${'a'.repeat(42)}$`,
+  ])('con un enlace cortado (%s) explica que lo abra entero o pida otro', async (hash) => {
+    renderApp(`/activar${hash}`);
+
+    expect(
+      await screen.findByText(/Este enlace está incompleto: le falta el código del final\./),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Activar cuenta' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute(
+      'href',
+      '/entrar',
+    );
+  });
 
   it('comprueba la longitud y que las dos contraseñas coincidan', async () => {
     const user = userEvent.setup();
@@ -209,12 +233,28 @@ describe('activación de la cuenta', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
   });
+
+  it('si el enlace ya se usó, ofrece iniciar sesión', async () => {
+    const user = userEvent.setup();
+    capturePosts('/auth/activate', () => apiError(400, 'INVALID_INVITATION'));
+    renderApp(`/activar#${TOKEN}`);
+    await screen.findByRole('heading', { name: 'Activar tu cuenta' });
+
+    await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
+    await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(
+      within(alert).getByRole('link', { name: '¿Ya activaste la cuenta? Inicia sesión.' }),
+    ).toHaveAttribute('href', '/entrar');
+  });
 });
 
 describe('cambio de contraseña', () => {
   async function openChangePassword() {
     signInAs(fakeStudent);
-    const view = renderApp('/preferencias');
+    const view = renderApp('/ajustes');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('link', { name: 'Cambiar la contraseña' }));
     await screen.findByRole('heading', { level: 1, name: 'Cambiar la contraseña' });

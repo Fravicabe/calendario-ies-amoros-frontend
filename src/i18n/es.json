@@ -28,7 +28,7 @@
     "workload": "Carga del curso",
     "myCourse": "Mi curso",
     "admin": "Administración",
-    "settings": "Preferencias"
+    "settings": "Ajustes"
   },
   "auth": {
     "login": {
@@ -49,7 +49,9 @@
       "title": "Activar tu cuenta",
       "intro": "Elige una contraseña para entrar al calendario. Solo tendrás que hacerlo una vez.",
       "submit": "Activar cuenta",
-      "goToLogin": "Ir a iniciar sesión"
+      "goToLogin": "Ir a iniciar sesión",
+      "incomplete": "Este enlace está incompleto: le falta el código del final. Ábrelo otra vez tal cual desde el mensaje en el que te llegó. Si sigue sin funcionar, pide uno nuevo a tu profesor o profesora.",
+      "alreadyActive": "¿Ya activaste la cuenta? Inicia sesión."
     },
     "changePassword": {
       "title": "Cambiar la contraseña",

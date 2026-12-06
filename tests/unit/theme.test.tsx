@@ -93,11 +93,11 @@ describe('public/theme.js (antes de pintar)', () => {
   });
 });
 
-describe('selector de apariencia en Preferencias', () => {
+describe('selector de apariencia en Ajustes', () => {
   it('muestra las tres opciones, marca la actual y cambia el tema', async () => {
     const user = userEvent.setup();
     signInAs(fakeStudent);
-    const { container } = renderApp('/preferencias');
+    const { container } = renderApp('/ajustes');
 
     const group = await screen.findByRole('group', { name: 'Tema' });
     expect(group).toBeInTheDocument();
@@ -117,7 +117,7 @@ describe('selector de apariencia en Preferencias', () => {
   it('está traducido', async () => {
     await i18n.changeLanguage('en');
     signInAs(fakeStudent);
-    renderApp('/preferencias');
+    renderApp('/ajustes');
     expect(await screen.findByRole('group', { name: 'Theme' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Dark' })).toBeInTheDocument();
   });
