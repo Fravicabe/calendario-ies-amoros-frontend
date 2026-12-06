@@ -4,6 +4,8 @@ import { usePageTitle } from '../../app/usePageTitle';
 
 const SECTIONS = [
   { to: '/admin/cursos', key: 'courses' },
+  { to: '/admin/profesorado', key: 'teachers' },
+  { to: '/admin/asignaturas', key: 'subjects' },
   { to: '/admin/limites', key: 'limits' },
 ] as const;
 

@@ -82,3 +82,64 @@ test.describe('P7 · panel de administración', () => {
     );
   });
 });
+
+test.describe('P7 · profesorado, asignaturas y archivar', () => {
+  test('da de alta a un profesor y, sin correo, muestra el enlace para copiarlo', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await mockApi(page, { signedIn: true, as: admin });
+    await page.goto('/admin/profesorado');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Marta Tutora Prueba' }),
+    ).toBeVisible();
+    await expectAccessible(page);
+
+    await page.getByRole('link', { name: 'Dar de alta a un profesor' }).click();
+    await page.getByLabel(/^Nombre y apellidos/).fill('Luisa Nueva Prueba');
+    await page.getByLabel(/^Correo del centro/).fill('luisa.nueva@edu.gva.es');
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Dar de alta y enviar la invitación' }).click();
+
+    await expect(page.getByText(/No se pudo enviar el correo a Luisa Nueva Prueba/)).toBeVisible();
+    await page.getByRole('button', { name: 'Copiar el enlace' }).click();
+    await expect(page.getByText('Enlace copiado.')).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'https://calendario.example.test/activar#enlace-inventado-e2e',
+    );
+    await expectAccessible(page);
+  });
+
+  test('las asignaturas se pueden revisar y añadir', async ({ page }) => {
+    await mockApi(page, { signedIn: true, as: admin });
+    await page.goto('/admin/asignaturas');
+    await expect(page.getByText(/Todavía no hay asignaturas/)).toBeVisible();
+    await page.getByRole('link', { name: 'Añadir una asignatura' }).click();
+    await expect(page.getByRole('checkbox', { name: 'Marta Tutora Prueba' })).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test('archiva un curso con confirmación y lo recupera con "Deshacer"', async ({ page }) => {
+    await mockApi(page, { signedIn: true, as: admin });
+    await page.goto('/admin/cursos/nuevo');
+    await page.getByLabel(/^Nombre del curso/).fill('2º DAW');
+    await page.getByLabel(/^Ciclo/).fill('DAW');
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+    await page.getByRole('button', { name: 'Crear el curso' }).click();
+
+    await page.getByRole('link', { name: 'Cambiar 2º DAW' }).click();
+    await page.getByRole('button', { name: 'Archivar el curso' }).click();
+    const dialog = page.getByRole('dialog', { name: '¿Archivar 2º DAW?' });
+    await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused();
+    await expectAccessible(page);
+    await dialog.getByRole('button', { name: 'Sí, archivar' }).click();
+
+    await expect(page.getByText('Curso «2º DAW» archivado.')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '2º DAW' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Deshacer' }).click();
+    await expect(page.getByText('Curso «2º DAW» recuperado.')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: '2º DAW' })).toBeVisible();
+  });
+});

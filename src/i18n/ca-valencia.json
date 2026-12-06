@@ -107,6 +107,12 @@
     "INCONSISTENT_LIMITS": "Els exàmens per dia no poden ser més que els exàmens per setmana ni que els exàmens i entregues per dia.",
     "SETTINGS_CHANGED": "Una altra persona acaba de canviar els límits. Et mostrem els valors nous: revisa'ls i torna a guardar.",
     "NOTHING_TO_UNDO": "No queda cap canvi per desfer.",
+    "EMAIL_IN_USE": "Ja hi ha un compte amb eixe correu.",
+    "TOO_MANY_INVITATIONS": "Has enviat massa invitacions hui. Prova-ho demà.",
+    "NOT_INVITED": "Eixa persona ja ha activat el seu compte.",
+    "INVALID_COURSE": "Algun curs ja no existix o està arxivat. Recarrega la pàgina.",
+    "COURSE_ARCHIVED": "Eixe curs està arxivat.",
+    "VALIDATION_ERROR": "Hi ha alguna dada que no és vàlida. Revisa el formulari.",
     "UNKNOWN": "Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment."
   },
   "theme": {
@@ -127,6 +133,14 @@
       "limits": {
         "title": "Límits de càrrega",
         "text": "Quants exàmens i entregues es permeten abans d'avisar el professorat."
+      },
+      "teachers": {
+        "title": "Professorat",
+        "text": "Donar d'alta professors i reenviar-los la invitació."
+      },
+      "subjects": {
+        "title": "Assignatures",
+        "text": "Quines assignatures hi ha, en quins cursos es fan i qui les impartix."
       }
     },
     "courses": {
@@ -142,7 +156,11 @@
       "levels": {
         "medio": "Grau mitjà",
         "superior": "Grau superior"
-      }
+      },
+      "edit": "Canviar",
+      "saved": "Curs «{{name}}» guardat.",
+      "archived": "Curs «{{name}}» arxivat.",
+      "restored": "Curs «{{name}}» recuperat."
     },
     "newCourse": {
       "title": "Afegir un curs",
@@ -210,6 +228,92 @@
       "unchanged": "No has canviat cap límit.",
       "lastChange": "Últim canvi: {{date}}, per {{name}}.",
       "someone": "un compte que ja no existix"
+    },
+    "editCourse": {
+      "title": "Canviar {{name}}",
+      "year": "Curs acadèmic {{year}}.",
+      "notFound": "No trobem eixe curs",
+      "backToList": "Tornar als cursos",
+      "noTutor": "Sense tutor o tutora",
+      "save": "Guardar els canvis",
+      "cancel": "Tornar als cursos sense guardar",
+      "archiveTitle": "Arxivar el curs",
+      "archiveText": "Arxiva el curs quan ja no s'impartisca. Deixa de veure's en el calendari, però no s'esborra res.",
+      "archive": "Arxivar el curs",
+      "confirmTitle": "Vols arxivar {{name}}?",
+      "confirmText": "El curs i les seues dates deixaran de veure's en el calendari. Podràs desfer-ho durant uns segons.",
+      "confirm": "Sí, arxivar"
+    },
+    "teachers": {
+      "title": "Professorat",
+      "add": "Donar d'alta un professor",
+      "empty": "Encara no hi ha professorat. Prem «Donar d'alta un professor» per a afegir el primer.",
+      "status": {
+        "invited": "Invitació pendent: encara no ha triat la contrasenya",
+        "active": "Compte actiu",
+        "disabled": "Compte desactivat"
+      },
+      "resend": "Reenviar la invitació",
+      "resendFor": "a {{name}}"
+    },
+    "newTeacher": {
+      "title": "Donar d'alta un professor",
+      "intro": "Li enviarem una invitació al correu del centre perquè trie la seua contrasenya.",
+      "fields": {
+        "name": "Nom i cognoms",
+        "email": "Correu del centre",
+        "locale": "Idioma de la invitació"
+      },
+      "hints": {
+        "email": "Ha d'acabar en @edu.gva.es",
+        "locale": "El professor podrà canviar-lo després."
+      },
+      "errors": {
+        "name": "Escriu el nom del professor.",
+        "email": "Escriu un correu que acabe en @edu.gva.es."
+      },
+      "submit": "Donar d'alta i enviar la invitació",
+      "cancel": "Cancel·lar i tornar al professorat"
+    },
+    "subjects": {
+      "title": "Assignatures",
+      "add": "Afegir una assignatura",
+      "empty": "Encara no hi ha assignatures en {{year}}.",
+      "listLabel": "Assignatures de {{year}}",
+      "courses": "Cursos: {{names}}",
+      "teachers": "Professorat: {{names}}",
+      "none": "cap",
+      "saved": "Assignatura «{{name}}» guardada."
+    },
+    "subjectForm": {
+      "newTitle": "Afegir una assignatura",
+      "editTitle": "Canviar {{name}}",
+      "year": "Curs acadèmic {{year}}.",
+      "notFound": "No trobem eixa assignatura",
+      "fields": {
+        "name": "Nom de l'assignatura",
+        "courses": "Cursos on s'impartix",
+        "teachers": "Professorat que la impartix"
+      },
+      "hints": {
+        "name": "Per exemple: Bases de Dades"
+      },
+      "errors": {
+        "name": "Escriu el nom de l'assignatura."
+      },
+      "noCourses": "Encara no hi ha cursos en este any.",
+      "noTeachers": "Encara no hi ha professorat donat d'alta.",
+      "create": "Crear l'assignatura",
+      "save": "Guardar els canvis",
+      "cancel": "Tornar a les assignatures"
     }
+  },
+  "invitation": {
+    "sent": "Invitació enviada a {{name}}. L'enllaç val fins al {{date}}.",
+    "notSent": "No s'ha pogut enviar el correu a {{name}}. Copia este enllaç i fes-li'l arribar per una altra via. Val fins al {{date}}. No el compartisques amb ningú més.",
+    "linkOnly": "Este és l'enllaç de {{name}}. Val fins al {{date}}. No el compartisques amb ningú més.",
+    "linkLabel": "Enllaç d'invitació",
+    "copy": "Copiar l'enllaç",
+    "copied": "Enllaç copiat."
   }
 }
