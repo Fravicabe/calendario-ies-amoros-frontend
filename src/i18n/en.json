@@ -692,7 +692,9 @@
       "show": "Show again",
       "hiddenDone": "Students can no longer see “{{title}}”.",
       "shownDone": "“{{title}}” is visible to the class again.",
-      "deleteBodyPersonal": "It will disappear from your calendar."
+      "deleteBodyPersonal": "It will disappear from your calendar.",
+      "link": "Link",
+      "newTab": "(opens in a new tab)"
     },
     "history": {
       "create": "{{name}} created it",
@@ -708,7 +710,8 @@
         "date": "Date",
         "endDate": "Last day",
         "time": "Time",
-        "visibility": "Visibility"
+        "visibility": "Visibility",
+        "link": "Link"
       }
     },
     "form": {
@@ -738,7 +741,8 @@
         "endDate": "The last day can't be before the date.",
         "subject": "Choose the subject.",
         "course": "Choose the course.",
-        "descriptionTooLong": "The description can't be longer than 2000 characters."
+        "descriptionTooLong": "The description can't be longer than 2000 characters.",
+        "link": "Enter a link starting with https://"
       },
       "warning": {
         "title": "Before saving",
@@ -757,7 +761,9 @@
         "legend": "Who can see it?",
         "course": "The whole class and teachers",
         "teachers": "Only the class teachers"
-      }
+      },
+      "link": "Link (optional)",
+      "linkHint": "To Aules, Moodle or a document. Starts with https://"
     }
   }
 }

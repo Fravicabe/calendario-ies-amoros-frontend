@@ -13,6 +13,7 @@ import {
   type EntryChange,
 } from './api';
 import { useDateFormat } from './format';
+import { isSafeLink } from './form-model';
 import { ENTRY_ICONS } from './model';
 
 interface Props {
@@ -133,6 +134,17 @@ export function EntryDialog({
             <div>
               <dt>{t('calendar.detail.course')}</dt>
               <dd>{courseName}</dd>
+            </div>
+          )}
+          {entry.link && isSafeLink(entry.link) && (
+            <div>
+              <dt>{t('calendar.detail.link')}</dt>
+              <dd>
+                <a href={entry.link} target="_blank" rel="noopener noreferrer">
+                  {new URL(entry.link).hostname}{' '}
+                  <span className="visually-hidden">{t('calendar.detail.newTab')}</span>
+                </a>
+              </dd>
             </div>
           )}
           {entry.description && (
