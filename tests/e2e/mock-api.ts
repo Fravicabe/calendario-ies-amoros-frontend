@@ -110,6 +110,9 @@ export async function mockApi(
     },
   ];
   const daysHistory: (typeof nonLectiveDays)[] = [];
+  let admins: Record<string, unknown>[] = [
+    { id: admin.id, name: admin.name, email: admin.email, status: 'active', locale: 'es' },
+  ];
   const schoolCalendar = () => ({
     academicYear: schoolYear,
     startDate: `${String(start)}-09-08`,
@@ -287,6 +290,24 @@ export async function mockApi(
     if (path === `/school-calendar/${schoolYear}/undo`) {
       nonLectiveDays = daysHistory.pop() ?? nonLectiveDays;
       return json(route, 200, schoolCalendar());
+    }
+    if (path === '/admins' && request.method() === 'GET') {
+      return json(route, 200, { items: admins, nextCursor: null });
+    }
+    if (path === '/admins' && request.method() === 'POST') {
+      const { name, email, locale } = body as { name: string; email: string; locale: string };
+      // Para la prueba, la persona invitada ya ha activado su cuenta.
+      const created = { id: '665f0000000000000000e101', name, email, locale, status: 'active' };
+      admins = [...admins, created];
+      return json(route, 201, {
+        admin: created,
+        invitation: { sent: true, expiresAt: '2026-12-13T10:00:00.000Z' },
+      });
+    }
+    if (path.startsWith('/admins/') && request.method() === 'DELETE') {
+      admins = admins.filter((a) => !path.endsWith(String(a.id)));
+      if (path.endsWith(admin.id)) signedIn = false;
+      return route.fulfill({ status: 204 });
     }
     if (path === '/auth/logout') {
       signedIn = false;

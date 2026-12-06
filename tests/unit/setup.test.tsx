@@ -68,12 +68,24 @@ describe('primera configuración', () => {
     );
     expect(field(/^Tu nombre/)).toHaveAccessibleDescription(/Escribe tu nombre\./);
 
-    await user.type(field(/^Tu correo del centro/), 'alumno@alu.edu.gva.es');
+    await user.type(field(/^Tu correo del centro/), 'jefatura@gmail.com');
     await user.click(screen.getByRole('button', { name: 'Crear la cuenta' }));
     expect(field(/^Tu correo del centro/)).toHaveAccessibleDescription(
-      /Escribe un correo que termine en @edu\.gva\.es\./,
+      /Escribe un correo del centro: @edu\.gva\.es o @alu\.edu\.gva\.es\./,
     );
     expect(bodies).toEqual([]);
+  });
+
+  it('acepta un correo de alumnado para la cuenta provisional', async () => {
+    const bodies = mockSetup(true);
+    const user = userEvent.setup();
+    renderApp('/configurar');
+    await user.type(await screen.findByLabelText(/^Clave de configuración/), SECRET);
+    await user.type(field(/^Tu nombre/), 'Alumno que mantiene la app');
+    await user.type(field(/^Tu correo del centro/), 'alumno.mantiene@alu.edu.gva.es');
+    await user.click(screen.getByRole('button', { name: 'Crear la cuenta' }));
+    await screen.findByRole('heading', { level: 1, name: 'Cuenta creada' });
+    expect(bodies).toEqual([expect.objectContaining({ email: 'alumno.mantiene@alu.edu.gva.es' })]);
   });
 
   it('avisa si la clave no es correcta', async () => {

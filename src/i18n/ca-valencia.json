@@ -123,6 +123,7 @@
     "INVALID_SETUP_SECRET": "La clau de configuració no és correcta.",
     "SETUP_DONE": "L’aplicació ja té un compte d’administració. Inicia la sessió amb ell.",
     "SETUP_DISABLED": "La primera configuració no està activada en el servidor.",
+    "LAST_ADMIN": "És l’últim compte d’administració actiu. Convida abans una altra persona i espera que active el seu compte.",
     "UNKNOWN": "Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment."
   },
   "theme": {
@@ -155,6 +156,10 @@
       "schoolCalendar": {
         "title": "Calendari escolar",
         "text": "Festius, vacances i dies de lliure disposició del curs."
+      },
+      "admins": {
+        "title": "Administració",
+        "text": "Qui pot usar este panell. Des d’ací es convida una altra persona i se cedix l’administració."
       }
     },
     "courses": {
@@ -378,6 +383,39 @@
       },
       "submit": "Afegir el dia",
       "cancel": "Cancel·lar i tornar al calendari escolar"
+    },
+    "admins": {
+      "title": "Administració",
+      "intro": "Les persones que poden usar este panell. Per a cedir l’administració, convida una altra persona; quan haja activat el seu compte, retira el teu.",
+      "add": "Convidar una altra persona",
+      "you": "(tu)",
+      "remove": "Retirar",
+      "removeSelf": "Retirar el meu compte",
+      "removed": "Compte de {{name}} retirat.",
+      "confirmRemove": "Vols retirar {{name}} de l’administració?",
+      "confirmRemoveSelfTitle": "Vols retirar el teu compte d’administració?",
+      "confirmRemoveButton": "Sí, retirar-lo",
+      "confirmRemoveActive": "Deixarà de tindre accés al panell i es tancarà la seua sessió.",
+      "confirmRemoveInvited": "La seua invitació deixarà de valdre.",
+      "confirmRemoveSelf": "Deixaràs de tindre accés i es tancarà la teua sessió. Fes-ho només quan l’altra persona ja haja entrat amb el seu compte."
+    },
+    "newAdmin": {
+      "title": "Convidar una altra persona",
+      "intro": "Li enviarem una invitació al correu del centre. Podrà fer el mateix que tu en este panell.",
+      "fields": {
+        "name": "Nom i cognoms",
+        "email": "Correu del centre",
+        "locale": "Idioma de la invitació"
+      },
+      "hints": {
+        "email": "Ha d’acabar en @edu.gva.es"
+      },
+      "errors": {
+        "name": "Escriu el nom.",
+        "email": "Escriu un correu que acabe en @edu.gva.es."
+      },
+      "submit": "Convidar i enviar la invitació",
+      "cancel": "Cancel·lar i tornar a l’administració"
     }
   },
   "invitation": {
@@ -479,12 +517,12 @@
     "hints": {
       "secret": "La que vas posar en SETUP_SECRET en configurar el servidor en Vercel.",
       "name": "Com el veurà el professorat. Per exemple: Prefectura d’Estudis",
-      "email": "Ha d’acabar en @edu.gva.es."
+      "email": "Normalment acaba en @edu.gva.es. Si eres l’alumne que manté l’aplicació, pots usar el teu correu @alu.edu.gva.es de manera provisional i cedir-la després des del panell."
     },
     "errors": {
       "secret": "Escriu la clau de configuració.",
       "name": "Escriu el teu nom.",
-      "email": "Escriu un correu que acabe en @edu.gva.es."
+      "email": "Escriu un correu del centre: @edu.gva.es o @alu.edu.gva.es."
     },
     "submit": "Crear el compte",
     "done": {

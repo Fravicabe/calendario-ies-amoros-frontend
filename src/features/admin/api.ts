@@ -27,6 +27,7 @@ export const adminKeys = {
   courses: (academicYear: string) => ['admin', 'courses', academicYear] as const,
   allCourses: ['admin', 'courses'] as const,
   teachers: ['admin', 'teachers'] as const,
+  admins: ['admin', 'admins'] as const,
   subjects: (academicYear: string) => ['admin', 'subjects', academicYear] as const,
   settings: ['admin', 'settings'] as const,
 };
@@ -75,6 +76,22 @@ export function useTeachers() {
         await allPages((cursor) =>
           unwrap(
             api.GET('/teachers', {
+              params: { query: { limit: 100, ...(cursor ? { cursor } : {}) } },
+            }),
+          ),
+        )
+      ).sort(byName),
+  });
+}
+
+export function useAdmins() {
+  return useQuery({
+    queryKey: adminKeys.admins,
+    queryFn: async () =>
+      (
+        await allPages((cursor) =>
+          unwrap(
+            api.GET('/admins', {
               params: { query: { limit: 100, ...(cursor ? { cursor } : {}) } },
             }),
           ),

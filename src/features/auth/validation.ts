@@ -20,6 +20,9 @@ export function passwordProblem(password: string): PasswordProblem | null {
 /** Correo del profesorado y la administración: el backend solo acepta cuentas @edu.gva.es. */
 export const STAFF_EMAIL = /^[a-z0-9._%+-]+@edu\.gva\.es$/;
 
+/** Correo de alumnado (@alu.edu.gva.es). */
+export const STUDENT_EMAIL = /^[a-z0-9._%+-]+@alu\.edu\.gva\.es$/;
+
 export function looksLikeEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= EMAIL_MAX_LENGTH;
 }

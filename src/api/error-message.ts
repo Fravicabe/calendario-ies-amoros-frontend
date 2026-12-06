@@ -35,6 +35,7 @@ const KNOWN_CODES = [
   'INVALID_SETUP_SECRET',
   'SETUP_DONE',
   'SETUP_DISABLED',
+  'LAST_ADMIN',
 ] as const;
 
 type KnownCode = (typeof KNOWN_CODES)[number];

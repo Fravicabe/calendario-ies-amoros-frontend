@@ -1130,6 +1130,220 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista las cuentas de administración activas o invitadas (administración) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Valor de `nextCursor` de la página anterior. */
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Página de cuentas de administración. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminPage"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Invita a otra persona como administración (administración)
+         * @description Correo `@edu.gva.es` (solo la primera cuenta, creada en la primera configuración, puede ser de alumnado). Si ya existe: `EMAIL_IN_USE`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateAdminRequest"];
+                };
+            };
+            responses: {
+                /** @description Cuenta de administración invitada. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NewAdminResponse"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Demasiados intentos. Incluye la cabecera `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admins/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Retira una cuenta de administración, también la propia (administración)
+         * @description Una invitación sin aceptar se borra; una cuenta activa se desactiva y se cierran sus sesiones. Nunca la última cuenta activa: `LAST_ADMIN`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cuenta retirada. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings": {
         parameters: {
             query?: never;
@@ -2841,7 +3055,7 @@ export interface components {
             secret: string;
             /** @example Jefatura de Estudios */
             name: string;
-            /** @example luis.martinez@edu.gva.es */
+            /** @example jefatura@edu.gva.es */
             email: string;
             /**
              * @default es
@@ -2957,6 +3171,40 @@ export interface components {
             };
         };
         CreateTeacherRequest: {
+            /** @example Luis Martínez */
+            name: string;
+            /** @example luis.martinez@edu.gva.es */
+            email: string;
+            /**
+             * @default es
+             * @enum {string}
+             */
+            locale: "es" | "ca-valencia" | "en";
+        };
+        AdminPage: {
+            items: components["schemas"]["Admin"][];
+            nextCursor: string | null;
+        };
+        Admin: {
+            id: string;
+            name: string;
+            email: string;
+            /** @enum {string} */
+            status: "invited" | "active" | "disabled";
+            /** @enum {string} */
+            locale: "es" | "ca-valencia" | "en";
+        };
+        NewAdminResponse: {
+            admin: components["schemas"]["Admin"];
+            invitation: {
+                sent: boolean;
+                /** Format: date-time */
+                expiresAt: string;
+                /** @description Solo si el correo no se pudo enviar: enlace para entregarlo por otra vía. Es secreto. */
+                link?: string;
+            };
+        };
+        CreateAdminRequest: {
             /** @example Luis Martínez */
             name: string;
             /** @example luis.martinez@edu.gva.es */

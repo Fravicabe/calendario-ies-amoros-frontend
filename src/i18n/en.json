@@ -123,6 +123,7 @@
     "INVALID_SETUP_SECRET": "The setup key is not correct.",
     "SETUP_DONE": "The app already has an administrator account. Sign in with it.",
     "SETUP_DISABLED": "First-time setup is not enabled on the server.",
+    "LAST_ADMIN": "This is the last active administrator account. Invite someone else first and wait until they activate their account.",
     "UNKNOWN": "Something went wrong. Try again in a moment."
   },
   "theme": {
@@ -155,6 +156,10 @@
       "schoolCalendar": {
         "title": "School calendar",
         "text": "Public holidays, school holidays and the school’s own days off."
+      },
+      "admins": {
+        "title": "Administrators",
+        "text": "Who can use this panel. Invite someone else here and hand over administration."
       }
     },
     "courses": {
@@ -378,6 +383,39 @@
       },
       "submit": "Add the day",
       "cancel": "Cancel and go back to the school calendar"
+    },
+    "admins": {
+      "title": "Administrators",
+      "intro": "The people who can use this panel. To hand over administration, invite someone else; once they have activated their account, remove yours.",
+      "add": "Invite someone else",
+      "you": "(you)",
+      "remove": "Remove",
+      "removeSelf": "Remove my account",
+      "removed": "{{name}}’s account removed.",
+      "confirmRemove": "Remove {{name}} as administrator?",
+      "confirmRemoveSelfTitle": "Remove your administrator account?",
+      "confirmRemoveButton": "Yes, remove it",
+      "confirmRemoveActive": "They will lose access to the panel and their session will end.",
+      "confirmRemoveInvited": "Their invitation will stop working.",
+      "confirmRemoveSelf": "You will lose access and your session will end. Only do this once the other person has signed in with their account."
+    },
+    "newAdmin": {
+      "title": "Invite someone else",
+      "intro": "We will send an invitation to their school email. They will be able to do the same as you in this panel.",
+      "fields": {
+        "name": "Full name",
+        "email": "School email",
+        "locale": "Invitation language"
+      },
+      "hints": {
+        "email": "It must end in @edu.gva.es"
+      },
+      "errors": {
+        "name": "Enter the name.",
+        "email": "Enter an email ending in @edu.gva.es."
+      },
+      "submit": "Invite and send the invitation",
+      "cancel": "Cancel and go back to administrators"
     }
   },
   "invitation": {
@@ -479,12 +517,12 @@
     "hints": {
       "secret": "The one you set as SETUP_SECRET when configuring the server on Vercel.",
       "name": "As teachers will see it. For example: Head of Studies",
-      "email": "It must end in @edu.gva.es."
+      "email": "Usually it ends in @edu.gva.es. If you are the student who maintains the app, you can use your @alu.edu.gva.es email for now and hand it over later from the panel."
     },
     "errors": {
       "secret": "Enter the setup key.",
       "name": "Enter your name.",
-      "email": "Enter an email ending in @edu.gva.es."
+      "email": "Enter a school email: @edu.gva.es or @alu.edu.gva.es."
     },
     "submit": "Create the account",
     "done": {
