@@ -12,15 +12,20 @@ Necesitas Node.js 24 (`nvm use` lee `.nvmrc`).
 npm ci
 npm run dev        # http://localhost:5173, reenvía /api/* al backend en http://localhost:3000
 npm run typecheck  # tipos
+npm run lint       # ESLint (con reglas de accesibilidad jsx-a11y)
+npm run test       # Vitest y Testing Library, con la API simulada por MSW
+npm run test:cov   # tests con cobertura (mínimo 80 %)
 npm run build      # build de producción en dist/
 ```
 
+Los mensajes de commit siguen [Conventional Commits](https://www.conventionalcommits.org/) (lo comprueba commitlint) y antes de cada commit se ejecutan lint, tipos y formato.
+
 ## Repositorios
 
-| Repositorio | Contenido |
-| --- | --- |
-| [calendario-ies-amoros-backend](https://github.com/Fravicabe/calendario-ies-amoros-backend) | API Node.js, MongoDB y contrato OpenAPI (fuente de verdad de la API) |
-| [calendario-ies-amoros-frontend](https://github.com/Fravicabe/calendario-ies-amoros-frontend) | Aplicación web React |
+| Repositorio                                                                                   | Contenido                                                            |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [calendario-ies-amoros-backend](https://github.com/Fravicabe/calendario-ies-amoros-backend)   | API Node.js, MongoDB y contrato OpenAPI (fuente de verdad de la API) |
+| [calendario-ies-amoros-frontend](https://github.com/Fravicabe/calendario-ies-amoros-frontend) | Aplicación web React                                                 |
 
 ## Cómo trabajamos: spec-driven development
 
