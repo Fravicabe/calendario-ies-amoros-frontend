@@ -60,6 +60,14 @@ const TEXT_PAIRS: [string, string][] = [
   ['color-text', 'color-holiday-bg'],
   ['color-text', 'color-success-bg'],
   ['color-on-primary', 'color-danger'],
+  ['color-on-header', 'color-header'],
+  ['color-on-header-muted', 'color-header'],
+  ['color-exam', 'color-exam-bg'],
+  ['color-delivery', 'color-delivery-bg'],
+  ['color-event', 'color-event-bg'],
+  ['color-course', 'color-course-bg'],
+  ['color-icon', 'color-icon-bg'],
+  ['color-icon', 'color-surface'],
 ];
 
 // Bordes de campos y foco: contraste de 3:1 con el fondo (WCAG 1.4.11).
@@ -68,6 +76,9 @@ const UI_PAIRS: [string, string][] = [
   ['color-border-strong', 'color-bg'],
   ['color-focus', 'color-surface'],
   ['color-focus', 'color-bg'],
+  ['color-exam-dot', 'color-exam-bg'],
+  ['color-delivery-dot', 'color-delivery-bg'],
+  ['color-event-dot', 'color-event-bg'],
 ];
 
 describe('contraste de la identidad visual', () => {

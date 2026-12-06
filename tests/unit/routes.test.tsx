@@ -209,6 +209,9 @@ describe('menú de la cuenta', () => {
     const button = screen.getByRole('button', { name: 'Cuenta de Alumna de Prueba' });
 
     expect(button).toHaveAttribute('aria-expanded', 'false');
+    // Las iniciales son decorativas (se pintan con CSS): el texto del botón es el nombre.
+    expect(button).toHaveTextContent(/^Alumna de Prueba$/);
+    expect(button.querySelector('[data-initials]')).toHaveAttribute('data-initials', 'AP');
     expect(screen.queryByRole('link', { name: 'Preferencias' })).not.toBeInTheDocument();
 
     await user.click(button);

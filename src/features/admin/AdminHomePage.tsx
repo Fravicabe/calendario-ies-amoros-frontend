@@ -15,6 +15,9 @@ export function AdminHomePage() {
         {ADMIN_SECTIONS.map((section) => (
           <li key={section.key}>
             <Link to={section.to} className="admin-sections__link">
+              <span className="admin-sections__icon">
+                <section.Icon size={28} />
+              </span>
               <span className="admin-sections__title">{t(`admin.home.${section.key}.title`)}</span>
               <span className="admin-sections__text">{t(`admin.home.${section.key}.text`)}</span>
             </Link>

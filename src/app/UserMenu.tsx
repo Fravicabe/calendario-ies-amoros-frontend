@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { ChevronDownIcon, LogoutIcon, SettingsIcon, UserIcon } from '../components/icons';
+import { ChevronDownIcon, LogoutIcon, SettingsIcon } from '../components/icons';
 import { useLogout } from '../features/auth/session';
 
 /**
@@ -59,7 +59,8 @@ export function UserMenu({ name }: { name: string }) {
           setOpenAt(open ? null : pathname);
         }}
       >
-        <UserIcon />
+        {/* Las iniciales se pintan con CSS para que no cuenten como texto del botón. */}
+        <span className="user-menu__avatar" data-initials={initials(name)} aria-hidden="true" />
         <span className="user-menu__name">{name}</span>
         <ChevronDownIcon size={16} />
       </button>
@@ -93,4 +94,12 @@ export function UserMenu({ name }: { name: string }) {
       </div>
     </div>
   );
+}
+
+/** Dos iniciales para el avatar: «Laura Prueba» → «LP». */
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const first = words[0]?.[0] ?? '';
+  const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? '') : '';
+  return (first + last).toLocaleUpperCase();
 }

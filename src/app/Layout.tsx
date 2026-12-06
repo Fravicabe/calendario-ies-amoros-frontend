@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { ShieldIcon } from '../components/icons';
+import { CalendarIcon, ShieldIcon } from '../components/icons';
 import { useSession, type Role } from '../features/auth/session';
 import { LanguageSelector } from '../i18n/LanguageSelector';
 import { SessionWatcher } from './SessionWatcher';
@@ -48,7 +48,15 @@ export function Layout() {
       <header className="site-header">
         <div className="site-header__inner">
           <p className="site-header__title">
-            {user ? <Link to="/calendario">{t('app.title')}</Link> : t('app.title')}
+            <Link to={user ? '/calendario' : '/entrar'} className="brand">
+              <span className="brand__mark">
+                <CalendarIcon size={24} />
+              </span>
+              <span className="brand__text">
+                <span className="brand__name">{t('app.name')}</span>
+                <span className="brand__school">{t('app.school')}</span>
+              </span>
+            </Link>
           </p>
           <div className="site-header__tools">
             <LanguageSelector />

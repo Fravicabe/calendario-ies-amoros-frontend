@@ -1,8 +1,9 @@
 /*
- * Identidad visual del calendario, sacada de la web oficial del IES Hermanos Amorós
- * (portal.edu.gva.es/ieshermanosamoros): fondo gris muy claro, cabecera blanca, texto casi
- * negro, enlaces en azul #1e73be y tipografía Roboto. Donde un color de la web no llega al
- * contraste AA, se usa una variante más oscura (indicado en cada caso).
+ * Identidad visual «Amorós vivo» (elegida por el usuario el 2026-12-06): parte del azul
+ * #1e73be de la web oficial del IES Hermanos Amorós y lo hace protagonista (cabecera azul),
+ * con tarjetas redondeadas, un color por tipo de entrada e iconos. Letra Inter para el texto
+ * y Space Grotesk para los títulos. Donde un color no llega al contraste AA, se usa una
+ * variante más oscura (indicado en cada caso).
  * Cada par de texto y fondo está en tests/unit/contrast.test.ts, que exige 4,5:1
  * (WCAG 2.1 AA) o 3:1 para bordes de controles. No se usa el logotipo del centro.
  */
@@ -15,16 +16,21 @@
   --color-on-primary: #ffffff;
 
   /* Superficies */
-  --color-bg: #f7f8f9;
+  --color-bg: #f4f6f9;
   --color-surface: #ffffff;
-  --color-surface-alt: #eaeaea; /* submenús de la web */
-  --color-border: #dddddd;
+  --color-surface-alt: #e5e9f0;
+  --color-border: #e2e8f0;
   --color-border-strong: #7a8896; /* gris azulado del menú activo de la web: solo para bordes */
   --color-focus: #1e73be;
 
+  /* Cabecera azul: un poco más oscura que el azul de la web para que el texto pase AA */
+  --color-header: #1a68ad;
+  --color-on-header: #ffffff;
+  --color-on-header-muted: #e8f1fb;
+
   /* Texto */
-  --color-text: #222222;
-  --color-text-muted: #515151; /* texto del menú de la web */
+  --color-text: #1f2937;
+  --color-text-muted: #475569;
 
   /* Estados: cada color va siempre con un icono y un texto, nunca solo (principio V). */
   --color-danger: #b42318;
@@ -40,9 +46,27 @@
   --color-holiday: #7a4b00;
   --color-holiday-bg: #f3e8d0;
 
-  /* Tipografía: Roboto, como la web del centro, servida desde nuestro dominio
-     (@fontsource-variable/roboto) para no depender de Google Fonts (CSP font-src 'self'). */
-  --font-sans: 'Roboto Variable', Roboto, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  /* Tipos de entrada del calendario: color + punto + texto (nunca solo color) */
+  --color-exam: #8f1d13;
+  --color-exam-bg: #fde8e7;
+  --color-exam-dot: #d92d20;
+  --color-delivery: #144f85;
+  --color-delivery-bg: #e6f0fa;
+  --color-delivery-dot: #1e73be;
+  --color-event: #1b5e20;
+  --color-event-bg: #e8f5e9;
+  --color-event-dot: #2f7d32;
+  --color-course: #5b21b6;
+  --color-course-bg: #ede9fe;
+
+  /* Iconos de las tarjetas del panel */
+  --color-icon: #155a96;
+  --color-icon-bg: #e6f0fa;
+
+  /* Tipografía servida desde nuestro dominio (@fontsource-variable) para no depender de
+     Google Fonts (CSP font-src 'self'). */
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
   --font-size-base: 1rem;
   --font-size-admin: 1.125rem; /* 18 px mínimo en el panel de administración */
   --line-height: 1.5;
@@ -54,7 +78,10 @@
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
+  --radius-lg: 1.125rem;
+  --shadow-card: 0 1px 3px rgb(16 42 80 / 8%);
+  --shadow-raised: 0 10px 24px rgb(16 42 80 / 12%);
   --target-min: 44px; /* tamaño mínimo de toque (WCAG 2.5.5) */
   --target-admin: 48px; /* botones del panel de administración */
 }
@@ -78,6 +105,10 @@
   --color-border-strong: #8a96a3;
   --color-focus: #8cc3f5;
 
+  --color-header: #13304f;
+  --color-on-header: #ffffff;
+  --color-on-header-muted: #c9d6e8;
+
   --color-text: #e8eaed;
   --color-text-muted: #b4bac2;
 
@@ -92,4 +123,22 @@
 
   --color-holiday: #ffcc80;
   --color-holiday-bg: #3a2c14;
+
+  --color-exam: #ffd0cc;
+  --color-exam-bg: #3d1a17;
+  --color-exam-dot: #ff8a80;
+  --color-delivery: #b9dafa;
+  --color-delivery-bg: #132a44;
+  --color-delivery-dot: #6cb0ef;
+  --color-event: #b6e3b8;
+  --color-event-bg: #16301a;
+  --color-event-dot: #81c784;
+  --color-course: #ddd6fe;
+  --color-course-bg: #2e2257;
+
+  --color-icon: #8cc3f5;
+  --color-icon-bg: #1a2a40;
+
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 40%);
+  --shadow-raised: 0 10px 24px rgb(0 0 0 / 45%);
 }

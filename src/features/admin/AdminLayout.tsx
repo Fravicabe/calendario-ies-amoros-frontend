@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, useLocation } from 'react-router';
+import { HomeIcon } from '../../components/icons';
 import { ADMIN_SECTIONS } from './sections';
 import './admin.css';
 
@@ -24,12 +25,16 @@ export function AdminLayout() {
         <ul>
           <li>
             <NavLink to="/admin" end>
+              <HomeIcon size={20} />
               {t('admin.menu.home')}
             </NavLink>
           </li>
           {ADMIN_SECTIONS.map((section) => (
             <li key={section.key}>
-              <NavLink to={section.to}>{t(`admin.menu.${section.key}`)}</NavLink>
+              <NavLink to={section.to}>
+                <section.Icon size={20} />
+                {t(`admin.menu.${section.key}`)}
+              </NavLink>
             </li>
           ))}
         </ul>
