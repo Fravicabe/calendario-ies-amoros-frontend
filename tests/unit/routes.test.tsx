@@ -50,6 +50,8 @@ describe('rutas protegidas por rol', () => {
   it.each([
     ['/admin', fakeStudent],
     ['/carga', fakeStudent],
+    // La administración no lee la carga: es del profesorado y de la jefatura.
+    ['/carga', fakeAdmin],
     ['/mi-curso', fakeAdmin],
   ])('en %s, un rol sin permiso ve "No tienes acceso"', async (path, user) => {
     signInAs(user);
@@ -61,7 +63,6 @@ describe('rutas protegidas por rol', () => {
   it.each([
     ['/admin', fakeAdmin, 'Panel de administración'],
     ['/carga', fakeTeacher, 'Carga del curso'],
-    ['/carga', fakeAdmin, 'Carga del curso'],
     ['/mi-curso', fakeTeacher, 'Mi curso'],
     ['/ajustes', fakeStudent, 'Ajustes'],
   ])('en %s, el rol con permiso entra', async (path, user, title) => {
