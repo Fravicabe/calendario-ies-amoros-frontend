@@ -5,3 +5,6 @@ package-lock.json
 .specify
 .claude
 specs
+openapi.json
+src/api/schema.d.ts
+.backend

@@ -8,7 +8,8 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['dist/', 'coverage/', 'node_modules/'] },
+  // schema.d.ts se genera con npm run api:types desde el contrato del backend.
+  { ignores: ['dist/', 'coverage/', 'node_modules/', 'src/api/schema.d.ts', '.backend/'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

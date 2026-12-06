@@ -18,6 +18,16 @@ npm run test:cov   # tests con cobertura (mínimo 80 %)
 npm run build      # build de producción en dist/
 ```
 
+### Contrato de la API
+
+El backend es la fuente de verdad de la API. Su contrato está copiado en `openapi.json` y de él salen los tipos de `src/api/schema.d.ts`, que usa el cliente de `src/api/client.ts`. Si el backend cambia la API:
+
+```bash
+npm run api:sync   # regenera openapi.json desde ../calendario-ies-amoros-backend y los tipos
+```
+
+El CI comprueba que los tipos están al día y que el frontend compila contra el contrato de la rama `main` del backend.
+
 Los mensajes de commit siguen [Conventional Commits](https://www.conventionalcommits.org/) (lo comprueba commitlint) y antes de cada commit se ejecutan lint, tipos y formato.
 
 ## Repositorios

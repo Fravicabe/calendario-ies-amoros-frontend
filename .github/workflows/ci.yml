@@ -24,6 +24,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Los tipos de la API deben corresponder al contrato guardado en openapi.json.
+      - name: Tipos de la API al día
+        run: npm run api:types && git diff --exit-code src/api/schema.d.ts
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run format:check
@@ -32,3 +35,37 @@ jobs:
       # Build de producción y presupuesto de 200 KB de JavaScript inicial comprimido.
       - run: npm run build
       - run: npm run size
+
+  # Comprueba que el frontend compila contra el contrato actual del backend (rama main).
+  # Si el backend cambia algo que el frontend usa, este check falla y el PR no se fusiona.
+  contract:
+    name: Contrato con el backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Fravicabe/calendario-ies-amoros-backend
+          ref: main
+          path: .backend
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            .backend/package-lock.json
+      - run: npm ci
+      - run: npm ci --ignore-scripts
+        working-directory: .backend
+      - run: npm run api:sync
+        env:
+          BACKEND_DIR: .backend
+      - run: npm run typecheck
+      - name: Avisar si el contrato guardado está desfasado
+        run: |
+          if ! git diff --quiet openapi.json; then
+            echo "::warning::El contrato del backend ha cambiado. Ejecuta npm run api:sync y sube openapi.json y src/api/schema.d.ts."
+          fi

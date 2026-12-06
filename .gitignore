@@ -6,3 +6,6 @@ coverage/
 !.env.example
 *.log
 .DS_Store
+
+# Copia del backend que usa el CI para comprobar el contrato.
+.backend/
