@@ -179,7 +179,9 @@
       "edit": "Cambiar",
       "saved": "Curso «{{name}}» guardado.",
       "archived": "Curso «{{name}}» archivado.",
-      "restored": "Curso «{{name}}» recuperado."
+      "restored": "Curso «{{name}}» recuperado.",
+      "students": "Alumnado",
+      "studentsOf": "de {{name}}"
     },
     "newCourse": {
       "title": "Añadir un curso",

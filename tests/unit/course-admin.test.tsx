@@ -7,7 +7,7 @@ import { expectNoA11yViolations } from '../helpers/axe';
 import { renderApp, signInAs } from '../helpers/render-app';
 import { advanceUntil } from '../helpers/timers';
 import { COURSE_ID, fakeSubjects, mockCourseAdminApi } from '../mocks/course-admin-api';
-import { fakeTeacher } from '../mocks/data';
+import { fakeAdmin, fakeTeacher } from '../mocks/data';
 
 // T015/T017 (P4): el profesorado gestiona el alumnado de su curso. Datos inventados.
 const myCourse = (roles: MyCourse['roles'], id = COURSE_ID, name = '1º DAW'): MyCourse => ({
@@ -302,5 +302,35 @@ describe('admitir alumnos', () => {
         name: 'No encontramos ese curso entre los tuyos',
       }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('la administración gestiona el alumnado de cualquier curso', () => {
+  it('entra desde el panel, admite alumnos y no nombra delegados', async () => {
+    signInAs(fakeAdmin);
+    const api = mockCourseAdminApi();
+    const { container } = renderApp(`/admin/cursos/${COURSE_ID}/alumnado`);
+    const user = userEvent.setup();
+
+    expect(await screen.findByRole('heading', { level: 1, name: /1º DAW/ })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Ana Activa Prueba' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Volver a mis cursos' })).toHaveAttribute(
+      'href',
+      '/admin/cursos',
+    );
+    // Delegado y subdelegado los nombra el tutor, no la administración.
+    expect(screen.queryByRole('button', { name: /delegad/i })).toBeNull();
+    await expectNoA11yViolations(container);
+
+    await user.click(screen.getByRole('link', { name: 'Admitir alumnos' }));
+    await screen.findByRole('heading', { level: 1, name: 'Admitir alumnos' });
+    const box = screen.getByLabelText('Correos del alumnado');
+    await user.click(box);
+    await user.paste('companero.prueba@alu.edu.gva.es');
+    await user.click(screen.getByRole('button', { name: 'Admitir 1 alumno' }));
+    await screen.findByRole('status');
+    expect(api.requests.filter((r) => r.method === 'POST').map((r) => r.path)).toEqual([
+      `/courses/${COURSE_ID}/students`,
+    ]);
   });
 });

@@ -179,7 +179,9 @@
       "edit": "Change",
       "saved": "Course “{{name}}” saved.",
       "archived": "Course “{{name}}” archived.",
-      "restored": "Course “{{name}}” restored."
+      "restored": "Course “{{name}}” restored.",
+      "students": "Students",
+      "studentsOf": "of {{name}}"
     },
     "newCourse": {
       "title": "Add a course",

@@ -71,4 +71,17 @@ export const adminRoutes: RouteObject[] = [
     path: 'administracion/nueva',
     lazy: async () => ({ Component: (await import('./admins/NewAdminPage')).NewAdminPage }),
   },
+  {
+    // El alumnado de un curso, con las mismas pantallas que usa el profesorado en "Mi curso".
+    path: 'cursos/:courseId/alumnado',
+    lazy: async () => ({
+      Component: (await import('../course-admin/CourseStudentsPage')).CourseStudentsPage,
+    }),
+  },
+  {
+    path: 'cursos/:courseId/alumnado/admitir',
+    lazy: async () => ({
+      Component: (await import('../course-admin/AdmitStudentsPage')).AdmitStudentsPage,
+    }),
+  },
 ];

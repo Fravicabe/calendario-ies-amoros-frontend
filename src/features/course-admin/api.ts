@@ -30,8 +30,9 @@ const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, 'es', { numeric: true });
 
 /** Datos del curso (tutor, delegados). El profesorado puede leer la lista de cursos. */
-export function useCourse(courseId: string) {
+export function useCourse(courseId: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: courseAdminKeys.course(courseId),
     queryFn: async () => {
       const courses = await allPages((cursor) =>
