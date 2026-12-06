@@ -18,7 +18,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
-    "prepare": "husky"
+    "prepare": "husky",
+    "size": "node scripts/check-bundle-size.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
