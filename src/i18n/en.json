@@ -504,6 +504,7 @@
     "title": "Students in {{name}}",
     "notFound": "We can't find that course among yours",
     "backToCourses": "Back to my courses",
+    "backToAllCourses": "Back to courses",
     "backToCourse": "Back to {{name}}",
     "admit": "Admit students",
     "students": "Students",

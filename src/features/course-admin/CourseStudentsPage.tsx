@@ -30,7 +30,13 @@ export function CourseStudentsPage() {
       <>
         <h1>{t('courseAdmin.notFound')}</h1>
         <p>
-          <Link to={paths.courses}>{t('courseAdmin.backToCourses')}</Link>
+          <Link to={paths.courses}>
+            {t(
+              paths.courses.startsWith('/admin')
+                ? 'courseAdmin.backToAllCourses'
+                : 'courseAdmin.backToCourses',
+            )}
+          </Link>
         </p>
       </>
     );
@@ -91,7 +97,13 @@ function CourseStudents({ course, paths }: { course: ManagedCourse; paths: Cours
   return (
     <>
       <p className="admin__back">
-        <Link to={paths.courses}>{t('courseAdmin.backToCourses')}</Link>
+        <Link to={paths.courses}>
+          {t(
+            paths.courses.startsWith('/admin')
+              ? 'courseAdmin.backToAllCourses'
+              : 'courseAdmin.backToCourses',
+          )}
+        </Link>
       </p>
       <h1>{t('courseAdmin.title', { name: course.name })}</h1>
       {withdrawn && (

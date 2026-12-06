@@ -504,6 +504,7 @@
     "title": "Alumnat de {{name}}",
     "notFound": "No trobem eixe curs entre els teus",
     "backToCourses": "Tornar als meus cursos",
+    "backToAllCourses": "Tornar als cursos",
     "backToCourse": "Tornar a {{name}}",
     "admit": "Admetre alumnes",
     "students": "Alumnat",
