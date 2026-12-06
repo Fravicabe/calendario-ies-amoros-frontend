@@ -73,5 +73,18 @@ export default defineConfig(
     files: ['tests/**'],
     languageOptions: { globals: globals.node },
   },
+  {
+    // Los tests escriben texto de ejemplo a propósito: solo se mantiene la regla de XSS.
+    files: ['tests/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: 'No se permite dangerouslySetInnerHTML (riesgo de XSS).',
+        },
+      ],
+    },
+  },
   prettier,
 );

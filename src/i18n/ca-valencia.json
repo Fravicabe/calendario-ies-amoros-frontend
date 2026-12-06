@@ -10,7 +10,9 @@
   },
   "common": {
     "loading": "Carregant…",
-    "comingSoon": "Esta pantalla està en construcció."
+    "comingSoon": "Esta pantalla està en construcció.",
+    "cancel": "Cancel·la",
+    "undo": "Desfés"
   },
   "layout": {
     "skipToContent": "Anar al contingut",
@@ -46,5 +48,11 @@
       "body": "No hem pogut connectar amb el servidor. Comprova la connexió i torna-ho a provar.",
       "retry": "Torna-ho a provar"
     }
+  },
+  "notice": {
+    "info": "Informació:",
+    "success": "Fet:",
+    "warning": "Avís:",
+    "error": "Error:"
   }
 }
