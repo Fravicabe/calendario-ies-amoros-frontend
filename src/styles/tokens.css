@@ -63,6 +63,14 @@
   --color-icon: #155a96;
   --color-icon-bg: #e6f0fa;
 
+  /* Estadísticas: escala de un solo tono (más oscuro = más carga) y barras */
+  --color-heat-0: #f1f5f9;
+  --color-heat-1: #dbeafe;
+  --color-heat-2: #93c5fd;
+  --color-heat-3: #1e5fa8;
+  --color-on-heat-3: #ffffff;
+  --color-chart: #1e73be;
+
   /* Tipografía servida desde nuestro dominio (@fontsource-variable) para no depender de
      Google Fonts (CSP font-src 'self'). */
   --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
@@ -138,6 +146,13 @@
 
   --color-icon: #8cc3f5;
   --color-icon-bg: #1a2a40;
+
+  --color-heat-0: #22262c;
+  --color-heat-1: #1a2a40;
+  --color-heat-2: #23466e;
+  --color-heat-3: #6cb0ef;
+  --color-on-heat-3: #0b1a2a;
+  --color-chart: #6cb0ef;
 
   --shadow-card: 0 1px 3px rgb(0 0 0 / 40%);
   --shadow-raised: 0 10px 24px rgb(0 0 0 / 45%);

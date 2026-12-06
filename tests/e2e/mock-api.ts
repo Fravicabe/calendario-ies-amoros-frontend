@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test';
+import { fakeStats } from '../mocks/stats-data';
 
 // Datos inventados. Nunca datos reales de alumnado ni profesorado.
 export const student = {
@@ -260,6 +261,10 @@ export async function mockApi(
       const found = courses.find((c) => path.endsWith(String(c.id)));
       Object.assign(found ?? {}, body);
       return json(route, 200, found);
+    }
+    if (path === '/stats') {
+      const year = new URL(request.url()).searchParams.get('academicYear') ?? '';
+      return json(route, 200, fakeStats(year));
     }
     if (path === '/settings' && request.method() === 'GET') return json(route, 200, settings());
     if (path === '/settings' && request.method() === 'PATCH') {

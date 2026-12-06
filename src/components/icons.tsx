@@ -165,10 +165,11 @@ export function ShieldCheckIcon(props: IconProps) {
   );
 }
 
-export function HomeIcon(props: IconProps) {
+export function ChartIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z" />
+      <path d="M3 3v18h18" />
+      <path d="m7 15 4-4 3 3 5-6" />
     </Svg>
   );
 }

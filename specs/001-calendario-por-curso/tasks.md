@@ -41,6 +41,7 @@ description: "Tareas del frontend para la especificación 001"
 - [ ] T018 🆂 [P7] Prueba de uso con una persona de jefatura y ajustes. **Requiere al usuario.**
 - [x] T034 [P] 🆂 [P8] Tests E2E del calendario escolar en el panel: revisar festivos, añadir un día de libre disposición y deshacerlo.
 - [x] T035 🆂 [P8] `src/features/admin/school-calendar`: pantalla "Calendario escolar" con la lista de días no lectivos, sus nombres en los tres idiomas y botón "Deshacer".
+- [x] T039 🅾 [P7] Portada del panel con estadísticas (`src/features/admin/stats`): cifras clave, mapa de carga por curso y semana, entradas publicadas por semana, antelación de los exámenes, exámenes por asignatura, avisos con enlace y descarga en CSV. Usa `GET /stats` (T045 del backend); tests unitarios con axe y E2E en claro, oscuro y a 360 px.
 
 ## Fase 4: P1 y P2, calendario 🎯 MVP
 

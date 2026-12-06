@@ -1,12 +1,16 @@
 import { http, HttpResponse } from 'msw';
 import type { Schemas } from '../../src/api/client';
 import { server } from './server';
+import { fakeStats } from './stats-data';
+
+export { fakeStats };
 
 // Datos inventados. Nunca datos reales de alumnado ni profesorado.
 type Course = Schemas['Course'];
 type Teacher = Schemas['Teacher'];
 type Settings = Schemas['Settings'];
 type Subject = Schemas['Subject'];
+type Stats = Schemas['Stats'];
 
 export const fakeTeachers = [
   {
@@ -47,7 +51,12 @@ const error = (status: number, code: string) =>
  * historial para deshacer. Devuelve las peticiones recibidas para comprobarlas.
  */
 export function mockAdminApi(
-  initial: { courses?: Course[]; subjects?: Subject[]; mailWorks?: boolean } = {},
+  initial: {
+    courses?: Course[];
+    subjects?: Subject[];
+    mailWorks?: boolean;
+    stats?: (academicYear: string) => Stats;
+  } = {},
 ) {
   const courses: Course[] = [...(initial.courses ?? [])];
   const subjects: Subject[] = [...(initial.subjects ?? [])];
@@ -172,6 +181,11 @@ export function mockAdminApi(
       if (!subject) return error(404, 'SUBJECT_NOT_FOUND');
       Object.assign(subject, (await request.json()) as Schemas['UpdateSubjectRequest']);
       return HttpResponse.json(subject);
+    }),
+    http.get('/api/v1/stats', async ({ request }) => {
+      await record(request);
+      const year = new URL(request.url).searchParams.get('academicYear') ?? '';
+      return HttpResponse.json((initial.stats ?? fakeStats)(year));
     }),
     http.get('/api/v1/settings', async ({ request }) => {
       await record(request);

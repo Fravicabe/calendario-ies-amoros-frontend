@@ -138,7 +138,7 @@
   "admin": {
     "menu": {
       "label": "Secciones del panel",
-      "home": "Inicio del panel",
+      "home": "Resumen",
       "courses": "Cursos",
       "teachers": "Profesorado",
       "subjects": "Asignaturas",
@@ -147,32 +147,7 @@
       "admins": "Cuentas de administración"
     },
     "home": {
-      "title": "Panel de administración",
-      "intro": "Elige qué quieres hacer. Cada pantalla sirve para una sola tarea.",
-      "courses": {
-        "title": "Cursos",
-        "text": "Ver los cursos, añadir uno nuevo y nombrar a su tutor o tutora."
-      },
-      "limits": {
-        "title": "Límites de carga",
-        "text": "Cuántos exámenes y entregas se permiten antes de avisar al profesorado."
-      },
-      "teachers": {
-        "title": "Profesorado",
-        "text": "Dar de alta a profesores y reenviarles la invitación."
-      },
-      "subjects": {
-        "title": "Asignaturas",
-        "text": "Qué asignaturas hay, en qué cursos se dan y quién las imparte."
-      },
-      "schoolCalendar": {
-        "title": "Calendario escolar",
-        "text": "Festivos, vacaciones y días de libre disposición del curso."
-      },
-      "admins": {
-        "title": "Administración",
-        "text": "Quién puede usar este panel. Desde aquí se invita a otra persona y se cede la administración."
-      }
+      "title": "Panel de administración"
     },
     "courses": {
       "title": "Cursos",
@@ -430,6 +405,83 @@
       },
       "submit": "Invitar y enviar la invitación",
       "cancel": "Cancelar y volver a la administración"
+    },
+    "stats": {
+      "intro": "Datos de todo el centro a {{date}}. Solo cifras por curso y asignatura.",
+      "download": "Descargar CSV",
+      "emptyTitle": "Todavía no hay datos",
+      "empty": "No hay cursos en {{year}}, así que aún no hay estadísticas.",
+      "addCourses": "Añadir cursos",
+      "legend": "Leyenda",
+      "kpi": {
+        "label": "Cifras clave",
+        "upcoming": "Exámenes y entregas en los próximos 30 días",
+        "upcomingMore_one": "{{count}} más que los 30 días anteriores",
+        "upcomingMore_other": "{{count}} más que los 30 días anteriores",
+        "upcomingLess_one": "{{count}} menos que los 30 días anteriores",
+        "upcomingLess_other": "{{count}} menos que los 30 días anteriores",
+        "upcomingSame": "Los mismos que los 30 días anteriores",
+        "overloaded": "Semanas por encima del límite (próximas 6)",
+        "overloadedFirst": "La primera: {{course}}, {{week}}",
+        "overloadedNone": "Ninguna: la carga está repartida",
+        "notice": "Exámenes avisados con 7 días o más",
+        "noticeMedian_one": "Mediana: {{days}} día de antelación",
+        "noticeMedian_other": "Mediana: {{days}} días de antelación",
+        "noticeNone": "Aún no hay exámenes este curso",
+        "accounts": "Profesorado con la cuenta activa",
+        "ofTotal": "{{part}} de {{total}}",
+        "accountsStudents": "Alumnado: {{part}} de {{total}}"
+      },
+      "workload": {
+        "title": "Carga por curso en las próximas 6 semanas",
+        "caption": "Exámenes y entregas por curso y semana, contando solo días con clase",
+        "legend1": "1",
+        "legend2": "2 o 3",
+        "legend3": "4 o más",
+        "overLimit": "más de {{max}} exámenes: supera el límite",
+        "noClasses": "sin clase",
+        "cell": "{{exams}} exámenes y {{assignments}} entregas"
+      },
+      "published": {
+        "title": "Entradas publicadas por semana",
+        "hint": "Exámenes, entregas y eventos creados en las últimas 8 semanas",
+        "weekOf": "Semana del"
+      },
+      "lead": {
+        "title": "Antelación y cambios de fecha"
+      },
+      "subjects": {
+        "title": "Asignaturas con más exámenes",
+        "empty": "Todavía no hay exámenes ni entregas con asignatura.",
+        "value": "{{exams}} ex. · {{assignments}} ent."
+      },
+      "alerts": {
+        "title": "Avisos para jefatura",
+        "none": "No hay nada que revisar.",
+        "warning": "Aviso:",
+        "info": "Para revisar:",
+        "overloaded": "{{course}}, {{week}}: {{count}} exámenes y el límite es {{max}}.",
+        "nonLectiveExam": "{{course}}: un examen el {{day}}, que no hay clase.",
+        "nonLectiveAssignment": "{{course}}: una entrega el {{day}}, que no hay clase.",
+        "staleInvitations_one": "{{count}} profesor no ha aceptado la invitación desde hace más de 7 días.",
+        "staleInvitations_other": "{{count}} profesores no han aceptado la invitación desde hace más de 7 días.",
+        "goTeachers": "Ver profesorado",
+        "noTutor": "{{course}} no tiene tutoría nombrada.",
+        "goCourse": "Nombrar tutoría"
+      },
+      "csv": {
+        "course": "Curso",
+        "weekStart": "Semana (lunes)",
+        "exams": "Exámenes",
+        "assignments": "Entregas",
+        "overLimit": "Supera el límite",
+        "yes": "sí",
+        "no": "no",
+        "withNotice": "Avisados con 7+ días",
+        "rescheduled": "Cambiados de fecha",
+        "subject": "Asignatura",
+        "fileName": "estadisticas-{{year}}.csv"
+      }
     }
   },
   "invitation": {

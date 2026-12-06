@@ -1917,6 +1917,431 @@
           "reason"
         ]
       },
+      "Stats": {
+        "type": "object",
+        "properties": {
+          "academicYear": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string",
+            "description": "Fecha de hoy en España (`YYYY-MM-DD`)."
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "maxExamsPerWeek": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxExamsPerDay": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxItemsPerDay": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "maxExamsPerWeek",
+              "maxExamsPerDay",
+              "maxItemsPerDay"
+            ]
+          },
+          "upcoming": {
+            "type": "object",
+            "properties": {
+              "next30Days": {
+                "type": "object",
+                "properties": {
+                  "exams": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "assignments": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "events": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "exams",
+                  "assignments",
+                  "events"
+                ],
+                "description": "De hoy a dentro de 29 días."
+              },
+              "previous30Days": {
+                "type": "object",
+                "properties": {
+                  "exams": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "assignments": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "events": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "exams",
+                  "assignments",
+                  "events"
+                ],
+                "description": "Los 30 días anteriores a hoy."
+              }
+            },
+            "required": [
+              "next30Days",
+              "previous30Days"
+            ]
+          },
+          "workload": {
+            "type": "object",
+            "properties": {
+              "weeks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "week": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "string"
+                    },
+                    "end": {
+                      "type": "string"
+                    },
+                    "lective": {
+                      "type": "boolean",
+                      "description": "Tiene algún día con clase."
+                    }
+                  },
+                  "required": [
+                    "week",
+                    "start",
+                    "end",
+                    "lective"
+                  ]
+                }
+              },
+              "courses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "cells": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "exams": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "assignments": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "overloaded": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "exams",
+                          "assignments",
+                          "overloaded"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "courseId",
+                    "name",
+                    "cells"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "weeks",
+              "courses"
+            ],
+            "description": "Próximas 6 semanas desde la de hoy, por curso."
+          },
+          "publishedByWeek": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "week": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "week",
+                "start",
+                "count"
+              ]
+            },
+            "description": "Exámenes, entregas y eventos creados en las últimas 8 semanas."
+          },
+          "leadTime": {
+            "type": "object",
+            "properties": {
+              "medianDays": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "courses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "exams": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "withSevenDaysNotice": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "rescheduled": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Exámenes a los que se cambió la fecha."
+                    }
+                  },
+                  "required": [
+                    "courseId",
+                    "name",
+                    "exams",
+                    "withSevenDaysNotice",
+                    "rescheduled"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "medianDays",
+              "courses"
+            ]
+          },
+          "bySubject": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "subjectId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "exams": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "assignments": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "subjectId",
+                "name",
+                "exams",
+                "assignments"
+              ]
+            },
+            "description": "Las 10 asignaturas con más exámenes en el curso académico."
+          },
+          "accounts": {
+            "type": "object",
+            "properties": {
+              "teachers": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "invited": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "active",
+                  "invited"
+                ]
+              },
+              "students": {
+                "type": "object",
+                "properties": {
+                  "active": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "invited": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "active",
+                  "invited"
+                ]
+              }
+            },
+            "required": [
+              "teachers",
+              "students"
+            ]
+          },
+          "alerts": {
+            "type": "object",
+            "properties": {
+              "overloadedWeeks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "week": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "string"
+                    },
+                    "end": {
+                      "type": "string"
+                    },
+                    "exams": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "courseId",
+                    "name",
+                    "week",
+                    "start",
+                    "end",
+                    "exams"
+                  ]
+                }
+              },
+              "nonLectiveEntries": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "exam",
+                        "assignment"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "courseId",
+                    "name",
+                    "date",
+                    "type"
+                  ]
+                }
+              },
+              "coursesWithoutTutor": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "courseId",
+                    "name"
+                  ]
+                }
+              },
+              "staleInvitations": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Profesorado invitado hace más de 7 días que aún no ha entrado."
+              }
+            },
+            "required": [
+              "overloadedWeeks",
+              "nonLectiveEntries",
+              "coursesWithoutTutor",
+              "staleInvitations"
+            ]
+          }
+        },
+        "required": [
+          "academicYear",
+          "today",
+          "limits",
+          "upcoming",
+          "workload",
+          "publishedByWeek",
+          "leadTime",
+          "bySubject",
+          "accounts",
+          "alerts"
+        ]
+      },
       "IcalStatus": {
         "type": "object",
         "properties": {
@@ -3602,7 +4027,7 @@
         "tags": [
           "Alumnado"
         ],
-        "summary": "Alumnado del curso (profesorado y tutor del curso)",
+        "summary": "Alumnado del curso (profesorado y tutor del curso, o administración)",
         "security": [
           {
             "session": []
@@ -3689,7 +4114,7 @@
         "tags": [
           "Alumnado"
         ],
-        "summary": "Admite alumnos por correo (profesor que imparte en el curso)",
+        "summary": "Admite alumnos por correo (profesor que imparte en el curso, o administración)",
         "description": "Hasta 100 correos. Responde con un resultado por correo: invitado, matriculado, ya matriculado o rechazado (con el motivo). Errores generales: `INVALID_SUBJECT`, `COURSE_ARCHIVED`.",
         "security": [
           {
@@ -3786,7 +4211,7 @@
         "tags": [
           "Alumnado"
         ],
-        "summary": "Retira a un alumno del curso (profesor que imparte en el curso)",
+        "summary": "Retira a un alumno del curso (profesor que imparte en el curso, o administración)",
         "description": "Pierde el acceso al instante. Si era delegado o subdelegado, deja de serlo.",
         "security": [
           {
@@ -4924,6 +5349,75 @@
           },
           "404": {
             "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats": {
+      "get": {
+        "tags": [
+          "Estadísticas"
+        ],
+        "summary": "Estadísticas del centro para jefatura",
+        "description": "Solo administración (otros: 403). Cifras agregadas por curso y asignatura: nunca nombres de alumnos ni datos por profesor. Los días no lectivos no suman a la carga.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "2026-2027",
+              "description": "Por defecto, el curso académico de hoy."
+            },
+            "required": false,
+            "description": "Por defecto, el curso académico de hoy.",
+            "name": "academicYear",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estadísticas del curso académico.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stats"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`).",
             "content": {
               "application/json": {
                 "schema": {

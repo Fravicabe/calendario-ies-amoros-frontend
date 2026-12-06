@@ -7,7 +7,7 @@ import type { RouteObject } from 'react-router';
 export const adminRoutes: RouteObject[] = [
   {
     index: true,
-    lazy: async () => ({ Component: (await import('./AdminHomePage')).AdminHomePage }),
+    lazy: async () => ({ Component: (await import('./stats/StatsPage')).StatsPage }),
   },
   {
     path: 'cursos',
