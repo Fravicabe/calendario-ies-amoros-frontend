@@ -15,6 +15,7 @@ npm run typecheck  # tipos
 npm run lint       # ESLint (con reglas de accesibilidad jsx-a11y)
 npm run test       # Vitest y Testing Library, con la API simulada por MSW
 npm run test:cov   # tests con cobertura (mínimo 80 %)
+npm run e2e        # Playwright y axe en Chromium (escritorio y móvil de 360 px)
 npm run build      # build de producción en dist/
 ```
 

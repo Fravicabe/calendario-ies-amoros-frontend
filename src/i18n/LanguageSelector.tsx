@@ -1,13 +1,14 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { changeLanguage, isLanguage, LANGUAGES } from '.';
+import './language-selector.css';
 
 export function LanguageSelector() {
   const { t, i18n } = useTranslation();
   const id = useId();
 
   return (
-    <div>
+    <div className="language-selector">
       <label htmlFor={id}>{t('language.label')}</label>
       <select
         id={id}

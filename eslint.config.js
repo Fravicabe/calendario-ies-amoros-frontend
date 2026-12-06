@@ -9,7 +9,17 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   // schema.d.ts se genera con npm run api:types desde el contrato del backend.
-  { ignores: ['dist/', 'coverage/', 'node_modules/', 'src/api/schema.d.ts', '.backend/'] },
+  {
+    ignores: [
+      'dist/',
+      'coverage/',
+      'node_modules/',
+      'src/api/schema.d.ts',
+      '.backend/',
+      'playwright-report/',
+      'test-results/',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

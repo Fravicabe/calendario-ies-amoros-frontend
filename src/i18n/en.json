@@ -29,9 +29,40 @@
   },
   "auth": {
     "login": {
-      "title": "Sign in"
+      "title": "Sign in",
+      "emailHint": "The one ending in @alu.edu.gva.es or @edu.gva.es",
+      "submit": "Sign in",
+      "noAccount": "No account yet? Your teachers will send an invitation to your school email."
     },
-    "sessionExpired": "Your session has expired. Sign in again to continue."
+    "sessionExpired": "Your session has expired. Sign in again to continue.",
+    "fields": {
+      "email": "School email",
+      "password": "Password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "repeatPassword": "Repeat the new password"
+    },
+    "activate": {
+      "title": "Activate your account",
+      "intro": "Choose a password to access the calendar. You only need to do this once.",
+      "submit": "Activate account",
+      "goToLogin": "Go to sign in"
+    },
+    "changePassword": {
+      "title": "Change your password",
+      "submit": "Change password",
+      "done": "Password changed. We have signed you out on your other devices."
+    },
+    "newPasswordHint": "At least {{min}} characters. An easy-to-remember phrase works well. Do not reuse a password from another website.",
+    "errors": {
+      "email": "Enter a valid email, for example name@alu.edu.gva.es.",
+      "passwordRequired": "Enter your password.",
+      "required": "Enter the new password.",
+      "tooShort": "The password must have at least {{min}} characters.",
+      "tooLong": "The password cannot have more than 128 characters.",
+      "mismatch": "The two passwords do not match."
+    },
+    "showPassword": "Show {{field}}"
   },
   "errors": {
     "backToCalendar": "Back to the calendar",
@@ -54,5 +85,21 @@
     "success": "Done:",
     "warning": "Warning:",
     "error": "Error:"
+  },
+  "settings": {
+    "security": "Security",
+    "changePassword": "Change your password"
+  },
+  "apiErrors": {
+    "INVALID_CREDENTIALS": "Wrong email or password.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a few minutes and try again.",
+    "TOO_MANY_REQUESTS": "Too many requests. Wait a moment and try again.",
+    "INVALID_INVITATION": "The invitation link is not valid or has expired. Ask your teacher for a new one.",
+    "PASSWORD_TOO_SHORT": "The password must have at least 12 characters.",
+    "PASSWORD_TOO_LONG": "The password cannot have more than 128 characters.",
+    "PASSWORD_PWNED": "That password appears in known data breaches. Choose another one.",
+    "WRONG_CURRENT_PASSWORD": "Your current password is not correct.",
+    "NETWORK_ERROR": "Cannot reach the server. Check your connection.",
+    "UNKNOWN": "Something went wrong. Try again in a moment."
   }
 }

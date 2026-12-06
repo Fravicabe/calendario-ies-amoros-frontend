@@ -8,3 +8,5 @@ specs
 openapi.json
 src/api/schema.d.ts
 .backend
+playwright-report
+test-results

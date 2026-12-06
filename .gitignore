@@ -9,3 +9,7 @@ coverage/
 
 # Copia del backend que usa el CI para comprobar el contrato.
 .backend/
+
+# Resultados de Playwright
+playwright-report/
+test-results/

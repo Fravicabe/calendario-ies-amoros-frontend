@@ -1,0 +1,12 @@
+.auth-page {
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+.auth-page form {
+  margin-top: var(--space-6);
+}
+
+.auth-page .btn[type='submit'] {
+  width: 100%;
+}

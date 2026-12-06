@@ -29,9 +29,40 @@
   },
   "auth": {
     "login": {
-      "title": "Inicia la sessió"
+      "title": "Inicia la sessió",
+      "emailHint": "El que acaba en @alu.edu.gva.es o @edu.gva.es",
+      "submit": "Entra",
+      "noAccount": "No tens compte? El teu professorat t’enviarà una invitació al correu del centre."
     },
-    "sessionExpired": "La teua sessió ha caducat. Torna a iniciar la sessió per a continuar."
+    "sessionExpired": "La teua sessió ha caducat. Torna a iniciar la sessió per a continuar.",
+    "fields": {
+      "email": "Correu del centre",
+      "password": "Contrasenya",
+      "currentPassword": "Contrasenya actual",
+      "newPassword": "Contrasenya nova",
+      "repeatPassword": "Repetix la contrasenya nova"
+    },
+    "activate": {
+      "title": "Activa el teu compte",
+      "intro": "Tria una contrasenya per a entrar al calendari. Només ho hauràs de fer una vegada.",
+      "submit": "Activa el compte",
+      "goToLogin": "Ves a iniciar la sessió"
+    },
+    "changePassword": {
+      "title": "Canvia la contrasenya",
+      "submit": "Canvia la contrasenya",
+      "done": "Contrasenya canviada. Hem tancat la teua sessió en els altres dispositius."
+    },
+    "newPasswordHint": "Almenys {{min}} caràcters. Una frase fàcil de recordar funciona bé. No repetisques una contrasenya que uses en una altra web.",
+    "errors": {
+      "email": "Escriu un correu vàlid, per exemple nom@alu.edu.gva.es.",
+      "passwordRequired": "Escriu la contrasenya.",
+      "required": "Escriu la contrasenya nova.",
+      "tooShort": "La contrasenya ha de tindre almenys {{min}} caràcters.",
+      "tooLong": "La contrasenya no pot tindre més de 128 caràcters.",
+      "mismatch": "Les dues contrasenyes no coincidixen."
+    },
+    "showPassword": "Mostra {{field}}"
   },
   "errors": {
     "backToCalendar": "Torna al calendari",
@@ -54,5 +85,21 @@
     "success": "Fet:",
     "warning": "Avís:",
     "error": "Error:"
+  },
+  "settings": {
+    "security": "Seguretat",
+    "changePassword": "Canvia la contrasenya"
+  },
+  "apiErrors": {
+    "INVALID_CREDENTIALS": "Correu o contrasenya incorrectes.",
+    "TOO_MANY_ATTEMPTS": "Massa intents. Espera uns minuts i torna-ho a provar.",
+    "TOO_MANY_REQUESTS": "Massa peticions. Espera un moment i torna-ho a provar.",
+    "INVALID_INVITATION": "L’enllaç d’invitació no és vàlid o ha caducat. Demana’n un de nou al teu professor o professora.",
+    "PASSWORD_TOO_SHORT": "La contrasenya ha de tindre almenys 12 caràcters.",
+    "PASSWORD_TOO_LONG": "La contrasenya no pot tindre més de 128 caràcters.",
+    "PASSWORD_PWNED": "Eixa contrasenya apareix en filtracions de dades conegudes. Tria’n una altra.",
+    "WRONG_CURRENT_PASSWORD": "La contrasenya actual no és correcta.",
+    "NETWORK_ERROR": "No es pot connectar amb el servidor. Comprova la connexió.",
+    "UNKNOWN": "Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment."
   }
 }

@@ -69,3 +69,25 @@ jobs:
           if ! git diff --quiet openapi.json; then
             echo "::warning::El contrato del backend ha cambiado. Ejecuta npm run api:sync y sube openapi.json y src/api/schema.d.ts."
           fi
+
+  # Flujos completos en Chromium (escritorio y móvil de 360 px) con axe, contra el build de
+  # producción servido con las mismas cabeceras de seguridad (CSP) que Vercel.
+  e2e:
+    name: Pruebas E2E y accesibilidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

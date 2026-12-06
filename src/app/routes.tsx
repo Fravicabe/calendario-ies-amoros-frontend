@@ -1,5 +1,8 @@
 import { Navigate, type RouteObject } from 'react-router';
+import { ActivatePage } from '../features/auth/ActivatePage';
+import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
 import { LoginPage } from '../features/auth/LoginPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
 import { Layout } from './Layout';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
@@ -15,6 +18,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <Navigate to="/calendario" replace /> },
       { path: 'entrar', element: <LoginPage /> },
+      { path: 'activar', element: <ActivatePage /> },
       {
         path: 'calendario',
         element: (
@@ -51,7 +55,15 @@ export const routes: RouteObject[] = [
         path: 'preferencias',
         element: (
           <RequireAuth>
-            <PlaceholderPage titleKey="nav.settings" />
+            <SettingsPage />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: 'preferencias/contrasena',
+        element: (
+          <RequireAuth>
+            <ChangePasswordPage />
           </RequireAuth>
         ),
       },
