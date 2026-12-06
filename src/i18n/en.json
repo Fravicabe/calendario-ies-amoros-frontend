@@ -120,6 +120,9 @@
     "DAY_NOT_FOUND": "That day is no longer in the calendar. Reload the page.",
     "OFFICIAL_CALENDAR_NOT_FOUND": "There are no official dates for that school year yet.",
     "SCHOOL_CALENDAR_NOT_FOUND": "There is no school calendar for that school year yet.",
+    "INVALID_SETUP_SECRET": "The setup key is not correct.",
+    "SETUP_DONE": "The app already has an administrator account. Sign in with it.",
+    "SETUP_DISABLED": "First-time setup is not enabled on the server.",
     "UNKNOWN": "Something went wrong. Try again in a moment."
   },
   "theme": {
@@ -461,6 +464,34 @@
         "NOT_A_STUDENT": "it's a staff account",
         "TOO_MANY_INVITATIONS": "you've reached today's invitation limit"
       }
+    }
+  },
+  "setup": {
+    "title": "First-time setup",
+    "intro": "Create the first administrator account. This can only be done once, while the app has none.",
+    "unavailable": "First-time setup is not available: there is already an administrator account, or it has not been enabled on the server.",
+    "fields": {
+      "secret": "Setup key",
+      "name": "Your name",
+      "email": "Your school email",
+      "locale": "Language"
+    },
+    "hints": {
+      "secret": "The one you set as SETUP_SECRET when configuring the server on Vercel.",
+      "name": "As teachers will see it. For example: Head of Studies",
+      "email": "It must end in @edu.gva.es."
+    },
+    "errors": {
+      "secret": "Enter the setup key.",
+      "name": "Enter your name.",
+      "email": "Enter an email ending in @edu.gva.es."
+    },
+    "submit": "Create the account",
+    "done": {
+      "title": "Account created",
+      "text": "Now choose your password. The link expires on {{date}}.",
+      "continue": "Choose my password",
+      "lost": "If you close this page without choosing it, come back to this address and create the account again with the same email: you will get a new link and the old one will stop working."
     }
   }
 }

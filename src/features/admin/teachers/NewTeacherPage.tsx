@@ -9,11 +9,9 @@ import { Button } from '../../../components/Button';
 import { Notice } from '../../../components/Notice';
 import { TextField } from '../../../components/TextField';
 import { isLanguage, LANGUAGES, type Language } from '../../../i18n';
+import { STAFF_EMAIL } from '../../auth/validation';
 import { adminKeys } from '../api';
 import type { TeachersPageState } from './TeachersPage';
-
-/** Correo del profesorado: el backend solo acepta cuentas @edu.gva.es. */
-const STAFF_EMAIL = /^[a-z0-9._%+-]+@edu\.gva\.es$/;
 
 interface Errors {
   name?: string;

@@ -255,6 +255,72 @@
         ],
         "additionalProperties": false
       },
+      "SetupStatus": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "Hay `SETUP_SECRET` en el entorno y aún no hay ninguna cuenta de administración activa."
+          }
+        },
+        "required": [
+          "available"
+        ]
+      },
+      "FirstAdminResponse": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "string",
+            "description": "Enlace para elegir la contraseña. Es secreto y caduca en 7 días."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "link",
+          "expiresAt"
+        ]
+      },
+      "CreateFirstAdminRequest": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Valor de `SETUP_SECRET`."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Jefatura de Estudios"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "example": "luis.martinez@edu.gva.es"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "es",
+              "ca-valencia",
+              "en"
+            ],
+            "default": "es"
+          }
+        },
+        "required": [
+          "secret",
+          "name",
+          "email"
+        ],
+        "additionalProperties": false
+      },
       "CoursePage": {
         "type": "object",
         "properties": {
@@ -2082,6 +2148,106 @@
           },
           "403": {
             "description": "Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiados intentos. Incluye la cabecera `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/setup": {
+      "get": {
+        "tags": [
+          "Primera configuración"
+        ],
+        "summary": "Si se puede crear la primera cuenta de administración",
+        "responses": {
+          "200": {
+            "description": "Estado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/setup/admin": {
+      "post": {
+        "tags": [
+          "Primera configuración"
+        ],
+        "summary": "Crea la primera cuenta de administración (con SETUP_SECRET)",
+        "description": "Solo mientras no haya ninguna cuenta de administración activa (`SETUP_DONE`). No envía correo: devuelve el enlace para elegir la contraseña. Si la cuenta ya existe pero no se activó, da un enlace nuevo y anula el anterior. `INVALID_SETUP_SECRET` si la clave no coincide; `SETUP_DISABLED` si no hay `SETUP_SECRET`. Máximo 10 intentos por IP cada hora.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFirstAdminRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cuenta creada o enlace renovado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstAdminResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto con el estado actual.",
             "content": {
               "application/json": {
                 "schema": {

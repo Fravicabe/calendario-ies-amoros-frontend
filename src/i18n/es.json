@@ -120,6 +120,9 @@
     "DAY_NOT_FOUND": "Ese día ya no está en el calendario. Recarga la página.",
     "OFFICIAL_CALENDAR_NOT_FOUND": "Todavía no hay fechas oficiales para ese curso académico.",
     "SCHOOL_CALENDAR_NOT_FOUND": "Todavía no hay calendario escolar para ese curso académico.",
+    "INVALID_SETUP_SECRET": "La clave de configuración no es correcta.",
+    "SETUP_DONE": "La aplicación ya tiene una cuenta de administración. Inicia sesión con ella.",
+    "SETUP_DISABLED": "La primera configuración no está activada en el servidor.",
     "UNKNOWN": "Algo ha fallado. Vuelve a intentarlo en un momento."
   },
   "theme": {
@@ -461,6 +464,34 @@
         "NOT_A_STUDENT": "es una cuenta de profesorado o administración",
         "TOO_MANY_INVITATIONS": "has llegado al máximo de invitaciones de hoy"
       }
+    }
+  },
+  "setup": {
+    "title": "Primera configuración",
+    "intro": "Crea la primera cuenta de administración. Solo se puede hacer una vez, mientras la aplicación no tiene ninguna.",
+    "unavailable": "La primera configuración no está disponible: ya hay una cuenta de administración o no se ha activado en el servidor.",
+    "fields": {
+      "secret": "Clave de configuración",
+      "name": "Tu nombre",
+      "email": "Tu correo del centro",
+      "locale": "Idioma"
+    },
+    "hints": {
+      "secret": "La que pusiste en SETUP_SECRET al configurar el servidor en Vercel.",
+      "name": "Como lo verá el profesorado. Por ejemplo: Jefatura de Estudios",
+      "email": "Tiene que terminar en @edu.gva.es."
+    },
+    "errors": {
+      "secret": "Escribe la clave de configuración.",
+      "name": "Escribe tu nombre.",
+      "email": "Escribe un correo que termine en @edu.gva.es."
+    },
+    "submit": "Crear la cuenta",
+    "done": {
+      "title": "Cuenta creada",
+      "text": "Ahora elige tu contraseña. El enlace caduca el {{date}}.",
+      "continue": "Elegir mi contraseña",
+      "lost": "Si cierras esta página sin elegirla, vuelve a esta dirección y crea la cuenta otra vez con el mismo correo: recibirás un enlace nuevo y el anterior dejará de valer."
     }
   }
 }
