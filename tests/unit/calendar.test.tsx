@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../helpers/axe';
 import { renderApp, signInAs } from '../helpers/render-app';
-import { mockCalendarApi, TODAY } from '../mocks/calendar-api';
+import { mockCalendarApi, SUBJECT, TODAY } from '../mocks/calendar-api';
 import { fakeCourse, fakeStudent, fakeTeacher } from '../mocks/data';
 
 const teacherCourse = { ...fakeCourse, roles: ['teacher', 'tutor'] as MyCourse['roles'] };
@@ -280,5 +280,43 @@ describe('calendario de la jefatura de estudios (P9)', () => {
     const dialog = await screen.findByRole('dialog');
     const formCourse = within(dialog).getByRole('combobox', { name: 'Curso' });
     expect(within(formCourse).getByRole('option', { name: '1º SMR' })).toBeInTheDocument();
+  });
+});
+
+describe('delegado con permiso para publicar (P6)', () => {
+  it('pone exámenes y entregas, nunca eventos, solo de sus asignaturas con permiso', async () => {
+    const { requests } = mockCalendarApi();
+    signInAs(fakeStudent, [
+      {
+        ...fakeCourse,
+        roles: ['student', 'delegate'],
+        delegateSubjects: [SUBJECT],
+      },
+    ]);
+    const user = userEvent.setup();
+    renderApp('/calendario?vista=lista');
+
+    await user.click(await screen.findByRole('button', { name: 'Nuevo' }));
+    const dialog = await screen.findByRole('dialog');
+    const types = within(dialog)
+      .getAllByRole('radio')
+      .map((r) => r.closest('label')?.textContent);
+    expect(types).toEqual(['Examen', 'Entrega']);
+    const subject = within(dialog).getByRole('combobox', { name: 'Asignatura' });
+    expect(
+      within(subject)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Elige una asignatura', 'Programación']);
+    // El alumnado no pide la lista de asignaturas: las del permiso vienen con la sesión.
+    expect(requests.some((r) => r.path === '/subjects')).toBe(false);
+  });
+
+  it('sin permiso, el delegado no ve «Nuevo»', async () => {
+    mockCalendarApi();
+    signInAs(fakeStudent, [{ ...fakeCourse, roles: ['student', 'delegate'] }]);
+    renderApp('/calendario?vista=lista');
+    await screen.findByRole('heading', { level: 1, name: 'Calendario' });
+    expect(screen.queryByRole('button', { name: 'Nuevo' })).toBeNull();
   });
 });

@@ -788,6 +788,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/courses/{id}/delegate-subjects/{subjectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Deja al delegado publicar exámenes y entregas de una asignatura
+         * @description Quien imparte la asignatura en el curso, o la jefatura de estudios; a cualquier otro, 404. Vale para delegado y subdelegado. Asignatura de otro curso: `INVALID_SUBJECT`; curso archivado: `COURSE_ARCHIVED`. Devuelve las asignaturas con permiso.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    subjectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Asignaturas con permiso. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DelegateSubjects"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Quita al delegado el permiso de publicar en una asignatura
+         * @description Quien imparte la asignatura en el curso, o la jefatura de estudios; a cualquier otro, 404. Vale para delegado y subdelegado. Asignatura de otro curso: `INVALID_SUBJECT`; curso archivado: `COURSE_ARCHIVED`. Devuelve las asignaturas con permiso.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    subjectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Asignaturas con permiso. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DelegateSubjects"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/subjects": {
         parameters: {
             query?: never;
@@ -3222,6 +3362,11 @@ export interface components {
             /** @example 2026-2027 */
             academicYear: string;
             roles: ("student" | "delegate" | "subdelegate" | "teacher" | "tutor")[];
+            /** @description Asignaturas en las que el delegado y el subdelegado pueden publicar exámenes y entregas. Solo para profesorado, delegado y subdelegado; vacío para el resto del alumnado. */
+            delegateSubjects: {
+                id: string;
+                name: string;
+            }[];
         };
         CsrfResponse: {
             csrfToken: string;
@@ -3305,6 +3450,9 @@ export interface components {
             delegateId: string | null;
             /** @example 665f1c2a9b1e8a0012345678 */
             subdelegateId: string | null;
+        };
+        DelegateSubjects: {
+            subjectIds: string[];
         };
         SubjectPage: {
             items: components["schemas"]["Subject"][];

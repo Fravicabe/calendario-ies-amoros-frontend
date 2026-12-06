@@ -77,6 +77,15 @@ export function CalendarPage() {
     : myCourses.filter(
         (c) => user?.role === 'teacher' && c.roles.some((r) => r === 'teacher' || r === 'tutor'),
       );
+  // Delegado o subdelegado con permiso del profesorado para publicar en alguna asignatura.
+  const delegateCourses = myCourses.filter(
+    (c) =>
+      user?.role === 'student' &&
+      c.roles.some((r) => r === 'delegate' || r === 'subdelegate') &&
+      c.delegateSubjects.length > 0,
+  );
+  const creatableCourses: CourseOption[] =
+    delegateCourses.length > 0 ? delegateCourses : teachingCourses;
   // Filtro por asignatura: para el profesorado, dentro del curso elegido.
   const isStaff = user?.role === 'teacher';
   const courseSubjects = useMySubjects(isStaff && courseId ? courseId : '', null);
@@ -133,7 +142,7 @@ export function CalendarPage() {
     <div className="calendar-page">
       <div className="calendar-page__header">
         <h1>{t('calendar.title')}</h1>
-        {teachingCourses.length > 0 && (
+        {creatableCourses.length > 0 && (
           <Button
             onClick={() => {
               setStatus('');
@@ -349,8 +358,13 @@ export function CalendarPage() {
       {open?.kind === 'create' && user && (
         <EntryFormDialog
           mode="create"
-          courses={teachingCourses.map((c) => ({ id: c.id, name: c.name }))}
+          courses={creatableCourses.map((c) => ({ id: c.id, name: c.name }))}
           teacherId={isHead ? null : user.id}
+          delegateSubjects={
+            delegateCourses.length > 0
+              ? Object.fromEntries(delegateCourses.map((c) => [c.id, c.delegateSubjects]))
+              : undefined
+          }
           date={anchor >= today ? anchor : today}
           onClose={() => {
             setOpen(null);
