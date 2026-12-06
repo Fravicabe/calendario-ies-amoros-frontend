@@ -138,7 +138,7 @@
   "admin": {
     "menu": {
       "label": "Panel sections",
-      "home": "Panel home",
+      "home": "Overview",
       "courses": "Courses",
       "teachers": "Teachers",
       "subjects": "Subjects",
@@ -147,32 +147,7 @@
       "admins": "Admin accounts"
     },
     "home": {
-      "title": "Admin panel",
-      "intro": "Choose what you want to do. Each screen is for a single task.",
-      "courses": {
-        "title": "Courses",
-        "text": "See the courses, add a new one and name its form tutor."
-      },
-      "limits": {
-        "title": "Workload limits",
-        "text": "How many exams and assignments are allowed before teachers are warned."
-      },
-      "teachers": {
-        "title": "Teachers",
-        "text": "Add teachers and resend their invitation."
-      },
-      "subjects": {
-        "title": "Subjects",
-        "text": "Which subjects there are, in which courses and who teaches them."
-      },
-      "schoolCalendar": {
-        "title": "School calendar",
-        "text": "Public holidays, school holidays and the school’s own days off."
-      },
-      "admins": {
-        "title": "Administrators",
-        "text": "Who can use this panel. Invite someone else here and hand over administration."
-      }
+      "title": "Admin panel"
     },
     "courses": {
       "title": "Courses",
@@ -430,6 +405,83 @@
       },
       "submit": "Invite and send the invitation",
       "cancel": "Cancel and go back to administrators"
+    },
+    "stats": {
+      "intro": "School-wide data as of {{date}}. Figures by course and subject only.",
+      "download": "Download CSV",
+      "emptyTitle": "No data yet",
+      "empty": "There are no courses in {{year}}, so there are no statistics yet.",
+      "addCourses": "Add courses",
+      "legend": "Legend",
+      "kpi": {
+        "label": "Key figures",
+        "upcoming": "Exams and assignments in the next 30 days",
+        "upcomingMore_one": "{{count}} more than the previous 30 days",
+        "upcomingMore_other": "{{count}} more than the previous 30 days",
+        "upcomingLess_one": "{{count}} fewer than the previous 30 days",
+        "upcomingLess_other": "{{count}} fewer than the previous 30 days",
+        "upcomingSame": "The same as the previous 30 days",
+        "overloaded": "Weeks over the limit (next 6)",
+        "overloadedFirst": "First: {{course}}, {{week}}",
+        "overloadedNone": "None: the workload is spread out",
+        "notice": "Exams announced 7 or more days ahead",
+        "noticeMedian_one": "Median: {{days}} day ahead",
+        "noticeMedian_other": "Median: {{days}} days ahead",
+        "noticeNone": "No exams this school year yet",
+        "accounts": "Teachers with an active account",
+        "ofTotal": "{{part}} of {{total}}",
+        "accountsStudents": "Students: {{part}} of {{total}}"
+      },
+      "workload": {
+        "title": "Workload by course over the next 6 weeks",
+        "caption": "Exams and assignments by course and week, counting school days only",
+        "legend1": "1",
+        "legend2": "2 or 3",
+        "legend3": "4 or more",
+        "overLimit": "more than {{max}} exams: over the limit",
+        "noClasses": "no classes",
+        "cell": "{{exams}} exams and {{assignments}} assignments"
+      },
+      "published": {
+        "title": "Entries published per week",
+        "hint": "Exams, assignments and events created in the last 8 weeks",
+        "weekOf": "Week of"
+      },
+      "lead": {
+        "title": "Notice and date changes"
+      },
+      "subjects": {
+        "title": "Subjects with the most exams",
+        "empty": "No exams or assignments with a subject yet.",
+        "value": "{{exams}} ex. · {{assignments}} asg."
+      },
+      "alerts": {
+        "title": "Alerts for the head of studies",
+        "none": "Nothing to review.",
+        "warning": "Warning:",
+        "info": "To review:",
+        "overloaded": "{{course}}, {{week}}: {{count}} exams and the limit is {{max}}.",
+        "nonLectiveExam": "{{course}}: an exam on {{day}}, when there are no classes.",
+        "nonLectiveAssignment": "{{course}}: an assignment on {{day}}, when there are no classes.",
+        "staleInvitations_one": "{{count}} teacher hasn't accepted their invitation for more than 7 days.",
+        "staleInvitations_other": "{{count}} teachers haven't accepted their invitation for more than 7 days.",
+        "goTeachers": "See teachers",
+        "noTutor": "{{course}} has no tutor assigned.",
+        "goCourse": "Assign a tutor"
+      },
+      "csv": {
+        "course": "Course",
+        "weekStart": "Week (Monday)",
+        "exams": "Exams",
+        "assignments": "Assignments",
+        "overLimit": "Over the limit",
+        "yes": "yes",
+        "no": "no",
+        "withNotice": "Announced 7+ days ahead",
+        "rescheduled": "Date changed",
+        "subject": "Subject",
+        "fileName": "statistics-{{year}}.csv"
+      }
     }
   },
   "invitation": {

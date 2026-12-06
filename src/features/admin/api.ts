@@ -6,6 +6,7 @@ export type Teacher = Schemas['Teacher'];
 export type Subject = Schemas['Subject'];
 export type Settings = Schemas['Settings'];
 export type Limits = Omit<Settings, 'lastChange'>;
+export type Stats = Schemas['Stats'];
 
 export const LIMIT_FIELDS = [
   'maxExamsPerWeek',
@@ -30,6 +31,7 @@ export const adminKeys = {
   admins: ['admin', 'admins'] as const,
   subjects: (academicYear: string) => ['admin', 'subjects', academicYear] as const,
   settings: ['admin', 'settings'] as const,
+  stats: (academicYear: string) => ['admin', 'stats', academicYear] as const,
 };
 
 /** Un centro tiene pocos cursos y profesores: se piden todas las páginas (hasta 1000). */
@@ -97,6 +99,14 @@ export function useAdmins() {
           ),
         )
       ).sort(byName),
+  });
+}
+
+/** Estadísticas del centro para la portada del panel (solo cifras agregadas). */
+export function useStats(academicYear: string) {
+  return useQuery({
+    queryKey: adminKeys.stats(academicYear),
+    queryFn: () => unwrap(api.GET('/stats', { params: { query: { academicYear } } })),
   });
 }
 

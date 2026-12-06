@@ -7,7 +7,7 @@ test('ceder la administración a otra persona', async ({ page }) => {
   const api = await mockApi(page, { signedIn: true, as: admin });
 
   await page.goto('/admin');
-  await page.getByRole('link', { name: /se cede la administración/ }).click();
+  await page.getByRole('link', { name: 'Cuentas de administración' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Administración' })).toBeVisible();
   await expectAccessible(page);
 

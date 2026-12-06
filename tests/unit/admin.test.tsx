@@ -49,20 +49,6 @@ describe('curso académico', () => {
   });
 });
 
-describe('portada del panel', () => {
-  it('ofrece una tarea por enlace, cada una explicada, y pasa axe', async () => {
-    const { container } = openAdmin('/admin');
-    await screen.findByRole('heading', { level: 1, name: 'Panel de administración' });
-
-    expect(screen.getByRole('link', { name: /^Cursos/ })).toHaveAttribute('href', '/admin/cursos');
-    expect(screen.getByRole('link', { name: /^Límites de carga/ })).toHaveAccessibleName(
-      /antes de avisar al profesorado/,
-    );
-    expect(screen.queryByRole('navigation', { name: 'Secciones del panel' })).toBeNull();
-    await expectNoA11yViolations(container);
-  });
-});
-
 describe('cursos', () => {
   it('lista los cursos del año con su tutor y deja cambiar de año', async () => {
     const { api, user, container } = openAdmin('/admin/cursos', {
@@ -87,10 +73,7 @@ describe('cursos', () => {
       'aria-current',
       'page',
     );
-    expect(within(menu).getByRole('link', { name: 'Inicio del panel' })).toHaveAttribute(
-      'href',
-      '/admin',
-    );
+    expect(within(menu).getByRole('link', { name: 'Resumen' })).toHaveAttribute('href', '/admin');
     await expectNoA11yViolations(container);
 
     await user.selectOptions(screen.getByLabelText('Curso académico'), shiftAcademicYear(YEAR, 1));

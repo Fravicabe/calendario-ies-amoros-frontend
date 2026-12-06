@@ -7,7 +7,7 @@ const darkStart = css.indexOf(":root[data-theme='dark']");
 
 function readTokens(block: string): Map<string, string> {
   return new Map(
-    [...block.matchAll(/--(color-[a-z-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [
+    [...block.matchAll(/--(color-[a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [
       m[1] ?? '',
       m[2] ?? '',
     ]),
@@ -68,6 +68,11 @@ const TEXT_PAIRS: [string, string][] = [
   ['color-course', 'color-course-bg'],
   ['color-icon', 'color-icon-bg'],
   ['color-icon', 'color-surface'],
+  ['color-text', 'color-heat-0'],
+  ['color-text', 'color-heat-1'],
+  ['color-text', 'color-heat-2'],
+  ['color-on-heat-3', 'color-heat-3'],
+  ['color-warning', 'color-surface'],
 ];
 
 // Bordes de campos y foco: contraste de 3:1 con el fondo (WCAG 1.4.11).
@@ -79,6 +84,7 @@ const UI_PAIRS: [string, string][] = [
   ['color-exam-dot', 'color-exam-bg'],
   ['color-delivery-dot', 'color-delivery-bg'],
   ['color-event-dot', 'color-event-bg'],
+  ['color-chart', 'color-surface'],
 ];
 
 describe('contraste de la identidad visual', () => {

@@ -12,6 +12,7 @@ test('P8 · calendario escolar: añadir un día de libre disposición y deshacer
 
   await page.goto('/admin');
   await page.getByRole('link', { name: /^Calendario escolar/ }).click();
+  await expect(page).toHaveURL(/\/admin\/calendario-escolar/);
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('2 días no lectivos');
   await expect(
     page.getByRole('heading', { level: 3, name: 'Día de la Comunitat Valenciana' }),

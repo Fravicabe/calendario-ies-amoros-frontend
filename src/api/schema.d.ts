@@ -1534,7 +1534,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Alumnado del curso (profesorado y tutor del curso) */
+        /** Alumnado del curso (profesorado y tutor del curso, o administración) */
         get: {
             parameters: {
                 query?: {
@@ -1590,7 +1590,7 @@ export interface paths {
         };
         put?: never;
         /**
-         * Admite alumnos por correo (profesor que imparte en el curso)
+         * Admite alumnos por correo (profesor que imparte en el curso, o administración)
          * @description Hasta 100 correos. Responde con un resultado por correo: invitado, matriculado, ya matriculado o rechazado (con el motivo). Errores generales: `INVALID_SUBJECT`, `COURSE_ARCHIVED`.
          */
         post: {
@@ -1681,7 +1681,7 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Retira a un alumno del curso (profesor que imparte en el curso)
+         * Retira a un alumno del curso (profesor que imparte en el curso, o administración)
          * @description Pierde el acceso al instante. Si era delegado o subdelegado, deja de serlo.
          */
         delete: {
@@ -2709,6 +2709,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estadísticas del centro para jefatura
+         * @description Solo administración (otros: 403). Cifras agregadas por curso y asignatura: nunca nombres de alumnos ni datos por profesor. Los días no lectivos no suman a la carga.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Por defecto, el curso académico de hoy. */
+                    academicYear?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Estadísticas del curso académico. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Stats"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ical/token": {
         parameters: {
             query?: never;
@@ -3521,6 +3590,106 @@ export interface components {
             /** @enum {string} */
             reason: "weekend" | "holiday" | "no_classes";
             name?: string;
+        };
+        Stats: {
+            academicYear: string;
+            /** @description Fecha de hoy en España (`YYYY-MM-DD`). */
+            today: string;
+            limits: {
+                maxExamsPerWeek: number;
+                maxExamsPerDay: number;
+                maxItemsPerDay: number;
+            };
+            upcoming: {
+                /** @description De hoy a dentro de 29 días. */
+                next30Days: {
+                    exams: number;
+                    assignments: number;
+                    events: number;
+                };
+                /** @description Los 30 días anteriores a hoy. */
+                previous30Days: {
+                    exams: number;
+                    assignments: number;
+                    events: number;
+                };
+            };
+            /** @description Próximas 6 semanas desde la de hoy, por curso. */
+            workload: {
+                weeks: {
+                    week: string;
+                    start: string;
+                    end: string;
+                    /** @description Tiene algún día con clase. */
+                    lective: boolean;
+                }[];
+                courses: {
+                    courseId: string;
+                    name: string;
+                    cells: {
+                        exams: number;
+                        assignments: number;
+                        overloaded: boolean;
+                    }[];
+                }[];
+            };
+            /** @description Exámenes, entregas y eventos creados en las últimas 8 semanas. */
+            publishedByWeek: {
+                week: string;
+                start: string;
+                count: number;
+            }[];
+            leadTime: {
+                medianDays: number | null;
+                courses: {
+                    courseId: string;
+                    name: string;
+                    exams: number;
+                    withSevenDaysNotice: number;
+                    /** @description Exámenes a los que se cambió la fecha. */
+                    rescheduled: number;
+                }[];
+            };
+            /** @description Las 10 asignaturas con más exámenes en el curso académico. */
+            bySubject: {
+                subjectId: string;
+                name: string;
+                exams: number;
+                assignments: number;
+            }[];
+            accounts: {
+                teachers: {
+                    active: number;
+                    invited: number;
+                };
+                students: {
+                    active: number;
+                    invited: number;
+                };
+            };
+            alerts: {
+                overloadedWeeks: {
+                    courseId: string;
+                    name: string;
+                    week: string;
+                    start: string;
+                    end: string;
+                    exams: number;
+                }[];
+                nonLectiveEntries: {
+                    courseId: string;
+                    name: string;
+                    date: string;
+                    /** @enum {string} */
+                    type: "exam" | "assignment";
+                }[];
+                coursesWithoutTutor: {
+                    courseId: string;
+                    name: string;
+                }[];
+                /** @description Profesorado invitado hace más de 7 días que aún no ha entrado. */
+                staleInvitations: number;
+            };
         };
         IcalStatus: {
             /** @description Si hay un enlace iCal en uso. */

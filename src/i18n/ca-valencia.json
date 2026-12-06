@@ -138,7 +138,7 @@
   "admin": {
     "menu": {
       "label": "Seccions del tauler",
-      "home": "Inici del tauler",
+      "home": "Resum",
       "courses": "Cursos",
       "teachers": "Professorat",
       "subjects": "Assignatures",
@@ -147,32 +147,7 @@
       "admins": "Comptes d'administració"
     },
     "home": {
-      "title": "Tauler d'administració",
-      "intro": "Tria què vols fer. Cada pantalla servix per a una sola tasca.",
-      "courses": {
-        "title": "Cursos",
-        "text": "Veure els cursos, afegir-ne un de nou i nomenar el seu tutor o tutora."
-      },
-      "limits": {
-        "title": "Límits de càrrega",
-        "text": "Quants exàmens i entregues es permeten abans d'avisar el professorat."
-      },
-      "teachers": {
-        "title": "Professorat",
-        "text": "Donar d'alta professors i reenviar-los la invitació."
-      },
-      "subjects": {
-        "title": "Assignatures",
-        "text": "Quines assignatures hi ha, en quins cursos es fan i qui les impartix."
-      },
-      "schoolCalendar": {
-        "title": "Calendari escolar",
-        "text": "Festius, vacances i dies de lliure disposició del curs."
-      },
-      "admins": {
-        "title": "Administració",
-        "text": "Qui pot usar este panell. Des d’ací es convida una altra persona i se cedix l’administració."
-      }
+      "title": "Tauler d'administració"
     },
     "courses": {
       "title": "Cursos",
@@ -430,6 +405,83 @@
       },
       "submit": "Convidar i enviar la invitació",
       "cancel": "Cancel·lar i tornar a l’administració"
+    },
+    "stats": {
+      "intro": "Dades de tot el centre a {{date}}. Només xifres per curs i assignatura.",
+      "download": "Descarrega el CSV",
+      "emptyTitle": "Encara no hi ha dades",
+      "empty": "No hi ha cursos en {{year}}, així que encara no hi ha estadístiques.",
+      "addCourses": "Afig cursos",
+      "legend": "Llegenda",
+      "kpi": {
+        "label": "Xifres clau",
+        "upcoming": "Exàmens i entregues en els pròxims 30 dies",
+        "upcomingMore_one": "{{count}} més que els 30 dies anteriors",
+        "upcomingMore_other": "{{count}} més que els 30 dies anteriors",
+        "upcomingLess_one": "{{count}} menys que els 30 dies anteriors",
+        "upcomingLess_other": "{{count}} menys que els 30 dies anteriors",
+        "upcomingSame": "Els mateixos que els 30 dies anteriors",
+        "overloaded": "Setmanes per damunt del límit (pròximes 6)",
+        "overloadedFirst": "La primera: {{course}}, {{week}}",
+        "overloadedNone": "Cap: la càrrega està repartida",
+        "notice": "Exàmens avisats amb 7 dies o més",
+        "noticeMedian_one": "Mediana: {{days}} dia d'antelació",
+        "noticeMedian_other": "Mediana: {{days}} dies d'antelació",
+        "noticeNone": "Encara no hi ha exàmens este curs",
+        "accounts": "Professorat amb el compte actiu",
+        "ofTotal": "{{part}} de {{total}}",
+        "accountsStudents": "Alumnat: {{part}} de {{total}}"
+      },
+      "workload": {
+        "title": "Càrrega per curs en les pròximes 6 setmanes",
+        "caption": "Exàmens i entregues per curs i setmana, comptant només dies amb classe",
+        "legend1": "1",
+        "legend2": "2 o 3",
+        "legend3": "4 o més",
+        "overLimit": "més de {{max}} exàmens: supera el límit",
+        "noClasses": "sense classe",
+        "cell": "{{exams}} exàmens i {{assignments}} entregues"
+      },
+      "published": {
+        "title": "Entrades publicades per setmana",
+        "hint": "Exàmens, entregues i esdeveniments creats en les últimes 8 setmanes",
+        "weekOf": "Setmana del"
+      },
+      "lead": {
+        "title": "Antelació i canvis de data"
+      },
+      "subjects": {
+        "title": "Assignatures amb més exàmens",
+        "empty": "Encara no hi ha exàmens ni entregues amb assignatura.",
+        "value": "{{exams}} ex. · {{assignments}} ent."
+      },
+      "alerts": {
+        "title": "Avisos per a la prefectura d'estudis",
+        "none": "No hi ha res a revisar.",
+        "warning": "Avís:",
+        "info": "Per revisar:",
+        "overloaded": "{{course}}, {{week}}: {{count}} exàmens i el límit és {{max}}.",
+        "nonLectiveExam": "{{course}}: un examen el {{day}}, que no hi ha classe.",
+        "nonLectiveAssignment": "{{course}}: una entrega el {{day}}, que no hi ha classe.",
+        "staleInvitations_one": "{{count}} professor no ha acceptat la invitació des de fa més de 7 dies.",
+        "staleInvitations_other": "{{count}} professors no han acceptat la invitació des de fa més de 7 dies.",
+        "goTeachers": "Mostra el professorat",
+        "noTutor": "{{course}} no té tutoria nomenada.",
+        "goCourse": "Nomena la tutoria"
+      },
+      "csv": {
+        "course": "Curs",
+        "weekStart": "Setmana (dilluns)",
+        "exams": "Exàmens",
+        "assignments": "Entregues",
+        "overLimit": "Supera el límit",
+        "yes": "sí",
+        "no": "no",
+        "withNotice": "Avisats amb 7+ dies",
+        "rescheduled": "Canviats de data",
+        "subject": "Assignatura",
+        "fileName": "estadistiques-{{year}}.csv"
+      }
     }
   },
   "invitation": {

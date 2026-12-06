@@ -25,7 +25,7 @@ function openAdmins(path = '/admin/administracion', extra: (typeof jefatura)[] =
 describe('administración', () => {
   it('se llega desde la portada del panel', async () => {
     openAdmins('/admin');
-    expect(await screen.findByRole('link', { name: /se cede la administración/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Cuentas de administración' })).toHaveAttribute(
       'href',
       '/admin/administracion',
     );

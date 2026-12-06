@@ -1,31 +1,23 @@
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet, useLocation } from 'react-router';
-import { HomeIcon } from '../../components/icons';
+import { NavLink, Outlet } from 'react-router';
+import { ChartIcon } from '../../components/icons';
 import { ADMIN_SECTIONS } from './sections';
 import './admin.css';
 
 /**
- * Marco del panel de administración: texto de 18 px, botones de 48 px y, fuera de la
- * portada, un menú lateral con todas las secciones (en móvil, encima del contenido).
+ * Marco del panel de administración, como un panel clásico: menú lateral fijo con el
+ * resumen y todas las secciones (en móvil, encima del contenido), texto de 18 px y
+ * botones de 48 px.
  */
 export function AdminLayout() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
-  const atHome = pathname.replace(/\/$/, '') === '/admin';
-  if (atHome) {
-    return (
-      <div className="admin">
-        <Outlet />
-      </div>
-    );
-  }
   return (
     <div className="admin admin--with-menu">
       <nav aria-label={t('admin.menu.label')} className="admin-menu">
         <ul>
           <li>
             <NavLink to="/admin" end>
-              <HomeIcon size={20} />
+              <ChartIcon size={20} />
               {t('admin.menu.home')}
             </NavLink>
           </li>
