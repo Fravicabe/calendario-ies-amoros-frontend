@@ -77,13 +77,12 @@ export function CalendarPage() {
     : myCourses.filter(
         (c) => user?.role === 'teacher' && c.roles.some((r) => r === 'teacher' || r === 'tutor'),
       );
-  // Delegado o subdelegado con permiso del profesorado para publicar en alguna asignatura.
-  const delegateCourses = myCourses.filter(
-    (c) =>
-      user?.role === 'student' &&
-      c.roles.some((r) => r === 'delegate' || r === 'subdelegate') &&
-      c.delegateSubjects.length > 0,
+  // Delegado o subdelegado: escribe notas del grupo y, con permiso del profesorado de una
+  // asignatura, publica también sus exámenes y entregas.
+  const groupCourses = myCourses.filter(
+    (c) => user?.role === 'student' && c.roles.some((r) => r === 'delegate' || r === 'subdelegate'),
   );
+  const delegateCourses = groupCourses.filter((c) => c.delegateSubjects.length > 0);
   const creatableCourses: CourseOption[] =
     delegateCourses.length > 0 ? delegateCourses : teachingCourses;
   // Filtro por asignatura: para el profesorado, dentro del curso elegido.
@@ -142,7 +141,8 @@ export function CalendarPage() {
     <div className="calendar-page">
       <div className="calendar-page__header">
         <h1>{t('calendar.title')}</h1>
-        {creatableCourses.length > 0 && (
+        {/* Cualquiera puede apuntar notas personales. */}
+        {user && (
           <Button
             onClick={() => {
               setStatus('');
@@ -340,6 +340,10 @@ export function CalendarPage() {
             setOpen(null);
             setStatus(t('calendar.detail.deleted', { title }));
           }}
+          onHiddenChanged={(message) => {
+            setOpen(null);
+            setStatus(message);
+          }}
         />
       )}
       {open?.kind === 'edit' && (
@@ -365,6 +369,7 @@ export function CalendarPage() {
               ? Object.fromEntries(delegateCourses.map((c) => [c.id, c.delegateSubjects]))
               : undefined
           }
+          groupCourses={groupCourses.map((c) => ({ id: c.id, name: c.name }))}
           date={anchor >= today ? anchor : today}
           onClose={() => {
             setOpen(null);

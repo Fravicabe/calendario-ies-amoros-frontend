@@ -687,7 +687,12 @@
       "deleteTitle": "Delete “{{title}}”?",
       "deleteBody": "It will disappear from the course calendar. The history is kept.",
       "deleteConfirm": "Delete",
-      "deleted": "“{{title}}” deleted."
+      "deleted": "“{{title}}” deleted.",
+      "hide": "Hide from students",
+      "show": "Show again",
+      "hiddenDone": "Students can no longer see “{{title}}”.",
+      "shownDone": "“{{title}}” is visible to the class again.",
+      "deleteBodyPersonal": "It will disappear from your calendar."
     },
     "history": {
       "create": "{{name}} created it",
@@ -745,6 +750,13 @@
         "maxItemsPerDay": "That day the course would have {{count}} exams and assignments and the limit is {{max}}.",
         "saveAnyway": "Save anyway",
         "chooseAnother": "Choose another date"
+      },
+      "personalHint": "Only you can see it: neither teachers nor classmates can.",
+      "titleHintNote": "For example: Review unit 3",
+      "audience": {
+        "legend": "Who can see it?",
+        "course": "The whole class and teachers",
+        "teachers": "Only the class teachers"
       }
     }
   }

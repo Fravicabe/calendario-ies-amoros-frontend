@@ -687,7 +687,12 @@
       "deleteTitle": "Vols esborrar «{{title}}»?",
       "deleteBody": "Desapareixerà del calendari del curs. L'historial es conserva.",
       "deleteConfirm": "Esborrar",
-      "deleted": "«{{title}}» esborrat."
+      "deleted": "«{{title}}» esborrat.",
+      "hide": "Amagar a l'alumnat",
+      "show": "Tornar a mostrar",
+      "hiddenDone": "«{{title}}» ja no el veu l'alumnat.",
+      "shownDone": "«{{title}}» torna a veure’s en el curs.",
+      "deleteBodyPersonal": "Desapareixerà del teu calendari."
     },
     "history": {
       "create": "{{name}} ho va crear",
@@ -745,6 +750,13 @@
         "maxItemsPerDay": "Eixe dia el curs tindria {{count}} exàmens i entregues i el límit és {{max}}.",
         "saveAnyway": "Guardar igualment",
         "chooseAnother": "Triar una altra data"
+      },
+      "personalHint": "Només la veus tu: ni el professorat ni els teus companys poden veure-la.",
+      "titleHintNote": "Per exemple: Repassar el tema 3",
+      "audience": {
+        "legend": "Qui la veu?",
+        "course": "Tot el curs i el professorat",
+        "teachers": "Només el professorat del curs"
       }
     }
   }

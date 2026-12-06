@@ -39,9 +39,37 @@ describe('calendario del alumnado', () => {
       2,
     );
     expect(within(table).getAllByText('Vacaciones de Navidad').length).toBeGreaterThan(1);
-    // Sin permiso para publicar.
-    expect(screen.queryByRole('button', { name: 'Nuevo' })).not.toBeInTheDocument();
     await expectNoA11yViolations(container);
+  });
+
+  it('apunta una nota personal, que no va en ningún curso (P5)', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/calendario?vista=lista');
+
+    await user.click(await screen.findByRole('button', { name: 'Nuevo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva entrada' });
+    // Solo puede apuntar notas personales: ni tipo ni curso que elegir.
+    expect(within(dialog).queryByRole('radio')).toBeNull();
+    expect(within(dialog).queryByRole('combobox')).toBeNull();
+    expect(within(dialog).getByText(/Solo la ves tú/)).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+
+    await user.type(within(dialog).getByLabelText(/^Título/), 'Repasar el tema 3');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+
+    await screen.findByText('«Repasar el tema 3» guardado.');
+    expect(api.requests.find((r) => r.method === 'POST')?.body).toEqual({
+      type: 'personal_note',
+      title: 'Repasar el tema 3',
+      date: TODAY,
+    });
+    await user.click(await screen.findByRole('button', { name: /^Nota personal Repasar/ }));
+    const detail = await screen.findByRole('dialog', { name: 'Repasar el tema 3' });
+    expect(within(detail).getByText('Solo la ves tú.')).toBeInTheDocument();
+    await user.click(within(detail).getByRole('button', { name: 'Borrar' }));
+    expect(await screen.findByText('Desaparecerá de tu calendario.')).toBeInTheDocument();
   });
 
   it('abre el detalle de una entrada, sin editar ni historial', async () => {
@@ -298,10 +326,10 @@ describe('delegado con permiso para publicar (P6)', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Nuevo' }));
     const dialog = await screen.findByRole('dialog');
-    const types = within(dialog)
+    const types = within(within(dialog).getByRole('group', { name: 'Tipo' }))
       .getAllByRole('radio')
       .map((r) => r.closest('label')?.textContent);
-    expect(types).toEqual(['Examen', 'Entrega']);
+    expect(types).toEqual(['Examen', 'Entrega', 'Nota del grupo', 'Nota personal']);
     const subject = within(dialog).getByRole('combobox', { name: 'Asignatura' });
     expect(
       within(subject)
@@ -311,12 +339,70 @@ describe('delegado con permiso para publicar (P6)', () => {
     // El alumnado no pide la lista de asignaturas: las del permiso vienen con la sesión.
     expect(requests.some((r) => r.path === '/subjects')).toBe(false);
   });
+});
 
-  it('sin permiso, el delegado no ve «Nuevo»', async () => {
-    mockCalendarApi();
+describe('notas del grupo (P6)', () => {
+  it('el delegado sin permiso escribe notas del grupo «solo profesorado»', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi();
     signInAs(fakeStudent, [{ ...fakeCourse, roles: ['student', 'delegate'] }]);
+    const { container } = renderApp('/calendario?vista=lista');
+
+    await user.click(await screen.findByRole('button', { name: 'Nuevo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva entrada' });
+    const types = within(dialog).getByRole('group', { name: 'Tipo' });
+    expect(
+      within(types)
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')?.textContent),
+    ).toEqual(['Nota del grupo', 'Nota personal']);
+    // Sin asignatura: las notas del grupo son del curso entero.
+    expect(within(dialog).queryByRole('combobox')).toBeNull();
+    await user.click(within(dialog).getByRole('radio', { name: 'Solo el profesorado del curso' }));
+    await expectNoA11yViolations(container);
+    await user.type(within(dialog).getByLabelText(/^Título/), 'Falta la 2.ª semana');
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+
+    await screen.findByText('«Falta la 2.ª semana» publicado.');
+    expect(api.requests.find((r) => r.method === 'POST')?.body).toEqual({
+      type: 'group_note',
+      title: 'Falta la 2.ª semana',
+      date: TODAY,
+      courseId: fakeCourse.id,
+      visibility: 'teachers',
+    });
+  });
+
+  it('el profesorado oculta una nota inadecuada y la vuelve a mostrar', async () => {
+    const user = userEvent.setup();
+    const note = {
+      id: '665f00000000000000e00009',
+      type: 'group_note',
+      title: 'Nota del grupo',
+      date: TODAY,
+      endDate: TODAY,
+      courseId: fakeCourse.id,
+      authorId: fakeStudent.id,
+      visibility: 'course',
+      hidden: false,
+      canEdit: false,
+      canHide: true,
+    } as const;
+    const api = mockCalendarApi({ extra: [note] });
+    signInAs(fakeTeacher, [teacherCourse]);
     renderApp('/calendario?vista=lista');
-    await screen.findByRole('heading', { level: 1, name: 'Calendario' });
-    expect(screen.queryByRole('button', { name: 'Nuevo' })).toBeNull();
+
+    await user.click(await screen.findByRole('button', { name: /^Nota del grupo Nota del grupo/ }));
+    let detail = await screen.findByRole('dialog', { name: 'Nota del grupo' });
+    expect(within(detail).queryByRole('button', { name: 'Editar' })).toBeNull();
+    await user.click(within(detail).getByRole('button', { name: 'Ocultar al alumnado' }));
+    await screen.findByText('«Nota del grupo» ya no lo ve el alumnado.');
+    expect(api.requests.find((r) => r.method === 'PATCH')?.body).toEqual({ hidden: true });
+
+    await user.click(await screen.findByRole('button', { name: /^Nota del grupo Nota del grupo/ }));
+    detail = await screen.findByRole('dialog', { name: 'Nota del grupo' });
+    expect(within(detail).getByText('Oculta para el alumnado.')).toBeInTheDocument();
+    await user.click(within(detail).getByRole('button', { name: 'Volver a mostrar' }));
+    await screen.findByText('«Nota del grupo» vuelve a verse en el curso.');
   });
 });
