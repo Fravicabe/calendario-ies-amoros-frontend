@@ -61,8 +61,8 @@ const error = (status: number, code: string, details?: unknown) =>
  * API del calendario simulada: entradas en memoria, avisos 409 como el backend (fin de
  * semana y más de un examen el mismo día) y registro de las peticiones.
  */
-export function mockCalendarApi(options: { canEdit?: boolean } = {}) {
-  let entries = fakeEntries(options.canEdit ?? false);
+export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } = {}) {
+  let entries = [...fakeEntries(options.canEdit ?? false), ...(options.extra ?? [])];
   const requests: { method: string; path: string; query: string; body: unknown }[] = [];
   let next = 10;
 
@@ -154,8 +154,10 @@ export function mockCalendarApi(options: { canEdit?: boolean } = {}) {
       const body = (await record(request)) ?? {};
       const warning = warn(body);
       if (warning) return warning;
+      const { courseId: _course, ...shared } = base;
       const created: Entry = {
-        ...base,
+        // Las notas personales no van en ningún curso y solo las ve su autor.
+        ...(body.type === 'personal_note' ? { ...shared, visibility: 'private' } : base),
         canEdit: true,
         id: `665f00000000000000e0${String(next++).padStart(4, '0')}`,
         endDate: String(body.endDate ?? body.date),

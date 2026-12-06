@@ -5,7 +5,13 @@ import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Dialog } from '../../components/Dialog';
 import { Notice } from '../../components/Notice';
-import { useDeleteEntry, useEntryHistory, type Entry, type EntryChange } from './api';
+import {
+  useDeleteEntry,
+  useEntryHistory,
+  useUpdateEntry,
+  type Entry,
+  type EntryChange,
+} from './api';
 import { useDateFormat } from './format';
 import { ENTRY_ICONS } from './model';
 
@@ -18,6 +24,8 @@ interface Props {
   onClose: () => void;
   onEdit: (entry: Entry) => void;
   onDeleted: (title: string) => void;
+  /** Tras ocultar o volver a mostrar una nota del grupo. */
+  onHiddenChanged: (message: string) => void;
 }
 
 /** Detalle de una entrada, con editar, borrar e historial para quien puede. */
@@ -29,12 +37,14 @@ export function EntryDialog({
   onClose,
   onEdit,
   onDeleted,
+  onHiddenChanged,
 }: Props) {
   const { t } = useTranslation();
   const format = useDateFormat();
   const [showHistory, setShowHistory] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const remove = useDeleteEntry();
+  const hide = useUpdateEntry();
   const Icon = ENTRY_ICONS[entry.type];
 
   const when =
@@ -70,6 +80,29 @@ export function EntryDialog({
                   {t('calendar.detail.delete')}
                 </Button>
               </>
+            )}
+            {entry.canHide && (
+              <Button
+                variant="secondary"
+                busy={hide.isPending}
+                onClick={() => {
+                  const hidden = !entry.hidden;
+                  hide.mutate(
+                    { id: entry.id, body: { hidden } },
+                    {
+                      onSuccess: () => {
+                        onHiddenChanged(
+                          t(hidden ? 'calendar.detail.hiddenDone' : 'calendar.detail.shownDone', {
+                            title: entry.title,
+                          }),
+                        );
+                      },
+                    },
+                  );
+                }}
+              >
+                {entry.hidden ? t('calendar.detail.show') : t('calendar.detail.hide')}
+              </Button>
             )}
             <Button onClick={onClose}>{t('calendar.detail.close')}</Button>
           </>
@@ -112,6 +145,11 @@ export function EntryDialog({
         {entry.visibility === 'teachers' && <p>{t('calendar.detail.teachersOnly')}</p>}
         {entry.visibility === 'private' && <p>{t('calendar.detail.private')}</p>}
         {entry.hidden && <p>{t('calendar.detail.hidden')}</p>}
+        {hide.isError && (
+          <Notice tone="error" live="assertive">
+            {errorMessage(t, hide.error)}
+          </Notice>
+        )}
         {canSeeHistory && (
           <>
             <button
@@ -146,7 +184,11 @@ export function EntryDialog({
           });
         }}
       >
-        <p>{t('calendar.detail.deleteBody')}</p>
+        <p>
+          {entry.type === 'personal_note'
+            ? t('calendar.detail.deleteBodyPersonal')
+            : t('calendar.detail.deleteBody')}
+        </p>
         {remove.isError && (
           <Notice tone="error" live="assertive">
             {errorMessage(t, remove.error)}

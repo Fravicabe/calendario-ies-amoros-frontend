@@ -1,7 +1,16 @@
 import type { Entry } from './api';
 
-export const CREATABLE_TYPES = ['exam', 'assignment', 'event'] as const;
+export const CREATABLE_TYPES = [
+  'exam',
+  'assignment',
+  'event',
+  'group_note',
+  'personal_note',
+] as const;
 export type CreatableType = (typeof CREATABLE_TYPES)[number];
+
+/** Las notas del grupo eligen quién las ve; el resto de entradas, siempre todo el curso. */
+export type NoteAudience = 'course' | 'teachers';
 
 export interface EntryDraft {
   type: CreatableType;
@@ -12,24 +21,26 @@ export interface EntryDraft {
   endDate: string;
   time: string;
   description: string;
+  audience: NoteAudience;
 }
 
-export function emptyDraft(date: string, courseId: string): EntryDraft {
+export function emptyDraft(date: string, courseId: string, type: CreatableType): EntryDraft {
   return {
-    type: 'exam',
-    courseId,
+    type,
+    courseId: type === 'personal_note' ? '' : courseId,
     subjectId: '',
     title: '',
     date,
     endDate: '',
     time: '',
     description: '',
+    audience: 'course',
   };
 }
 
 export function draftFromEntry(entry: Entry): EntryDraft {
   return {
-    type: entry.type === 'assignment' || entry.type === 'event' ? entry.type : 'exam',
+    type: entry.type,
     courseId: entry.courseId ?? '',
     subjectId: entry.subjectId ?? '',
     title: entry.title,
@@ -37,6 +48,7 @@ export function draftFromEntry(entry: Entry): EntryDraft {
     endDate: entry.endDate === entry.date ? '' : entry.endDate,
     time: entry.time ?? '',
     description: entry.description ?? '',
+    audience: entry.visibility === 'teachers' ? 'teachers' : 'course',
   };
 }
 
@@ -56,7 +68,7 @@ export function validateDraft(
   if (draft.endDate && draft.date && draft.endDate < draft.date) errors.endDate = 'endDate';
   if (draft.description.length > 2000) errors.description = 'descriptionTooLong';
   if (mode === 'create') {
-    if (!draft.courseId) errors.courseId = 'course';
+    if (draft.type !== 'personal_note' && !draft.courseId) errors.courseId = 'course';
     if ((draft.type === 'exam' || draft.type === 'assignment') && !draft.subjectId) {
       errors.subjectId = 'subject';
     }

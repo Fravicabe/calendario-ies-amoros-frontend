@@ -23,6 +23,7 @@ import {
   validateDraft,
   type CreatableType,
   type EntryDraft,
+  type NoteAudience,
 } from './form-model';
 
 interface CourseOption {
@@ -44,13 +45,39 @@ type Props = {
        * exámenes y entregas de esas asignaturas.
        */
       delegateSubjects?: Record<string, { id: string; name: string }[]> | undefined;
+      /** Cursos en los que es delegado o subdelegado: puede escribir notas del grupo. */
+      groupCourses: CourseOption[];
       date: string;
     }
   | { mode: 'edit'; entry: Entry }
 );
 
+const SUBJECT_TYPES: readonly CreatableType[] = ['exam', 'assignment', 'event'];
+const AUDIENCES: readonly NoteAudience[] = ['course', 'teachers'];
+
+/** Tipos que puede crear cada cual; la nota personal, cualquiera. */
+function creatableTypes(props: {
+  courses: CourseOption[];
+  groupCourses: CourseOption[];
+  delegateSubjects?: unknown;
+}): CreatableType[] {
+  return CREATABLE_TYPES.filter((type) => {
+    switch (type) {
+      case 'exam':
+      case 'assignment':
+        return props.courses.length > 0;
+      case 'event':
+        return props.courses.length > 0 && !props.delegateSubjects;
+      case 'group_note':
+        return props.groupCourses.length > 0;
+      case 'personal_note':
+        return true;
+    }
+  });
+}
+
 /**
- * Publicar o editar un examen, una entrega o un evento. Si el backend avisa de un día sin
+ * Publicar o editar un examen, una entrega, un evento o una nota. Si el backend avisa de un día sin
  * clase o de que se supera el límite de carga, se explica aquí mismo y se puede elegir otra
  * fecha o guardar igualmente.
  */
@@ -59,11 +86,18 @@ export function EntryFormDialog(props: Props) {
   const format = useDateFormat();
   const ids = { course: useId(), subject: useId(), description: useId() };
   const dateRef = useRef<HTMLDivElement>(null);
-  const [draft, setDraft] = useState<EntryDraft>(() =>
-    props.mode === 'edit'
-      ? draftFromEntry(props.entry)
-      : emptyDraft(props.date, props.courses.length === 1 ? (props.courses[0]?.id ?? '') : ''),
-  );
+  const types = props.mode === 'create' ? creatableTypes(props) : [];
+  // Cursos que se ofrecen para cada tipo: la nota personal no va en ningún curso.
+  const coursesFor = (type: CreatableType): CourseOption[] => {
+    if (props.mode !== 'create' || type === 'personal_note') return [];
+    return type === 'group_note' ? props.groupCourses : props.courses;
+  };
+  const [draft, setDraft] = useState<EntryDraft>(() => {
+    if (props.mode === 'edit') return draftFromEntry(props.entry);
+    const type = types[0] ?? 'personal_note';
+    const options = coursesFor(type);
+    return emptyDraft(props.date, options.length === 1 ? (options[0]?.id ?? '') : '', type);
+  });
   const [errors, setErrors] = useState<Partial<Record<keyof EntryDraft, string>>>({});
   const [warning, setWarning] = useState<SaveWarning | null>(null);
   const [confirmed, setConfirmed] = useState({ nonLective: false, overload: false });
@@ -71,9 +105,10 @@ export function EntryFormDialog(props: Props) {
   const update = useUpdateEntry();
   const mutation = props.mode === 'create' ? create : update;
   const delegateSubjects = props.mode === 'create' ? props.delegateSubjects : undefined;
+  const usesSubject = SUBJECT_TYPES.includes(draft.type);
   // El alumnado no puede pedir la lista de asignaturas: el delegado usa las de su sesión.
   const subjects = useMySubjects(
-    props.mode === 'create' && !delegateSubjects ? draft.courseId : '',
+    props.mode === 'create' && !delegateSubjects && usesSubject ? draft.courseId : '',
     props.mode === 'create' ? props.teacherId : '',
   );
   const subjectOptions = delegateSubjects
@@ -82,9 +117,8 @@ export function EntryFormDialog(props: Props) {
   const noSubjects = delegateSubjects
     ? subjectOptions.length === 0
     : subjects.isSuccess && subjects.data.length === 0;
-  const types = delegateSubjects
-    ? CREATABLE_TYPES.filter((type) => type !== 'event')
-    : CREATABLE_TYPES;
+  const courseOptions = coursesFor(draft.type);
+  const isNote = draft.type === 'personal_note' || draft.type === 'group_note';
 
   const change = (patch: Partial<EntryDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
@@ -93,6 +127,18 @@ export function EntryFormDialog(props: Props) {
       setWarning(null);
       setConfirmed({ nonLective: false, overload: false });
     }
+  };
+
+  const chooseType = (type: CreatableType) => {
+    const options = coursesFor(type);
+    // El curso elegido se mantiene si también vale para el nuevo tipo.
+    const keep = options.some((c) => c.id === draft.courseId);
+    const courseId = keep ? draft.courseId : options.length === 1 ? (options[0]?.id ?? '') : '';
+    change({
+      type,
+      courseId,
+      subjectId: keep && SUBJECT_TYPES.includes(type) ? draft.subjectId : '',
+    });
   };
 
   const save = (flags: { nonLective: boolean; overload: boolean }) => {
@@ -109,8 +155,9 @@ export function EntryFormDialog(props: Props) {
         type: draft.type,
         title,
         date: draft.date,
-        courseId: draft.courseId,
-        ...(draft.subjectId ? { subjectId: draft.subjectId } : {}),
+        ...(draft.type === 'personal_note' ? {} : { courseId: draft.courseId }),
+        ...(usesSubject && draft.subjectId ? { subjectId: draft.subjectId } : {}),
+        ...(draft.type === 'group_note' ? { visibility: draft.audience } : {}),
         ...(draft.endDate && draft.endDate !== draft.date ? { endDate: draft.endDate } : {}),
         ...(draft.time ? { time: draft.time } : {}),
         ...(draft.description.trim() ? { description: draft.description.trim() } : {}),
@@ -118,7 +165,11 @@ export function EntryFormDialog(props: Props) {
       };
       create.mutate(body, {
         onSuccess: () => {
-          props.onSaved(t('calendar.form.created', { title }));
+          props.onSaved(
+            t(draft.type === 'personal_note' ? 'calendar.form.saved' : 'calendar.form.created', {
+              title,
+            }),
+          );
         },
         onError,
       });
@@ -129,6 +180,7 @@ export function EntryFormDialog(props: Props) {
         endDate: draft.endDate && draft.endDate !== draft.date ? draft.endDate : null,
         time: draft.time || null,
         description: draft.description.trim() || null,
+        ...(draft.type === 'group_note' ? { visibility: draft.audience } : {}),
         ...confirm,
       };
       update.mutate(
@@ -187,7 +239,9 @@ export function EntryFormDialog(props: Props) {
             {t('common.cancel')}
           </Button>
           <Button type="submit" form={formId} busy={mutation.isPending} disabled={warning !== null}>
-            {props.mode === 'create' ? t('calendar.form.create') : t('calendar.form.save')}
+            {props.mode === 'create' && draft.type !== 'personal_note'
+              ? t('calendar.form.create')
+              : t('calendar.form.save')}
           </Button>
         </>
       }
@@ -195,24 +249,29 @@ export function EntryFormDialog(props: Props) {
       <form id={formId} noValidate onSubmit={onSubmit} className="entry-form">
         {props.mode === 'create' && (
           <>
-            <fieldset className="entry-form__types">
-              <legend>{t('calendar.form.type')}</legend>
-              {types.map((type) => (
-                <label key={type} className={`entry-form__type entry--${type}`}>
-                  <input
-                    type="radio"
-                    name="type"
-                    value={type}
-                    checked={draft.type === type}
-                    onChange={() => {
-                      change({ type: type satisfies CreatableType });
-                    }}
-                  />
-                  {t(`calendar.types.${type}`)}
-                </label>
-              ))}
-            </fieldset>
-            {props.courses.length > 1 && (
+            {types.length > 1 && (
+              <fieldset className="entry-form__types">
+                <legend>{t('calendar.form.type')}</legend>
+                {types.map((type) => (
+                  <label key={type} className={`entry-form__type entry--${type}`}>
+                    <input
+                      type="radio"
+                      name="type"
+                      value={type}
+                      checked={draft.type === type}
+                      onChange={() => {
+                        chooseType(type);
+                      }}
+                    />
+                    {t(`calendar.types.${type}`)}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            {draft.type === 'personal_note' && (
+              <p className="field__hint">{t('calendar.form.personalHint')}</p>
+            )}
+            {courseOptions.length > 1 && (
               <div
                 className={['field', errors.courseId ? 'field--invalid' : '']
                   .filter(Boolean)
@@ -232,7 +291,7 @@ export function EntryFormDialog(props: Props) {
                   }}
                 >
                   <option value="">{t('calendar.form.course')}</option>
-                  {props.courses.map((course) => (
+                  {courseOptions.map((course) => (
                     <option key={course.id} value={course.id}>
                       {course.name}
                     </option>
@@ -245,7 +304,7 @@ export function EntryFormDialog(props: Props) {
                 )}
               </div>
             )}
-            {draft.courseId && (
+            {draft.courseId && usesSubject && (
               <div
                 className={['field', errors.subjectId ? 'field--invalid' : '']
                   .filter(Boolean)
@@ -283,9 +342,28 @@ export function EntryFormDialog(props: Props) {
             )}
           </>
         )}
+        {draft.type === 'group_note' && (
+          <fieldset className="entry-form__audience">
+            <legend>{t('calendar.form.audience.legend')}</legend>
+            {AUDIENCES.map((audience) => (
+              <label key={audience}>
+                <input
+                  type="radio"
+                  name="audience"
+                  value={audience}
+                  checked={draft.audience === audience}
+                  onChange={() => {
+                    change({ audience });
+                  }}
+                />
+                {t(`calendar.form.audience.${audience}`)}
+              </label>
+            ))}
+          </fieldset>
+        )}
         <TextField
           label={t('calendar.form.title')}
-          hint={t('calendar.form.titleHint')}
+          hint={isNote ? t('calendar.form.titleHintNote') : t('calendar.form.titleHint')}
           required
           maxLength={120}
           value={draft.title}
