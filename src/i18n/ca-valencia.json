@@ -179,7 +179,9 @@
       "edit": "Canviar",
       "saved": "Curs «{{name}}» guardat.",
       "archived": "Curs «{{name}}» arxivat.",
-      "restored": "Curs «{{name}}» recuperat."
+      "restored": "Curs «{{name}}» recuperat.",
+      "students": "Alumnat",
+      "studentsOf": "de {{name}}"
     },
     "newCourse": {
       "title": "Afegir un curs",

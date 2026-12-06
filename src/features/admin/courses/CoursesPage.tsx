@@ -103,6 +103,13 @@ export function CoursesPage() {
                 <Link to={`/admin/cursos/${course.id}`}>
                   {t('admin.courses.edit')} <span className="visually-hidden">{course.name}</span>
                 </Link>
+                {' · '}
+                <Link to={`/admin/cursos/${course.id}/alumnado`}>
+                  {t('admin.courses.students')}{' '}
+                  <span className="visually-hidden">
+                    {t('admin.courses.studentsOf', { name: course.name })}
+                  </span>
+                </Link>
               </p>
             </li>
           ))}

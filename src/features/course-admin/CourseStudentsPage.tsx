@@ -14,29 +14,31 @@ import { UndoNotice } from '../../components/UndoNotice';
 import '../admin/admin.css';
 import { useCourseStudents, type CourseStudent } from './api';
 import { DelegatesForm } from './DelegatesForm';
-import { useManagedCourses, type ManagedCourse } from './useManagedCourses';
+import { useManagedCourse, type CourseAdminPaths } from './useManagedCourse';
+import type { ManagedCourse } from './useManagedCourses';
 
 /** Alumnado de un curso: admitir, reenviar invitaciones, retirar y nombrar delegados. */
 export function CourseStudentsPage() {
   const { t } = useTranslation();
   const { courseId = '' } = useParams();
-  const course = useManagedCourses().find((c) => c.id === courseId);
+  const { course, isPending, paths } = useManagedCourse(courseId);
   usePageTitle(course ? t('courseAdmin.title', { name: course.name }) : t('nav.myCourse'));
 
+  if (isPending) return <p role="status">{t('common.loading')}</p>;
   if (!course) {
     return (
       <>
         <h1>{t('courseAdmin.notFound')}</h1>
         <p>
-          <Link to="/mi-curso">{t('courseAdmin.backToCourses')}</Link>
+          <Link to={paths.courses}>{t('courseAdmin.backToCourses')}</Link>
         </p>
       </>
     );
   }
-  return <CourseStudents course={course} />;
+  return <CourseStudents course={course} paths={paths} />;
 }
 
-function CourseStudents({ course }: { course: ManagedCourse }) {
+function CourseStudents({ course, paths }: { course: ManagedCourse; paths: CourseAdminPaths }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const students = useCourseStudents(course.id);
@@ -89,7 +91,7 @@ function CourseStudents({ course }: { course: ManagedCourse }) {
   return (
     <>
       <p className="admin__back">
-        <Link to="/mi-curso">{t('courseAdmin.backToCourses')}</Link>
+        <Link to={paths.courses}>{t('courseAdmin.backToCourses')}</Link>
       </p>
       <h1>{t('courseAdmin.title', { name: course.name })}</h1>
       {withdrawn && (
@@ -115,7 +117,7 @@ function CourseStudents({ course }: { course: ManagedCourse }) {
       )}
       {course.teaches && (
         <div className="admin-actions">
-          <Link className="btn btn--primary" to={`/mi-curso/${course.id}/admitir`}>
+          <Link className="btn btn--primary" to={paths.admit}>
             {t('courseAdmin.admit')}
           </Link>
         </div>

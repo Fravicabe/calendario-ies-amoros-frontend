@@ -13,7 +13,7 @@ import { isLanguage, LANGUAGES, type Language } from '../../i18n';
 import '../admin/admin.css';
 import { useCourseSubjects } from './api';
 import { MAX_EMAILS, parseEmails } from './parse-emails';
-import { useManagedCourses } from './useManagedCourses';
+import { useManagedCourse } from './useManagedCourse';
 import './course-admin.css';
 
 type Admission = Schemas['AdmissionResponse'];
@@ -26,22 +26,32 @@ export function AdmitStudentsPage() {
   const { t } = useTranslation();
   usePageTitle(t('courseAdmin.admitPage.title'));
   const { courseId = '' } = useParams();
-  const course = useManagedCourses().find((c) => c.id === courseId && c.teaches);
+  const managed = useManagedCourse(courseId);
+  const course = managed.course?.teaches ? managed.course : undefined;
 
+  if (managed.isPending) return <p role="status">{t('common.loading')}</p>;
   if (!course) {
     return (
       <>
         <h1>{t('courseAdmin.notFound')}</h1>
         <p>
-          <Link to="/mi-curso">{t('courseAdmin.backToCourses')}</Link>
+          <Link to={managed.paths.courses}>{t('courseAdmin.backToCourses')}</Link>
         </p>
       </>
     );
   }
-  return <AdmitForm courseId={course.id} courseName={course.name} />;
+  return <AdmitForm courseId={course.id} courseName={course.name} back={managed.paths.students} />;
 }
 
-function AdmitForm({ courseId, courseName }: { courseId: string; courseName: string }) {
+function AdmitForm({
+  courseId,
+  courseName,
+  back,
+}: {
+  courseId: string;
+  courseName: string;
+  back: string;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const textId = useId();
@@ -83,8 +93,6 @@ function AdmitForm({ courseId, courseName }: { courseId: string; courseName: str
     setError(problem);
     if (!problem) admit.mutate();
   };
-
-  const back = `/mi-curso/${courseId}`;
 
   return (
     <>
