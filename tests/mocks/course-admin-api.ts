@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type { Schemas } from '../../src/api/client';
+import { fakeTeacher } from './data';
 import { server } from './server';
 
 // Datos inventados. Nunca datos reales de alumnado ni profesorado.
@@ -35,7 +36,13 @@ export const fakeStudents: Student[] = [
 export const fakeSubjects = [
   { id: '665f0000000000000000b001', name: 'Bases de Datos' },
   { id: '665f0000000000000000b002', name: 'Programación' },
-].map((s) => ({ ...s, academicYear: '2026-2027', courseIds: [COURSE_ID], teacherIds: [] }));
+].map((s) => ({
+  ...s,
+  academicYear: '2026-2027',
+  courseIds: [COURSE_ID],
+  // El profesor de prueba imparte Programación.
+  teacherIds: s.name === 'Programación' ? [fakeTeacher.id] : [],
+}));
 
 const error = (status: number, code: string) =>
   HttpResponse.json({ error: { code, message: code } }, { status });
@@ -58,7 +65,12 @@ export function mockCourseAdminApi(options: { mailWorks?: boolean } = {}) {
   const requests: { method: string; path: string; body: unknown }[] = [];
   const record = async (request: Request) => {
     const body: unknown =
-      request.method === 'GET' || request.method === 'DELETE' ? null : await request.clone().json();
+      request.method === 'GET' || request.method === 'DELETE'
+        ? null
+        : await request
+            .clone()
+            .json()
+            .catch(() => null);
     requests.push({
       method: request.method,
       path: new URL(request.url).pathname.replace('/api/v1', ''),
@@ -129,6 +141,17 @@ export function mockCourseAdminApi(options: { mailWorks?: boolean } = {}) {
       await record(request);
       return HttpResponse.json(invitation);
     }),
+    ...(['put', 'delete'] as const).map((method) =>
+      http[method](
+        '/api/v1/courses/:id/delegate-subjects/:subjectId',
+        async ({ request, params }) => {
+          await record(request);
+          return HttpResponse.json({
+            subjectIds: method === 'put' ? [String(params.subjectId)] : [],
+          });
+        },
+      ),
+    ),
     http.put('/api/v1/courses/:id/delegates', async ({ request }) => {
       await record(request);
       Object.assign(course, (await request.json()) as Schemas['SetDelegatesRequest']);

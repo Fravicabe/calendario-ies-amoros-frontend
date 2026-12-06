@@ -522,7 +522,7 @@
     "readmitted": "{{name}} vuelve a estar en el curso.",
     "delegates": {
       "title": "Delegado y subdelegado",
-      "intro": "Pueden publicar notas para todo el grupo. No pueden poner exámenes ni entregas. Solo se puede elegir a alumnos que ya han activado su cuenta.",
+      "intro": "Pueden publicar notas para todo el grupo. Solo pueden poner exámenes y entregas si el profesor de la asignatura se lo permite. Solo se puede elegir a alumnos que ya han activado su cuenta.",
       "delegate": "Delegado o delegada",
       "subdelegate": "Subdelegado o subdelegada",
       "nobody": "Nadie",
@@ -576,6 +576,11 @@
         "NOT_A_STUDENT": "es una cuenta de profesorado o administración",
         "TOO_MANY_INVITATIONS": "has llegado al máximo de invitaciones de hoy"
       }
+    },
+    "delegateSubjects": {
+      "title": "Qué puede publicar el delegado",
+      "intro": "Si quieres, el delegado y el subdelegado pueden poner exámenes y entregas de tus asignaturas para llevar el calendario al día. Tú puedes corregir o borrar lo que publiquen, y quitar el permiso cuando quieras.",
+      "option": "Puede poner exámenes y entregas de {{subject}}"
     }
   },
   "setup": {

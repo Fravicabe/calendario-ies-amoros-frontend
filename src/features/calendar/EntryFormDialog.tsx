@@ -39,6 +39,11 @@ type Props = {
       courses: CourseOption[];
       /** Solo sus asignaturas; `null` = todas (jefatura de estudios). */
       teacherId: string | null;
+      /**
+       * Delegado o subdelegado: asignaturas con permiso en cada curso. Solo puede publicar
+       * exámenes y entregas de esas asignaturas.
+       */
+      delegateSubjects?: Record<string, { id: string; name: string }[]> | undefined;
       date: string;
     }
   | { mode: 'edit'; entry: Entry }
@@ -65,10 +70,21 @@ export function EntryFormDialog(props: Props) {
   const create = useCreateEntry();
   const update = useUpdateEntry();
   const mutation = props.mode === 'create' ? create : update;
+  const delegateSubjects = props.mode === 'create' ? props.delegateSubjects : undefined;
+  // El alumnado no puede pedir la lista de asignaturas: el delegado usa las de su sesión.
   const subjects = useMySubjects(
-    props.mode === 'create' ? draft.courseId : '',
+    props.mode === 'create' && !delegateSubjects ? draft.courseId : '',
     props.mode === 'create' ? props.teacherId : '',
   );
+  const subjectOptions = delegateSubjects
+    ? (delegateSubjects[draft.courseId] ?? [])
+    : (subjects.data ?? []);
+  const noSubjects = delegateSubjects
+    ? subjectOptions.length === 0
+    : subjects.isSuccess && subjects.data.length === 0;
+  const types = delegateSubjects
+    ? CREATABLE_TYPES.filter((type) => type !== 'event')
+    : CREATABLE_TYPES;
 
   const change = (patch: Partial<EntryDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
@@ -181,7 +197,7 @@ export function EntryFormDialog(props: Props) {
           <>
             <fieldset className="entry-form__types">
               <legend>{t('calendar.form.type')}</legend>
-              {CREATABLE_TYPES.map((type) => (
+              {types.map((type) => (
                 <label key={type} className={`entry-form__type entry--${type}`}>
                   <input
                     type="radio"
@@ -251,15 +267,13 @@ export function EntryFormDialog(props: Props) {
                   <option value="">
                     {needsSubject ? t('calendar.form.chooseSubject') : t('calendar.form.noSubject')}
                   </option>
-                  {(subjects.data ?? []).map((subject) => (
+                  {subjectOptions.map((subject) => (
                     <option key={subject.id} value={subject.id}>
                       {subject.name}
                     </option>
                   ))}
                 </select>
-                {subjects.isSuccess && subjects.data.length === 0 && (
-                  <p className="field__hint">{t('calendar.form.noSubjects')}</p>
-                )}
+                {noSubjects && <p className="field__hint">{t('calendar.form.noSubjects')}</p>}
                 {errors.subjectId && (
                   <p id={`${ids.subject}-error`} className="field__error">
                     {errors.subjectId}

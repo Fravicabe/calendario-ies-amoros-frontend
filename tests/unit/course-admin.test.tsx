@@ -15,6 +15,7 @@ const myCourse = (roles: MyCourse['roles'], id = COURSE_ID, name = '1º DAW'): M
   name,
   academicYear: '2026-2027',
   roles,
+  delegateSubjects: [],
 });
 
 function openCourse(
@@ -214,6 +215,39 @@ describe('delegados', () => {
         delegateId: null,
         subdelegateId: '665f0000000000000000d003',
       });
+    });
+  });
+});
+
+describe('qué puede publicar el delegado', () => {
+  it('el profesor da y quita el permiso en sus asignaturas', async () => {
+    const { api, user } = openCourse(`/mi-curso/${COURSE_ID}`);
+    const box = await screen.findByRole('checkbox', {
+      name: 'Puede poner exámenes y entregas de Programación',
+    });
+    // Solo sus asignaturas: Bases de Datos la imparte otra persona.
+    expect(screen.queryByRole('checkbox', { name: /Bases de Datos/ })).toBeNull();
+    expect(box).not.toBeChecked();
+    await user.click(box);
+    await waitFor(() => {
+      expect(api.requests.find((r) => r.path.includes('/delegate-subjects/'))).toMatchObject({
+        method: 'PUT',
+        path: `/courses/${COURSE_ID}/delegate-subjects/665f0000000000000000b002`,
+      });
+    });
+  });
+
+  it('marca las que ya tienen permiso y lo quita', async () => {
+    const course = {
+      ...myCourse(['teacher']),
+      delegateSubjects: [{ id: '665f0000000000000000b002', name: 'Programación' }],
+    };
+    const { api, user } = openCourse(`/mi-curso/${COURSE_ID}`, [course]);
+    const box = await screen.findByRole('checkbox', { name: /Programación/ });
+    expect(box).toBeChecked();
+    await user.click(box);
+    await waitFor(() => {
+      expect(api.requests.some((r) => r.method === 'DELETE')).toBe(true);
     });
   });
 });

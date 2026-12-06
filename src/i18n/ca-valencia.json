@@ -522,7 +522,7 @@
     "readmitted": "{{name}} torna a estar en el curs.",
     "delegates": {
       "title": "Delegat i subdelegat",
-      "intro": "Poden publicar notes per a tot el grup. No poden posar exàmens ni entregues. Només es pot triar alumnes que ja han activat el compte.",
+      "intro": "Poden publicar notes per a tot el grup. Només poden posar exàmens i entregues si el professor de l'assignatura els ho permet. Només es pot triar alumnat que ja ha activat el seu compte.",
       "delegate": "Delegat o delegada",
       "subdelegate": "Subdelegat o subdelegada",
       "nobody": "Ningú",
@@ -576,6 +576,11 @@
         "NOT_A_STUDENT": "és un compte de professorat o administració",
         "TOO_MANY_INVITATIONS": "has arribat al màxim d'invitacions de hui"
       }
+    },
+    "delegateSubjects": {
+      "title": "Què pot publicar el delegat",
+      "intro": "Si vols, el delegat i el subdelegat poden posar exàmens i entregues de les teues assignatures per a portar el calendari al dia. Tu pots corregir o esborrar el que publiquen, i llevar el permís quan vulgues.",
+      "option": "Pot posar exàmens i entregues de {{subject}}"
     }
   },
   "setup": {
@@ -653,7 +658,7 @@
     "nothingThisDay": "Res este dia",
     "emptyMonth": "No hi ha res en {{month}}.",
     "emptyWeek": "No hi ha res esta setmana.",
-    "noCourses": "Encara no estàs en cap curs. Quan el teu professorat t'admeta, veuràs ací els seus exàmens i lliuraments.",
+    "noCourses": "Encara no estàs en cap curs. Quan el teu professorat t'admeta, veuràs ací els seus exàmens i entregues.",
     "error": "No s'ha pogut carregar el calendari.",
     "retry": "Tornar a provar",
     "multiDay": "Del {{from}} al {{to}}",
@@ -737,7 +742,7 @@
         "no_classes": "El {{date}} no hi ha classe.",
         "maxExamsPerWeek": "Eixa setmana el curs tindria {{count}} exàmens i el límit és {{max}}.",
         "maxExamsPerDay": "Eixe dia el curs tindria {{count}} exàmens i el límit és {{max}}.",
-        "maxItemsPerDay": "Eixe dia el curs tindria {{count}} exàmens i lliuraments i el límit és {{max}}.",
+        "maxItemsPerDay": "Eixe dia el curs tindria {{count}} exàmens i entregues i el límit és {{max}}.",
         "saveAnyway": "Guardar igualment",
         "chooseAnother": "Triar una altra data"
       }

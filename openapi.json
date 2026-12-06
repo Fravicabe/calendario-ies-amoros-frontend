@@ -221,13 +221,33 @@
                 "tutor"
               ]
             }
+          },
+          "delegateSubjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            },
+            "description": "Asignaturas en las que el delegado y el subdelegado pueden publicar exámenes y entregas. Solo para profesorado, delegado y subdelegado; vacío para el resto del alumnado."
           }
         },
         "required": [
           "id",
           "name",
           "academicYear",
-          "roles"
+          "roles",
+          "delegateSubjects"
         ]
       },
       "CsrfResponse": {
@@ -510,6 +530,20 @@
         ],
         "additionalProperties": false,
         "description": "`null` deja el puesto vacío. Ambos deben estar matriculados en el curso."
+      },
+      "DelegateSubjects": {
+        "type": "object",
+        "properties": {
+          "subjectIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "subjectIds"
+        ]
       },
       "SubjectPage": {
         "type": "object",
@@ -3190,6 +3224,174 @@
           },
           "403": {
             "description": "Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto con el estado actual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/courses/{id}/delegate-subjects/{subjectId}": {
+      "put": {
+        "tags": [
+          "Organización del centro"
+        ],
+        "summary": "Deja al delegado publicar exámenes y entregas de una asignatura",
+        "description": "Quien imparte la asignatura en el curso, o la jefatura de estudios; a cualquier otro, 404. Vale para delegado y subdelegado. Asignatura de otro curso: `INVALID_SUBJECT`; curso archivado: `COURSE_ARCHIVED`. Devuelve las asignaturas con permiso.",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "subjectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asignaturas con permiso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelegateSubjects"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto con el estado actual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Organización del centro"
+        ],
+        "summary": "Quita al delegado el permiso de publicar en una asignatura",
+        "description": "Quien imparte la asignatura en el curso, o la jefatura de estudios; a cualquier otro, 404. Vale para delegado y subdelegado. Asignatura de otro curso: `INVALID_SUBJECT`; curso archivado: `COURSE_ARCHIVED`. Devuelve las asignaturas con permiso.",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "subjectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asignaturas con permiso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DelegateSubjects"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
             "content": {
               "application/json": {
                 "schema": {

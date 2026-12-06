@@ -34,6 +34,7 @@ export const fakeCourse = {
   name: '1º DAW',
   academicYear: '2026-2027',
   roles: ['student'],
+  delegateSubjects: [],
 } as const satisfies MyCourse;
 
 export const fakeCsrfToken = 'csrf-token-de-prueba';

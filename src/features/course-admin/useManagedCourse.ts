@@ -50,6 +50,7 @@ export function useManagedCourse(courseId: string): {
           name: found.name,
           academicYear: found.academicYear,
           roles: [],
+          delegateSubjects: [],
           teaches: true,
           tutors: false,
         }

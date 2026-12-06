@@ -522,7 +522,7 @@
     "readmitted": "{{name}} is back in the course.",
     "delegates": {
       "title": "Class representative and deputy",
-      "intro": "They can post notes for the whole group. They can't add exams or assignments. Only students who have activated their account can be chosen.",
+      "intro": "They can publish notes for the whole group. They can only add exams and assignments if the subject teacher allows it. Only students who have activated their account can be chosen.",
       "delegate": "Class representative",
       "subdelegate": "Deputy representative",
       "nobody": "Nobody",
@@ -576,6 +576,11 @@
         "NOT_A_STUDENT": "it's a staff account",
         "TOO_MANY_INVITATIONS": "you've reached today's invitation limit"
       }
+    },
+    "delegateSubjects": {
+      "title": "What the class representative can publish",
+      "intro": "If you want, the class representative and deputy can add exams and assignments for your subjects to keep the calendar up to date. You can correct or delete what they publish and remove the permission at any time.",
+      "option": "Can add exams and assignments for {{subject}}"
     }
   },
   "setup": {
