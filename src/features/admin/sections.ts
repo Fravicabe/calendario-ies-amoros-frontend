@@ -1,9 +1,25 @@
+import type { ComponentType } from 'react';
+import {
+  BookIcon,
+  CalendarCheckIcon,
+  GraduationIcon,
+  ShieldCheckIcon,
+  SlidersIcon,
+  UsersIcon,
+} from '../../components/icons';
+
+interface AdminSection {
+  to: string;
+  key: 'courses' | 'teachers' | 'subjects' | 'schoolCalendar' | 'limits' | 'admins';
+  Icon: ComponentType<{ size?: number }>;
+}
+
 /** Secciones del panel, en el orden en que se muestran en la portada y en el menú lateral. */
-export const ADMIN_SECTIONS = [
-  { to: '/admin/cursos', key: 'courses' },
-  { to: '/admin/profesorado', key: 'teachers' },
-  { to: '/admin/asignaturas', key: 'subjects' },
-  { to: '/admin/calendario-escolar', key: 'schoolCalendar' },
-  { to: '/admin/limites', key: 'limits' },
-  { to: '/admin/administracion', key: 'admins' },
-] as const;
+export const ADMIN_SECTIONS: readonly AdminSection[] = [
+  { to: '/admin/cursos', key: 'courses', Icon: GraduationIcon },
+  { to: '/admin/profesorado', key: 'teachers', Icon: UsersIcon },
+  { to: '/admin/asignaturas', key: 'subjects', Icon: BookIcon },
+  { to: '/admin/calendario-escolar', key: 'schoolCalendar', Icon: CalendarCheckIcon },
+  { to: '/admin/limites', key: 'limits', Icon: SlidersIcon },
+  { to: '/admin/administracion', key: 'admins', Icon: ShieldCheckIcon },
+];

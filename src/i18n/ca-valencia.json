@@ -1,6 +1,8 @@
 {
   "app": {
-    "title": "Calendari · IES Hermanos Amorós"
+    "title": "Calendari · IES Hermanos Amorós",
+    "name": "Calendari",
+    "school": "IES Hermanos Amorós · Villena"
   },
   "language": {
     "label": "Idioma",
