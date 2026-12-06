@@ -765,5 +765,37 @@
       "link": "Enllaç (opcional)",
       "linkHint": "A Aules, Moodle o un document. Comença per https://"
     }
+  },
+  "workload": {
+    "intro": "Exàmens i entregues del curs per dia i per setmana, per a triar data sense saturar el grup. Prem un dia per a veure'l en el calendari.",
+    "limits": "Límits: {{week}} exàmens per setmana, {{day}} exàmens per dia i {{items}} exàmens i entregues per dia.",
+    "exams_one": "{{count}} examen",
+    "exams_other": "{{count}} exàmens",
+    "assignments_one": "{{count}} entrega",
+    "assignments_other": "{{count}} entregues",
+    "groupNotes_one": "{{count}} nota del grup",
+    "groupNotes_other": "{{count}} notes del grup",
+    "nothing": "Res",
+    "noClasses": "Sense classe",
+    "loaded": "Dia carregat",
+    "overLimit": "Més de {{max}} exàmens",
+    "week": "Setmana",
+    "weekTotal": "Total de la setmana",
+    "caption": "Càrrega de {{course}} per setmanes i dies",
+    "noCourses": "Encara no fas classe en cap curs.",
+    "nav": {
+      "label": "Setmanes",
+      "previous_one": "Setmana anterior",
+      "previous_other": "{{count}} setmanes anteriors",
+      "next_one": "Setmana següent",
+      "next_other": "{{count}} setmanes següents"
+    },
+    "legend": {
+      "label": "Llegenda",
+      "level1": "1 examen o entrega",
+      "level2": "Diversos",
+      "level3": "Dia carregat",
+      "none": "Sense classe"
+    }
   }
 }

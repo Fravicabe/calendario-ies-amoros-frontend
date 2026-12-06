@@ -2,6 +2,7 @@ import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { AdminLayout } from '../features/admin/AdminLayout';
 import { adminRoutes } from '../features/admin/routes';
 import { courseAdminRoutes } from '../features/course-admin/routes';
+import { WorkloadPage } from '../features/workload/WorkloadPage';
 import { ActivatePage } from '../features/auth/ActivatePage';
 import { CalendarPage } from '../features/calendar/CalendarPage';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
@@ -9,7 +10,6 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { Layout } from './Layout';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
 import { RequireAuth } from './RequireAuth';
 
 /**
@@ -39,8 +39,9 @@ export const routes: RouteObject[] = [
       {
         path: 'carga',
         element: (
-          <RequireAuth roles={['teacher', 'admin']}>
-            <PlaceholderPage titleKey="nav.workload" />
+          // La carga es del profesorado del curso y de la jefatura (también profesorado).
+          <RequireAuth roles={['teacher']}>
+            <WorkloadPage />
           </RequireAuth>
         ),
       },
