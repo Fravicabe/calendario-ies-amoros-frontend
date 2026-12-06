@@ -10,6 +10,22 @@ export const fakeStudent = {
   locale: 'es',
 } as const satisfies User;
 
+export const fakeTeacher = {
+  id: '665f00000000000000000002',
+  email: 'profesor.prueba@edu.gva.es',
+  name: 'Profesor de Prueba',
+  role: 'teacher',
+  locale: 'es',
+} as const satisfies User;
+
+export const fakeAdmin = {
+  id: '665f00000000000000000003',
+  email: 'jefatura.prueba@edu.gva.es',
+  name: 'Jefatura de Prueba',
+  role: 'admin',
+  locale: 'es',
+} as const satisfies User;
+
 export const fakeCourse = {
   id: '665f0000000000000000c001',
   name: '1º DAW',

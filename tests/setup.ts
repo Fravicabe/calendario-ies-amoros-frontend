@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
+import { setCsrfToken } from '../src/api/client';
 import { i18n } from '../src/i18n';
 import { server } from './mocks/server';
 
@@ -13,6 +14,7 @@ afterEach(async () => {
   cleanup();
   server.resetHandlers();
   localStorage.clear();
+  setCsrfToken(null);
   await i18n.changeLanguage('es');
 });
 afterAll(() => {

@@ -7,5 +7,44 @@
     "es": "Castellano",
     "ca-valencia": "Valencià",
     "en": "English"
+  },
+  "common": {
+    "loading": "Loading…",
+    "comingSoon": "This page is under construction."
+  },
+  "layout": {
+    "skipToContent": "Skip to content",
+    "signedInAs": "Signed in as {{name}}",
+    "logout": "Sign out"
+  },
+  "nav": {
+    "label": "Main",
+    "calendar": "Calendar",
+    "workload": "Course workload",
+    "myCourse": "My course",
+    "admin": "Administration",
+    "settings": "Settings"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in"
+    },
+    "sessionExpired": "Your session has expired. Sign in again to continue."
+  },
+  "errors": {
+    "backToCalendar": "Back to the calendar",
+    "notFound": {
+      "title": "Page not found",
+      "body": "This address does not exist or has changed."
+    },
+    "forbidden": {
+      "title": "No access",
+      "body": "Your account is not allowed to see this page."
+    },
+    "generic": {
+      "title": "Something went wrong",
+      "body": "We could not reach the server. Check your connection and try again.",
+      "retry": "Try again"
+    }
   }
 }

@@ -1,13 +1,16 @@
-import { useTranslation } from 'react-i18next';
-import { LanguageSelector } from '../i18n/LanguageSelector';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import { createQueryClient } from './query-client';
+import { routes } from './routes';
 
-// Pantalla provisional hasta tener rutas (T011).
+const router = createBrowserRouter(routes);
+
 export function App() {
-  const { t } = useTranslation();
+  const [queryClient] = useState(createQueryClient);
   return (
-    <main>
-      <h1>{t('app.title')}</h1>
-      <LanguageSelector />
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   );
 }

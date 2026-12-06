@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { App } from '../../src/app/App';
 
 describe('App', () => {
-  it('muestra el título principal como encabezado de nivel 1', () => {
+  it('arranca con el router y la caché de datos, y sin sesión pide iniciarla', async () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Calendario · IES Hermanos Amorós',
-    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Iniciar sesión' }),
+    ).toBeInTheDocument();
   });
 });

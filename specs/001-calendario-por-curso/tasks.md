@@ -24,8 +24,8 @@ description: "Tareas del frontend para la especificación 001"
 ## Fase 2: Base común
 
 - [x] T009 [P] 🆂 `src/api/`: tipos generados con `openapi-typescript` desde el `openapi.json` del backend y cliente `fetch` que añade el token CSRF.
-- [ ] T010 [P] 🅾 Tests de `src/app/` para rutas protegidas por rol y expulsión al caducar la sesión.
-- [ ] T011 🆂 `src/app/`: React Router, proveedor de TanStack Query, layout accesible con navegación por teclado y enlace "saltar al contenido".
+- [x] T010 [P] 🅾 Tests de `src/app/` para rutas protegidas por rol y expulsión al caducar la sesión.
+- [x] T011 🆂 `src/app/`: React Router, proveedor de TanStack Query, layout accesible con navegación por teclado y enlace "saltar al contenido".
 - [ ] T012 🆂 `src/components/`: botón, campo de formulario, diálogo, aviso y confirmación con "Deshacer", todos con pruebas de accesibilidad.
 - [ ] T013 🆂 `src/features/auth/`: inicio de sesión, activación de cuenta desde la invitación y cambio de contraseña. Test E2E con axe.
 
