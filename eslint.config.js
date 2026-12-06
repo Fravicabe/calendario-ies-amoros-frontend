@@ -16,7 +16,7 @@ export default defineConfig(
     languageOptions: {
       globals: globals.browser,
       parserOptions: {
-        projectService: { allowDefaultProject: ['*.config.js'] },
+        projectService: { allowDefaultProject: ['*.config.js', 'scripts/*.mjs'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -51,8 +51,12 @@ export default defineConfig(
   },
   {
     // eslint-plugin-jsx-a11y no publica tipos: en la configuración no se comprueban.
-    files: ['*.config.js'],
+    files: ['*.config.js', 'scripts/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    files: ['scripts/**'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['tests/**'],
