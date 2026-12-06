@@ -759,5 +759,37 @@
         "teachers": "Solo el profesorado del curso"
       }
     }
+  },
+  "workload": {
+    "intro": "Exámenes y entregas del curso por día y por semana, para elegir fecha sin saturar al grupo. Pulsa un día para verlo en el calendario.",
+    "limits": "Límites: {{week}} exámenes por semana, {{day}} exámenes por día y {{items}} exámenes y entregas por día.",
+    "exams_one": "{{count}} examen",
+    "exams_other": "{{count}} exámenes",
+    "assignments_one": "{{count}} entrega",
+    "assignments_other": "{{count}} entregas",
+    "groupNotes_one": "{{count}} nota del grupo",
+    "groupNotes_other": "{{count}} notas del grupo",
+    "nothing": "Nada",
+    "noClasses": "Sin clase",
+    "loaded": "Día cargado",
+    "overLimit": "Más de {{max}} exámenes",
+    "week": "Semana",
+    "weekTotal": "Total de la semana",
+    "caption": "Carga de {{course}} por semanas y días",
+    "noCourses": "No das clase en ningún curso todavía.",
+    "nav": {
+      "label": "Semanas",
+      "previous_one": "Semana anterior",
+      "previous_other": "{{count}} semanas anteriores",
+      "next_one": "Semana siguiente",
+      "next_other": "{{count}} semanas siguientes"
+    },
+    "legend": {
+      "label": "Leyenda",
+      "level1": "1 examen o entrega",
+      "level2": "Varios",
+      "level3": "Día cargado",
+      "none": "Sin clase"
+    }
   }
 }

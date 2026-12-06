@@ -396,6 +396,52 @@ export async function mockApi(
       limits = limitsHistory.pop() ?? limits;
       return json(route, 200, settings());
     }
+    if (/^\/courses\/[0-9a-f]{24}\/workload$/.test(path)) {
+      // Carga calculada con las mismas entradas inventadas del calendario.
+      const query = new URL(request.url()).searchParams;
+      const from = query.get('from') ?? '';
+      const to = query.get('to') ?? '';
+      const count = (date: string, type: string) =>
+        entries.filter((e) => e.date === date && e.type === type).length;
+      const days = [];
+      for (let date = from; date <= to; date = shiftDay(date, 1)) {
+        const weekday = new Date(`${date}T12:00:00`).getDay();
+        const weekend = weekday === 0 || weekday === 6;
+        const exams = count(date, 'exam');
+        const assignments = count(date, 'assignment');
+        days.push({
+          date,
+          lective: !weekend,
+          ...(weekend ? { nonLective: { date, reason: 'weekend' } } : {}),
+          exams,
+          assignments,
+          groupNotes: count(date, 'group_note'),
+          loaded: exams >= 2 || exams + assignments >= 3,
+        });
+      }
+      const weeks = [];
+      for (let start = from; start <= to; start = shiftDay(start, 7)) {
+        const end = shiftDay(start, 6);
+        const inWeek = days.filter((d) => d.date >= start && d.date <= end);
+        const exams = inWeek.reduce((sum, d) => sum + d.exams, 0);
+        weeks.push({
+          week: start,
+          start,
+          end,
+          exams,
+          assignments: inWeek.reduce((sum, d) => sum + d.assignments, 0),
+          overloaded: exams > 3,
+        });
+      }
+      return json(route, 200, {
+        courseId: path.split('/')[2],
+        from,
+        to,
+        limits: { maxExamsPerWeek: 3, maxExamsPerDay: 2, maxItemsPerDay: 3 },
+        weeks,
+        days,
+      });
+    }
     if (path === '/school-calendar') {
       const asked = new URL(request.url()).searchParams.get('academicYear');
       if (asked !== schoolYear) {
