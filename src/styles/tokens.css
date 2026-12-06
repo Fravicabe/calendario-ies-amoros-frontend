@@ -1,0 +1,58 @@
+/*
+ * Identidad visual del calendario, sacada de la web oficial del IES Hermanos Amorós
+ * (portal.edu.gva.es/ieshermanosamoros): fondo gris muy claro, cabecera blanca, texto casi
+ * negro, enlaces en azul #1e73be y tipografía Roboto. Donde un color de la web no llega al
+ * contraste AA, se usa una variante más oscura (indicado en cada caso).
+ * Cada par de texto y fondo está en tests/unit/contrast.test.ts, que exige 4,5:1
+ * (WCAG 2.1 AA) o 3:1 para bordes de controles. No se usa el logotipo del centro.
+ */
+:root {
+  /* Marca: azul de los enlaces de la web del centro */
+  --color-primary: #1e73be;
+  --color-primary-hover: #185f9e; /* la web usa negro al pasar por encima; aquí, azul oscuro */
+  --color-on-primary: #ffffff;
+
+  /* Superficies */
+  --color-bg: #f7f8f9;
+  --color-surface: #ffffff;
+  --color-surface-alt: #eaeaea; /* submenús de la web */
+  --color-border: #dddddd;
+  --color-border-strong: #7a8896; /* gris azulado del menú activo de la web: solo para bordes */
+  --color-focus: #1e73be;
+
+  /* Texto */
+  --color-text: #222222;
+  --color-text-muted: #515151; /* texto del menú de la web */
+
+  /* Estados: cada color va siempre con un icono y un texto, nunca solo (principio V). */
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-warning: #7a4b00;
+  --color-warning-bg: #fff4db;
+  --color-success: #2f7d32;
+  --color-success-bg: #e8f5e9;
+  --color-info: #1d5fb8;
+  --color-info-bg: #e8f0fb;
+
+  /* Días no lectivos (festivos y vacaciones) */
+  --color-holiday: #7a4b00;
+  --color-holiday-bg: #f3e8d0;
+
+  /* Tipografía: Roboto, como la web del centro, servida desde nuestro dominio
+     (@fontsource-variable/roboto) para no depender de Google Fonts (CSP font-src 'self'). */
+  --font-sans: 'Roboto Variable', Roboto, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-size-base: 1rem;
+  --font-size-admin: 1.125rem; /* 18 px mínimo en el panel de administración */
+  --line-height: 1.5;
+
+  /* Espaciado y formas */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius: 0.5rem;
+  --target-min: 44px; /* tamaño mínimo de toque (WCAG 2.5.5) */
+  --target-admin: 48px; /* botones del panel de administración */
+}
