@@ -1,0 +1,11 @@
+{
+  "app": {
+    "title": "Calendario · IES Hermanos Amorós"
+  },
+  "language": {
+    "label": "Idioma",
+    "es": "Castellano",
+    "ca-valencia": "Valencià",
+    "en": "English"
+  }
+}

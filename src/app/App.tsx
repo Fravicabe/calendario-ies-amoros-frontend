@@ -1,8 +1,13 @@
-// Pantalla provisional hasta tener rutas (T011) e idiomas (T006).
+import { useTranslation } from 'react-i18next';
+import { LanguageSelector } from '../i18n/LanguageSelector';
+
+// Pantalla provisional hasta tener rutas (T011).
 export function App() {
+  const { t } = useTranslation();
   return (
     <main>
-      <h1>Calendario · IES Hermanos Amorós</h1>
+      <h1>{t('app.title')}</h1>
+      <LanguageSelector />
     </main>
   );
 }
