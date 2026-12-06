@@ -24,6 +24,14 @@ export const admin = {
   locale: 'es',
 } as const;
 
+export const teacher = {
+  id: '665f00000000000000000002',
+  email: 'profesor.prueba@edu.gva.es',
+  name: 'Profesor de Prueba',
+  role: 'teacher',
+  locale: 'es',
+} as const;
+
 export const teachers = [
   {
     id: '665f0000000000000000a001',
@@ -46,11 +54,20 @@ function json(route: Route, status: number, body: unknown) {
  */
 export async function mockApi(
   page: Page,
-  options: { signedIn?: boolean; as?: typeof student | typeof admin } = {},
+  options: { signedIn?: boolean; as?: typeof student | typeof admin | typeof teacher } = {},
 ) {
   let signedIn = options.signedIn ?? false;
   const me = options.as ?? student;
   const courses: Record<string, unknown>[] = [];
+  const students = [
+    {
+      id: '665f0000000000000000d001',
+      name: 'Ana Activa Prueba',
+      email: 'ana.activa@alu.edu.gva.es',
+      status: 'active',
+      subjectIds: [] as string[],
+    },
+  ];
   const limitsHistory: Record<string, number>[] = [];
   let limits: Record<string, number> = {
     maxExamsPerWeek: 3,
@@ -86,7 +103,12 @@ export async function mockApi(
         ? json(route, 200, {
             user: me,
             csrfToken: CSRF,
-            courses: me.role === 'student' ? [course] : [],
+            courses:
+              me.role === 'student'
+                ? [course]
+                : me.role === 'teacher'
+                  ? [{ ...course, roles: ['teacher', 'tutor'] }]
+                  : [],
           })
         : json(route, 401, { error: { code: 'UNAUTHENTICATED', message: 'Inicia sesión' } });
     }
@@ -103,6 +125,62 @@ export async function mockApi(
     if (path === '/auth/activate') {
       signedIn = true;
       return json(route, 200, { user: student, csrfToken: CSRF });
+    }
+    if (path.endsWith('/students') && request.method() === 'GET') {
+      return json(route, 200, { items: students, nextCursor: null });
+    }
+    if (path.endsWith('/students') && request.method() === 'POST') {
+      const { emails } = body as { emails: string[] };
+      const results = emails.map((email) => {
+        if (!email.endsWith('@alu.edu.gva.es')) {
+          return { email, status: 'rejected', reason: 'INVALID_EMAIL' };
+        }
+        const id = `665f0000000000000000d${String(students.length + 100)}`;
+        students.push({
+          id,
+          name: email.split('@')[0] ?? email,
+          email,
+          status: 'invited',
+          subjectIds: [],
+        });
+        return {
+          email,
+          status: 'invited',
+          studentId: id,
+          invitation: { sent: true, expiresAt: '2026-12-13T10:00:00.000Z' },
+        };
+      });
+      const count = (status: string) => results.filter((r) => r.status === status).length;
+      return json(route, 200, {
+        results,
+        summary: {
+          invited: count('invited'),
+          enrolled: 0,
+          alreadyEnrolled: 0,
+          rejected: count('rejected'),
+        },
+      });
+    }
+    if (path.includes('/students/') && request.method() === 'DELETE') {
+      const index = students.findIndex((s) => path.endsWith(s.id));
+      if (index >= 0) students.splice(index, 1);
+      return route.fulfill({ status: 204 });
+    }
+    if (path === '/courses' && request.method() === 'GET' && me.role === 'teacher') {
+      return json(route, 200, {
+        items: [
+          {
+            ...course,
+            cycle: 'DAW',
+            level: 'superior',
+            tutorId: teacher.id,
+            delegateId: null,
+            subdelegateId: null,
+            archived: false,
+          },
+        ],
+        nextCursor: null,
+      });
     }
     if (path === '/courses' && request.method() === 'GET') {
       return json(route, 200, { items: courses.filter((c) => !c.archived), nextCursor: null });
@@ -134,6 +212,7 @@ export async function mockApi(
       });
     }
     if (path === '/subjects') return json(route, 200, { items: [], nextCursor: null });
+    if (path.endsWith('/delegates')) return json(route, 200, body);
     if (path.startsWith('/courses/') && request.method() === 'PATCH') {
       const found = courses.find((c) => path.endsWith(String(c.id)));
       Object.assign(found ?? {}, body);

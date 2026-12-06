@@ -113,6 +113,8 @@
     "INVALID_COURSE": "Algún curso ya no existe o está archivado. Recarga la página.",
     "COURSE_ARCHIVED": "Ese curso está archivado.",
     "VALIDATION_ERROR": "Hay algún dato que no es válido. Revisa el formulario.",
+    "NOT_ENROLLED": "El delegado y el subdelegado tienen que estar matriculados en el curso.",
+    "INVALID_SUBJECT": "Alguna asignatura ya no es de este curso. Recarga la página.",
     "UNKNOWN": "Algo ha fallado. Vuelve a intentarlo en un momento."
   },
   "theme": {
@@ -315,5 +317,83 @@
     "linkLabel": "Enlace de invitación",
     "copy": "Copiar el enlace",
     "copied": "Enlace copiado."
+  },
+  "courseAdmin": {
+    "noCourses": "Todavía no impartes en ningún curso ni eres tutor o tutora. La jefatura de estudios te asigna las asignaturas y las tutorías.",
+    "choose": "Elige el curso que quieres gestionar.",
+    "roles": {
+      "tutor": "Tutoría",
+      "teacher": "Impartes clase"
+    },
+    "title": "Alumnado de {{name}}",
+    "notFound": "No encontramos ese curso entre los tuyos",
+    "backToCourses": "Volver a mis cursos",
+    "backToCourse": "Volver a {{name}}",
+    "admit": "Admitir alumnos",
+    "students": "Alumnado",
+    "empty": "Todavía no hay alumnos en este curso.",
+    "withdraw": "Retirar del curso",
+    "confirmTitle": "¿Retirar a {{name}}?",
+    "confirmText": "Dejará de ver el calendario de {{course}} en el momento. Si es delegado o subdelegado, dejará de serlo.",
+    "confirm": "Sí, retirar",
+    "withdrawn": "{{name}} ya no está en el curso.",
+    "readmitted": "{{name}} vuelve a estar en el curso.",
+    "delegates": {
+      "title": "Delegado y subdelegado",
+      "intro": "Pueden publicar notas para todo el grupo. No pueden poner exámenes ni entregas. Solo se puede elegir a alumnos que ya han activado su cuenta.",
+      "delegate": "Delegado o delegada",
+      "subdelegate": "Subdelegado o subdelegada",
+      "nobody": "Nadie",
+      "same": "El delegado y el subdelegado tienen que ser personas distintas.",
+      "save": "Guardar",
+      "saved": "Delegados guardados."
+    },
+    "admitPage": {
+      "title": "Admitir alumnos",
+      "intro": "Pega los correos del centro del alumnado de {{name}}. Cada alumno recibirá una invitación para elegir su contraseña.",
+      "emails": "Correos del alumnado",
+      "emailsHint": "Terminan en @alu.edu.gva.es. Puedes pegar una columna de Excel o una lista separada por comas. Máximo 100 cada vez.",
+      "count_one": "{{count}} correo detectado.",
+      "count_other": "{{count}} correos detectados.",
+      "subjects": "Asignaturas que cursan",
+      "allSubjects": "Todas las del curso",
+      "someSubjects": "Solo algunas",
+      "noSubjects": "Este curso aún no tiene asignaturas.",
+      "submit_one": "Admitir {{count}} alumno",
+      "submit_other": "Admitir {{count}} alumnos",
+      "errors": {
+        "empty": "Pega al menos un correo.",
+        "tooMany": "Has pegado {{count}} correos. El máximo es {{max}} cada vez: divide la lista.",
+        "noSubject": "Marca al menos una asignatura o elige «Todas las del curso»."
+      }
+    },
+    "report": {
+      "title": "Resultado",
+      "detail": "Correo por correo",
+      "summary": {
+        "invited_one": "{{count}} alumno nuevo invitado.",
+        "invited_other": "{{count}} alumnos nuevos invitados.",
+        "enrolled_one": "{{count}} alumno que ya tenía cuenta, matriculado.",
+        "enrolled_other": "{{count}} alumnos que ya tenían cuenta, matriculados.",
+        "alreadyEnrolled_one": "{{count}} ya estaba en el curso.",
+        "alreadyEnrolled_other": "{{count}} ya estaban en el curso.",
+        "rejected_one": "{{count}} correo rechazado: revisa el detalle.",
+        "rejected_other": "{{count}} correos rechazados: revisa el detalle."
+      },
+      "status": {
+        "invited": "Invitación enviada",
+        "enrolled": "Matriculado",
+        "already_enrolled": "Ya estaba en el curso",
+        "rejected": "Rechazado",
+        "invitedNoMail": "Invitado, pero el correo no salió"
+      },
+      "reasons": {
+        "INVALID_EMAIL": "no es un correo @alu.edu.gva.es",
+        "DUPLICATE": "está repetido en la lista",
+        "ACCOUNT_DISABLED": "la cuenta está desactivada",
+        "NOT_A_STUDENT": "es una cuenta de profesorado o administración",
+        "TOO_MANY_INVITATIONS": "has llegado al máximo de invitaciones de hoy"
+      }
+    }
   }
 }

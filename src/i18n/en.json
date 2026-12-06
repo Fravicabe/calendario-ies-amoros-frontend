@@ -113,6 +113,8 @@
     "INVALID_COURSE": "A course no longer exists or is archived. Reload the page.",
     "COURSE_ARCHIVED": "That course is archived.",
     "VALIDATION_ERROR": "Some data isn't valid. Check the form.",
+    "NOT_ENROLLED": "The representative and the deputy must be enrolled in the course.",
+    "INVALID_SUBJECT": "A subject no longer belongs to this course. Reload the page.",
     "UNKNOWN": "Something went wrong. Try again in a moment."
   },
   "theme": {
@@ -315,5 +317,83 @@
     "linkLabel": "Invitation link",
     "copy": "Copy the link",
     "copied": "Link copied."
+  },
+  "courseAdmin": {
+    "noCourses": "You don't teach any course and aren't a form tutor yet. The head of studies assigns subjects and tutor groups.",
+    "choose": "Choose the course you want to manage.",
+    "roles": {
+      "tutor": "Form tutor",
+      "teacher": "You teach here"
+    },
+    "title": "Students in {{name}}",
+    "notFound": "We can't find that course among yours",
+    "backToCourses": "Back to my courses",
+    "backToCourse": "Back to {{name}}",
+    "admit": "Admit students",
+    "students": "Students",
+    "empty": "There are no students in this course yet.",
+    "withdraw": "Remove from the course",
+    "confirmTitle": "Remove {{name}}?",
+    "confirmText": "They will stop seeing the {{course}} calendar immediately. If they are class representative or deputy, they will stop being one.",
+    "confirm": "Yes, remove",
+    "withdrawn": "{{name}} is no longer in the course.",
+    "readmitted": "{{name}} is back in the course.",
+    "delegates": {
+      "title": "Class representative and deputy",
+      "intro": "They can post notes for the whole group. They can't add exams or assignments. Only students who have activated their account can be chosen.",
+      "delegate": "Class representative",
+      "subdelegate": "Deputy representative",
+      "nobody": "Nobody",
+      "same": "The representative and the deputy must be different people.",
+      "save": "Save",
+      "saved": "Representatives saved."
+    },
+    "admitPage": {
+      "title": "Admit students",
+      "intro": "Paste the school emails of the {{name}} students. Each student will get an invitation to choose a password.",
+      "emails": "Student emails",
+      "emailsHint": "They end in @alu.edu.gva.es. You can paste an Excel column or a comma-separated list. Up to 100 at a time.",
+      "count_one": "{{count}} email found.",
+      "count_other": "{{count}} emails found.",
+      "subjects": "Subjects they take",
+      "allSubjects": "All the course's subjects",
+      "someSubjects": "Only some",
+      "noSubjects": "This course has no subjects yet.",
+      "submit_one": "Admit {{count}} student",
+      "submit_other": "Admit {{count}} students",
+      "errors": {
+        "empty": "Paste at least one email.",
+        "tooMany": "You pasted {{count}} emails. The maximum is {{max}} at a time: split the list.",
+        "noSubject": "Tick at least one subject or choose “All the course's subjects”."
+      }
+    },
+    "report": {
+      "title": "Result",
+      "detail": "Email by email",
+      "summary": {
+        "invited_one": "{{count}} new student invited.",
+        "invited_other": "{{count}} new students invited.",
+        "enrolled_one": "{{count}} student who already had an account, enrolled.",
+        "enrolled_other": "{{count}} students who already had an account, enrolled.",
+        "alreadyEnrolled_one": "{{count}} was already in the course.",
+        "alreadyEnrolled_other": "{{count}} were already in the course.",
+        "rejected_one": "{{count}} email rejected: check the details.",
+        "rejected_other": "{{count}} emails rejected: check the details."
+      },
+      "status": {
+        "invited": "Invitation sent",
+        "enrolled": "Enrolled",
+        "already_enrolled": "Already in the course",
+        "rejected": "Rejected",
+        "invitedNoMail": "Invited, but the email didn't go out"
+      },
+      "reasons": {
+        "INVALID_EMAIL": "it isn't an @alu.edu.gva.es email",
+        "DUPLICATE": "it's repeated in the list",
+        "ACCOUNT_DISABLED": "the account is disabled",
+        "NOT_A_STUDENT": "it's a staff account",
+        "TOO_MANY_INVITATIONS": "you've reached today's invitation limit"
+      }
+    }
   }
 }
