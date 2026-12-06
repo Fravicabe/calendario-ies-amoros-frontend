@@ -37,7 +37,8 @@ describe('rutas protegidas por rol', () => {
     await heading('Calendario');
     const nav = screen.getByRole('navigation', { name: 'Principal' });
     expect(nav).toHaveTextContent('Calendario');
-    expect(nav).toHaveTextContent('Preferencias');
+    // Preferencias y cerrar sesión están en el menú de la cuenta, no en la navegación.
+    expect(nav).not.toHaveTextContent('Preferencias');
     expect(nav).not.toHaveTextContent('Administración');
     expect(nav).not.toHaveTextContent('Carga del curso');
     expect(screen.getByRole('link', { name: 'Calendario' })).toHaveAttribute(
@@ -133,6 +134,7 @@ describe('expulsión al caducar la sesión', () => {
     const { router } = renderApp('/calendario');
     await heading('Calendario');
 
+    await user.click(screen.getByRole('button', { name: 'Cuenta de Alumna de Prueba' }));
     await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
 
     await heading('Iniciar sesión');
@@ -184,11 +186,67 @@ describe('layout accesible', () => {
     renderApp('/calendario');
     await heading('Calendario');
 
+    await user.click(screen.getByRole('button', { name: 'Cuenta de Alumna de Prueba' }));
     await user.click(screen.getByRole('link', { name: 'Preferencias' }));
 
     await heading('Preferencias');
+    expect(screen.getByRole('button', { name: 'Cuenta de Alumna de Prueba' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     await waitFor(() => {
       expect(screen.getByRole('main')).toHaveFocus();
     });
+  });
+});
+
+describe('menú de la cuenta', () => {
+  it('está cerrado al principio, se abre con el botón y se cierra con Escape', async () => {
+    const user = userEvent.setup();
+    signInAs(fakeStudent);
+    renderApp('/calendario');
+    await heading('Calendario');
+    const button = screen.getByRole('button', { name: 'Cuenta de Alumna de Prueba' });
+
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link', { name: 'Preferencias' })).not.toBeInTheDocument();
+
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Sesión de Alumna de Prueba')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Preferencias' })).toHaveAttribute(
+      'href',
+      '/preferencias',
+    );
+
+    await user.keyboard('{Escape}');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+  });
+
+  it('se cierra al pulsar fuera', async () => {
+    const user = userEvent.setup();
+    signInAs(fakeStudent);
+    renderApp('/calendario');
+    await heading('Calendario');
+    const button = screen.getByRole('button', { name: 'Cuenta de Alumna de Prueba' });
+
+    await user.click(button);
+    await user.click(screen.getByRole('main'));
+
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('la administración tiene su entrada aparte; el profesorado no la ve', async () => {
+    signInAs(fakeAdmin);
+    const admin = renderApp('/calendario');
+    await heading('Calendario');
+    expect(screen.getByRole('link', { name: 'Administración' })).toHaveAttribute('href', '/admin');
+    admin.unmount();
+
+    signInAs(fakeTeacher);
+    renderApp('/calendario');
+    await heading('Calendario');
+    expect(screen.queryByRole('link', { name: 'Administración' })).not.toBeInTheDocument();
   });
 });

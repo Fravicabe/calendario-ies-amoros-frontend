@@ -17,7 +17,8 @@
   "layout": {
     "skipToContent": "Anar al contingut",
     "signedInAs": "Sessió de {{name}}",
-    "logout": "Tanca la sessió"
+    "logout": "Tanca la sessió",
+    "accountMenu": "Compte de {{name}}"
   },
   "nav": {
     "label": "Principal",
@@ -133,7 +134,16 @@
     "dark": "Fosc"
   },
   "admin": {
-    "backToPanel": "Tornar al tauler d'administració",
+    "menu": {
+      "label": "Seccions del tauler",
+      "home": "Inici del tauler",
+      "courses": "Cursos",
+      "teachers": "Professorat",
+      "subjects": "Assignatures",
+      "schoolCalendar": "Calendari escolar",
+      "limits": "Límits de càrrega",
+      "admins": "Comptes d'administració"
+    },
     "home": {
       "title": "Tauler d'administració",
       "intro": "Tria què vols fer. Cada pantalla servix per a una sola tasca.",

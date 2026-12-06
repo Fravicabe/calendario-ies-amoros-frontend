@@ -17,7 +17,8 @@
   "layout": {
     "skipToContent": "Skip to content",
     "signedInAs": "Signed in as {{name}}",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "accountMenu": "{{name}} account"
   },
   "nav": {
     "label": "Main",
@@ -133,7 +134,16 @@
     "dark": "Dark"
   },
   "admin": {
-    "backToPanel": "Back to the admin panel",
+    "menu": {
+      "label": "Panel sections",
+      "home": "Panel home",
+      "courses": "Courses",
+      "teachers": "Teachers",
+      "subjects": "Subjects",
+      "schoolCalendar": "School calendar",
+      "limits": "Workload limits",
+      "admins": "Admin accounts"
+    },
     "home": {
       "title": "Admin panel",
       "intro": "Choose what you want to do. Each screen is for a single task.",

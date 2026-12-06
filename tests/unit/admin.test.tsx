@@ -58,7 +58,7 @@ describe('portada del panel', () => {
     expect(screen.getByRole('link', { name: /^Límites de carga/ })).toHaveAccessibleName(
       /antes de avisar al profesorado/,
     );
-    expect(screen.queryByRole('link', { name: 'Volver al panel de administración' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Secciones del panel' })).toBeNull();
     await expectNoA11yViolations(container);
   });
 });
@@ -82,7 +82,15 @@ describe('cursos', () => {
     expect(await within(list).findByText('Tutoría: Pablo Bases Prueba')).toBeInTheDocument();
     expect(within(list).getByText('Tutoría: sin nombrar')).toBeInTheDocument();
     expect(within(list).getAllByText('Ciclo DAW · Grado superior')).toHaveLength(2);
-    expect(screen.getByRole('link', { name: 'Volver al panel de administración' })).toBeVisible();
+    const menu = screen.getByRole('navigation', { name: 'Secciones del panel' });
+    expect(within(menu).getByRole('link', { name: 'Cursos' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(menu).getByRole('link', { name: 'Inicio del panel' })).toHaveAttribute(
+      'href',
+      '/admin',
+    );
     await expectNoA11yViolations(container);
 
     await user.selectOptions(screen.getByLabelText('Curso académico'), shiftAcademicYear(YEAR, 1));
