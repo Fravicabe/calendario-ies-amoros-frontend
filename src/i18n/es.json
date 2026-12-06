@@ -7,5 +7,44 @@
     "es": "Castellano",
     "ca-valencia": "Valencià",
     "en": "English"
+  },
+  "common": {
+    "loading": "Cargando…",
+    "comingSoon": "Esta pantalla está en construcción."
+  },
+  "layout": {
+    "skipToContent": "Saltar al contenido",
+    "signedInAs": "Sesión de {{name}}",
+    "logout": "Cerrar sesión"
+  },
+  "nav": {
+    "label": "Principal",
+    "calendar": "Calendario",
+    "workload": "Carga del curso",
+    "myCourse": "Mi curso",
+    "admin": "Administración",
+    "settings": "Preferencias"
+  },
+  "auth": {
+    "login": {
+      "title": "Iniciar sesión"
+    },
+    "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar."
+  },
+  "errors": {
+    "backToCalendar": "Volver al calendario",
+    "notFound": {
+      "title": "Página no encontrada",
+      "body": "La dirección no existe o ha cambiado."
+    },
+    "forbidden": {
+      "title": "No tienes acceso",
+      "body": "Tu cuenta no tiene permiso para ver esta página."
+    },
+    "generic": {
+      "title": "Algo ha fallado",
+      "body": "No hemos podido conectar con el servidor. Comprueba tu conexión y vuelve a intentarlo.",
+      "retry": "Volver a intentarlo"
+    }
   }
 }

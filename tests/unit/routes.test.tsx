@@ -1,0 +1,181 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { api } from '../../src/api/client';
+import { SESSION_KEY } from '../../src/features/auth/session';
+import { fakeAdmin, fakeStudent, fakeTeacher } from '../mocks/data';
+import { server } from '../mocks/server';
+import { renderApp, signInAs } from '../helpers/render-app';
+
+async function heading(name: string) {
+  return screen.findByRole('heading', { level: 1, name });
+}
+
+describe('rutas protegidas por rol', () => {
+  it('sin sesión, lleva a "Iniciar sesión"', async () => {
+    const { router } = renderApp('/calendario');
+
+    await heading('Iniciar sesión');
+    expect(router.state.location.pathname).toBe('/entrar');
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+
+  it('la raíz lleva al calendario', async () => {
+    signInAs(fakeStudent);
+    const { router } = renderApp('/');
+
+    await heading('Calendario');
+    expect(router.state.location.pathname).toBe('/calendario');
+  });
+
+  it('el alumnado ve el calendario y solo los enlaces que le corresponden', async () => {
+    signInAs(fakeStudent);
+    renderApp('/calendario');
+
+    await heading('Calendario');
+    const nav = screen.getByRole('navigation', { name: 'Principal' });
+    expect(nav).toHaveTextContent('Calendario');
+    expect(nav).toHaveTextContent('Preferencias');
+    expect(nav).not.toHaveTextContent('Administración');
+    expect(nav).not.toHaveTextContent('Carga del curso');
+    expect(screen.getByRole('link', { name: 'Calendario' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it.each([
+    ['/admin', fakeStudent],
+    ['/carga', fakeStudent],
+    ['/mi-curso', fakeAdmin],
+  ])('en %s, un rol sin permiso ve "No tienes acceso"', async (path, user) => {
+    signInAs(user);
+    renderApp(path);
+
+    await heading('No tienes acceso');
+  });
+
+  it.each([
+    ['/admin', fakeAdmin, 'Administración'],
+    ['/carga', fakeTeacher, 'Carga del curso'],
+    ['/carga', fakeAdmin, 'Carga del curso'],
+    ['/mi-curso', fakeTeacher, 'Mi curso'],
+    ['/preferencias', fakeStudent, 'Preferencias'],
+  ])('en %s, el rol con permiso entra', async (path, user, title) => {
+    signInAs(user);
+    renderApp(path);
+
+    await heading(title);
+    expect(document.title).toBe(`${title} · Calendario · IES Hermanos Amorós`);
+  });
+
+  it('tras iniciar sesión vuelve a la página que se pedía', async () => {
+    const { router, queryClient } = renderApp('/carga');
+    await heading('Iniciar sesión');
+
+    signInAs(fakeTeacher);
+    await queryClient.invalidateQueries({ queryKey: SESSION_KEY });
+
+    await heading('Carga del curso');
+    expect(router.state.location.pathname).toBe('/carga');
+  });
+
+  it('una dirección que no existe muestra "Página no encontrada"', async () => {
+    renderApp('/no-existe');
+
+    await heading('Página no encontrada');
+  });
+
+  it('si el servidor falla, ofrece volver a intentarlo', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('/api/v1/auth/me', () =>
+        HttpResponse.json({ error: { code: 'INTERNAL', message: 'Error' } }, { status: 500 }),
+      ),
+    );
+    renderApp('/calendario');
+    await heading('Algo ha fallado');
+
+    signInAs(fakeStudent);
+    await user.click(screen.getByRole('button', { name: 'Volver a intentarlo' }));
+
+    await heading('Calendario');
+  });
+});
+
+describe('expulsión al caducar la sesión', () => {
+  it('si una petición con sesión recibe 401, vuelve a "Iniciar sesión" con un aviso', async () => {
+    signInAs(fakeStudent);
+    const { router } = renderApp('/calendario');
+    await heading('Calendario');
+
+    server.use(
+      http.get('/api/v1/calendar', () =>
+        HttpResponse.json(
+          { error: { code: 'UNAUTHENTICATED', message: 'Inicia sesión' } },
+          { status: 401 },
+        ),
+      ),
+    );
+    await api.GET('/calendar', { params: { query: { from: '2027-01-01', to: '2027-01-31' } } });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tu sesión ha caducado');
+    expect(router.state.location.pathname).toBe('/entrar');
+    expect(screen.queryByText(/Sesión de/)).not.toBeInTheDocument();
+  });
+
+  it('cerrar sesión lleva a "Iniciar sesión" sin aviso de caducidad', async () => {
+    const user = userEvent.setup();
+    server.use(http.post('/api/v1/auth/logout', () => new HttpResponse(null, { status: 204 })));
+    signInAs(fakeStudent);
+    const { router } = renderApp('/calendario');
+    await heading('Calendario');
+
+    await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+    await heading('Iniciar sesión');
+    expect(router.state.location.pathname).toBe('/entrar');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('layout accesible', () => {
+  it('tiene un enlace "Saltar al contenido" que apunta al contenido principal', async () => {
+    signInAs(fakeStudent);
+    renderApp('/calendario');
+    await heading('Calendario');
+
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute(
+      'href',
+      '#contenido',
+    );
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'contenido');
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('el enlace de saltar es lo primero al navegar con el teclado', async () => {
+    const user = userEvent.setup();
+    signInAs(fakeStudent);
+    renderApp('/calendario');
+    await heading('Calendario');
+
+    await user.tab();
+
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveFocus();
+  });
+
+  it('al cambiar de página, el foco pasa al contenido principal', async () => {
+    const user = userEvent.setup();
+    signInAs(fakeStudent);
+    renderApp('/calendario');
+    await heading('Calendario');
+
+    await user.click(screen.getByRole('link', { name: 'Preferencias' }));
+
+    await heading('Preferencias');
+    await waitFor(() => {
+      expect(screen.getByRole('main')).toHaveFocus();
+    });
+  });
+});
