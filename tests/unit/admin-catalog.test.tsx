@@ -1,9 +1,10 @@
-import { act, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Schemas } from '../../src/api/client';
 import { academicYearOf } from '../../src/features/admin/academic-year';
 import { expectNoA11yViolations } from '../helpers/axe';
+import { advanceUntil } from '../helpers/timers';
 import { renderApp, signInAs } from '../helpers/render-app';
 import { fakeTeachers, mockAdminApi } from '../mocks/admin-api';
 import { fakeAdmin } from '../mocks/data';
@@ -278,10 +279,12 @@ describe('cambiar y archivar un curso', () => {
       await user.click(await screen.findByRole('button', { name: 'Archivar el curso' }));
       await user.click(await screen.findByRole('button', { name: 'Sí, archivar' }));
       await screen.findByText('Curso «2º DAW» archivado.');
-      act(() => {
-        vi.advanceTimersByTime(10_000);
-      });
-      expect(screen.queryByText('Curso «2º DAW» archivado.')).toBeNull();
+      const elapsed = await advanceUntil(
+        () => screen.queryByText('Curso «2º DAW» archivado.') === null,
+      );
+      // 10 s, más como mucho un paso si el temporizador empezó algo tarde.
+      expect(elapsed).toBeGreaterThanOrEqual(10_000);
+      expect(elapsed).toBeLessThanOrEqual(12_000);
     } finally {
       vi.useRealTimers();
     }
