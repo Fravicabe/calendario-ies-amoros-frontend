@@ -25,6 +25,8 @@ const KNOWN_CODES = [
   'INVALID_COURSE',
   'COURSE_ARCHIVED',
   'VALIDATION_ERROR',
+  'NOT_ENROLLED',
+  'INVALID_SUBJECT',
 ] as const;
 
 type KnownCode = (typeof KNOWN_CODES)[number];

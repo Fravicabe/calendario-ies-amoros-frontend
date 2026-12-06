@@ -1,6 +1,7 @@
-import { Navigate, type RouteObject } from 'react-router';
+import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { AdminLayout } from '../features/admin/AdminLayout';
 import { adminRoutes } from '../features/admin/routes';
+import { courseAdminRoutes } from '../features/course-admin/routes';
 import { ActivatePage } from '../features/auth/ActivatePage';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -41,9 +42,10 @@ export const routes: RouteObject[] = [
         path: 'mi-curso',
         element: (
           <RequireAuth roles={['teacher']}>
-            <PlaceholderPage titleKey="nav.myCourse" />
+            <Outlet />
           </RequireAuth>
         ),
+        children: courseAdminRoutes,
       },
       {
         path: 'admin',

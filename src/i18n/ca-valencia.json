@@ -113,6 +113,8 @@
     "INVALID_COURSE": "Algun curs ja no existix o està arxivat. Recarrega la pàgina.",
     "COURSE_ARCHIVED": "Eixe curs està arxivat.",
     "VALIDATION_ERROR": "Hi ha alguna dada que no és vàlida. Revisa el formulari.",
+    "NOT_ENROLLED": "El delegat i el subdelegat han d'estar matriculats en el curs.",
+    "INVALID_SUBJECT": "Alguna assignatura ja no és d'este curs. Recarrega la pàgina.",
     "UNKNOWN": "Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment."
   },
   "theme": {
@@ -315,5 +317,83 @@
     "linkLabel": "Enllaç d'invitació",
     "copy": "Copiar l'enllaç",
     "copied": "Enllaç copiat."
+  },
+  "courseAdmin": {
+    "noCourses": "Encara no impartixes en cap curs ni eres tutor o tutora. La prefectura d'estudis t'assigna les assignatures i les tutories.",
+    "choose": "Tria el curs que vols gestionar.",
+    "roles": {
+      "tutor": "Tutoria",
+      "teacher": "Hi fas classe"
+    },
+    "title": "Alumnat de {{name}}",
+    "notFound": "No trobem eixe curs entre els teus",
+    "backToCourses": "Tornar als meus cursos",
+    "backToCourse": "Tornar a {{name}}",
+    "admit": "Admetre alumnes",
+    "students": "Alumnat",
+    "empty": "Encara no hi ha alumnes en este curs.",
+    "withdraw": "Retirar del curs",
+    "confirmTitle": "Vols retirar {{name}}?",
+    "confirmText": "Deixarà de veure el calendari de {{course}} en el moment. Si és delegat o subdelegat, deixarà de ser-ho.",
+    "confirm": "Sí, retirar",
+    "withdrawn": "{{name}} ja no està en el curs.",
+    "readmitted": "{{name}} torna a estar en el curs.",
+    "delegates": {
+      "title": "Delegat i subdelegat",
+      "intro": "Poden publicar notes per a tot el grup. No poden posar exàmens ni entregues. Només es pot triar alumnes que ja han activat el compte.",
+      "delegate": "Delegat o delegada",
+      "subdelegate": "Subdelegat o subdelegada",
+      "nobody": "Ningú",
+      "same": "El delegat i el subdelegat han de ser persones diferents.",
+      "save": "Guardar",
+      "saved": "Delegats guardats."
+    },
+    "admitPage": {
+      "title": "Admetre alumnes",
+      "intro": "Apega els correus del centre de l'alumnat de {{name}}. Cada alumne rebrà una invitació per a triar la contrasenya.",
+      "emails": "Correus de l'alumnat",
+      "emailsHint": "Acaben en @alu.edu.gva.es. Pots apegar una columna d'Excel o una llista separada per comes. Màxim 100 cada vegada.",
+      "count_one": "{{count}} correu detectat.",
+      "count_other": "{{count}} correus detectats.",
+      "subjects": "Assignatures que cursen",
+      "allSubjects": "Totes les del curs",
+      "someSubjects": "Només algunes",
+      "noSubjects": "Este curs encara no té assignatures.",
+      "submit_one": "Admetre {{count}} alumne",
+      "submit_other": "Admetre {{count}} alumnes",
+      "errors": {
+        "empty": "Apega almenys un correu.",
+        "tooMany": "Has apegat {{count}} correus. El màxim és {{max}} cada vegada: dividix la llista.",
+        "noSubject": "Marca almenys una assignatura o tria «Totes les del curs»."
+      }
+    },
+    "report": {
+      "title": "Resultat",
+      "detail": "Correu per correu",
+      "summary": {
+        "invited_one": "{{count}} alumne nou convidat.",
+        "invited_other": "{{count}} alumnes nous convidats.",
+        "enrolled_one": "{{count}} alumne que ja tenia compte, matriculat.",
+        "enrolled_other": "{{count}} alumnes que ja tenien compte, matriculats.",
+        "alreadyEnrolled_one": "{{count}} ja estava en el curs.",
+        "alreadyEnrolled_other": "{{count}} ja estaven en el curs.",
+        "rejected_one": "{{count}} correu rebutjat: revisa el detall.",
+        "rejected_other": "{{count}} correus rebutjats: revisa el detall."
+      },
+      "status": {
+        "invited": "Invitació enviada",
+        "enrolled": "Matriculat",
+        "already_enrolled": "Ja estava en el curs",
+        "rejected": "Rebutjat",
+        "invitedNoMail": "Convidat, però el correu no ha eixit"
+      },
+      "reasons": {
+        "INVALID_EMAIL": "no és un correu @alu.edu.gva.es",
+        "DUPLICATE": "està repetit en la llista",
+        "ACCOUNT_DISABLED": "el compte està desactivat",
+        "NOT_A_STUDENT": "és un compte de professorat o administració",
+        "TOO_MANY_INVITATIONS": "has arribat al màxim d'invitacions de hui"
+      }
+    }
   }
 }
