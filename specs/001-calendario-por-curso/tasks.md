@@ -12,7 +12,7 @@ description: "Tareas del frontend para la especificación 001"
 
 ## Fase 1: Arranque
 
-- [ ] T001 🆂 Crear el proyecto con Vite, React 19 y TypeScript estricto (Node 24), con la estructura de carpetas del plan.
+- [x] T001 🆂 Crear el proyecto con Vite, React 19 y TypeScript estricto (Node 24), con la estructura de carpetas del plan.
 - [ ] T002 [P] 🆂 ESLint con `jsx-a11y`, Prettier, Husky y commitlint.
 - [ ] T003 [P] 🆂 Vitest, Testing Library y MSW en `tests/mocks/`, con datos inventados.
 - [ ] T004 🆂 `.github/workflows/ci.yml` (lint, tipos, tests con cobertura del 80 %, build con presupuesto de 200 KB de JavaScript inicial, `npm audit`), más CodeQL, Dependency Review y Dependabot. Después, el usuario añade el check de CI al ruleset de `main`.
