@@ -314,7 +314,7 @@ describe('la administración gestiona el alumnado de cualquier curso', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: /1º DAW/ })).toBeVisible();
     expect(await screen.findByRole('heading', { name: 'Ana Activa Prueba' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Volver a mis cursos' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Volver a los cursos' })).toHaveAttribute(
       'href',
       '/admin/cursos',
     );

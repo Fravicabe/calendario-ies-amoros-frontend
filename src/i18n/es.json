@@ -504,6 +504,7 @@
     "title": "Alumnado de {{name}}",
     "notFound": "No encontramos ese curso entre los tuyos",
     "backToCourses": "Volver a mis cursos",
+    "backToAllCourses": "Volver a los cursos",
     "backToCourse": "Volver a {{name}}",
     "admit": "Admitir alumnos",
     "students": "Alumnado",

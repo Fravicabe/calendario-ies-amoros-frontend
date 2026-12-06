@@ -35,7 +35,13 @@ export function AdmitStudentsPage() {
       <>
         <h1>{t('courseAdmin.notFound')}</h1>
         <p>
-          <Link to={managed.paths.courses}>{t('courseAdmin.backToCourses')}</Link>
+          <Link to={managed.paths.courses}>
+            {t(
+              managed.paths.courses.startsWith('/admin')
+                ? 'courseAdmin.backToAllCourses'
+                : 'courseAdmin.backToCourses',
+            )}
+          </Link>
         </p>
       </>
     );
