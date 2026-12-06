@@ -5,7 +5,8 @@ import type { TFunction } from 'i18next';
 export const PASSWORD_MIN_LENGTH = 12;
 export const PASSWORD_MAX_LENGTH = 128;
 export const EMAIL_MAX_LENGTH = 254;
-export const INVITATION_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+// 64 caracteres hexadecimales (los anteriores, en base64url, siguen valiendo hasta caducar).
+export const INVITATION_TOKEN = /^(?:[0-9a-f]{64}|[A-Za-z0-9_-]{43})$/;
 
 export type PasswordProblem = 'required' | 'tooShort' | 'tooLong';
 
