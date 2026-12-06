@@ -115,6 +115,11 @@
     "VALIDATION_ERROR": "Some data isn't valid. Check the form.",
     "NOT_ENROLLED": "The representative and the deputy must be enrolled in the course.",
     "INVALID_SUBJECT": "A subject no longer belongs to this course. Reload the page.",
+    "OUT_OF_ACADEMIC_YEAR": "The date must be within the school year (September to August).",
+    "OFFICIAL_DAY": "Only administrators can remove official dates.",
+    "DAY_NOT_FOUND": "That day is no longer in the calendar. Reload the page.",
+    "OFFICIAL_CALENDAR_NOT_FOUND": "There are no official dates for that school year yet.",
+    "SCHOOL_CALENDAR_NOT_FOUND": "There is no school calendar for that school year yet.",
     "UNKNOWN": "Something went wrong. Try again in a moment."
   },
   "theme": {
@@ -143,6 +148,10 @@
       "subjects": {
         "title": "Subjects",
         "text": "Which subjects there are, in which courses and who teaches them."
+      },
+      "schoolCalendar": {
+        "title": "School calendar",
+        "text": "Public holidays, school holidays and the school’s own days off."
       }
     },
     "courses": {
@@ -308,6 +317,64 @@
       "create": "Create the subject",
       "save": "Save changes",
       "cancel": "Back to the subjects"
+    },
+    "schoolCalendar": {
+      "title": "School calendar",
+      "intro": "The days with no classes. Official dates come from the regional Department of Education and Villena Town Council; you add the school’s own days off.",
+      "added": "Day “{{name}}” added.",
+      "removed": "Day “{{name}}” removed.",
+      "imported": "Official dates reloaded.",
+      "undone": "Change undone.",
+      "none": "There is no school calendar for {{year}} yet. Official dates are published in spring.",
+      "classes": "Classes start on {{start}} and end on {{end}}.",
+      "add": "Add a day off",
+      "reimport": "Reload the official dates",
+      "daysTitle_one": "{{count}} day off",
+      "daysTitle_other": "{{count}} days off",
+      "daysLabel": "Days off in {{year}}",
+      "scopes": {
+        "school": "School’s own day off",
+        "local": "Local holiday (Villena)",
+        "regional": "Valencian Community holiday",
+        "national": "National holiday"
+      },
+      "sources": {
+        "official": "Official date",
+        "manual": "Added by hand"
+      },
+      "remove": "Remove",
+      "confirmRemove": "Remove “{{name}}”?",
+      "confirmRemoveButton": "Yes, remove it",
+      "confirmRemoveOfficial": "This is an official date. That day will count as a school day again. You can undo it for a few seconds, or get it back by reloading the official dates.",
+      "confirmRemoveText": "That day will count as a school day again. You can undo it for a few seconds.",
+      "confirmImport": "Reload the official dates?",
+      "confirmImportButton": "Yes, reload them",
+      "confirmImportText": "The official holidays are put back as the Department of Education published them. Days you added by hand are not touched."
+    },
+    "newDay": {
+      "title": "Add a day off",
+      "intro": "For the {{year}} school year. If it lasts several days in a row, give the last one too.",
+      "fields": {
+        "nameEs": "Name in Spanish",
+        "nameCa": "Name in Valencian",
+        "nameEn": "Name in English",
+        "from": "First day",
+        "to": "Last day",
+        "scope": "Type of day"
+      },
+      "hints": {
+        "nameEs": "As it will appear in the calendar. For example: Día de libre disposición",
+        "optional": "Optional. If you leave it empty, the Spanish name is shown.",
+        "to": "Leave it empty if it is a single day."
+      },
+      "errors": {
+        "name": "Write the name in Spanish.",
+        "from": "Choose the first day.",
+        "outside": "The date must be within the {{year}} school year (September to August).",
+        "order": "The last day cannot be before the first one."
+      },
+      "submit": "Add the day",
+      "cancel": "Cancel and go back to the school calendar"
     }
   },
   "invitation": {

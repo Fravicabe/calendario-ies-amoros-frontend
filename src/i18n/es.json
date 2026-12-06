@@ -115,6 +115,11 @@
     "VALIDATION_ERROR": "Hay algún dato que no es válido. Revisa el formulario.",
     "NOT_ENROLLED": "El delegado y el subdelegado tienen que estar matriculados en el curso.",
     "INVALID_SUBJECT": "Alguna asignatura ya no es de este curso. Recarga la página.",
+    "OUT_OF_ACADEMIC_YEAR": "La fecha tiene que estar dentro del curso académico (de septiembre a agosto).",
+    "OFFICIAL_DAY": "Las fechas oficiales solo las puede quitar la administración.",
+    "DAY_NOT_FOUND": "Ese día ya no está en el calendario. Recarga la página.",
+    "OFFICIAL_CALENDAR_NOT_FOUND": "Todavía no hay fechas oficiales para ese curso académico.",
+    "SCHOOL_CALENDAR_NOT_FOUND": "Todavía no hay calendario escolar para ese curso académico.",
     "UNKNOWN": "Algo ha fallado. Vuelve a intentarlo en un momento."
   },
   "theme": {
@@ -143,6 +148,10 @@
       "subjects": {
         "title": "Asignaturas",
         "text": "Qué asignaturas hay, en qué cursos se dan y quién las imparte."
+      },
+      "schoolCalendar": {
+        "title": "Calendario escolar",
+        "text": "Festivos, vacaciones y días de libre disposición del curso."
       }
     },
     "courses": {
@@ -308,6 +317,64 @@
       "create": "Crear la asignatura",
       "save": "Guardar cambios",
       "cancel": "Volver a las asignaturas"
+    },
+    "schoolCalendar": {
+      "title": "Calendario escolar",
+      "intro": "Los días que no hay clase. Las fechas oficiales vienen de la Conselleria y del Ayuntamiento de Villena; los días de libre disposición del centro los añades tú.",
+      "added": "Día «{{name}}» añadido.",
+      "removed": "Día «{{name}}» quitado.",
+      "imported": "Fechas oficiales recargadas.",
+      "undone": "Cambio deshecho.",
+      "none": "Todavía no hay calendario escolar para {{year}}. Las fechas oficiales se publican en primavera.",
+      "classes": "Las clases empiezan el {{start}} y terminan el {{end}}.",
+      "add": "Añadir un día no lectivo",
+      "reimport": "Recargar las fechas oficiales",
+      "daysTitle_one": "{{count}} día no lectivo",
+      "daysTitle_other": "{{count}} días no lectivos",
+      "daysLabel": "Días no lectivos de {{year}}",
+      "scopes": {
+        "school": "Libre disposición del centro",
+        "local": "Festivo local (Villena)",
+        "regional": "Festivo de la Comunitat Valenciana",
+        "national": "Festivo nacional"
+      },
+      "sources": {
+        "official": "Fecha oficial",
+        "manual": "Añadido a mano"
+      },
+      "remove": "Quitar",
+      "confirmRemove": "¿Quitar «{{name}}»?",
+      "confirmRemoveButton": "Sí, quitarlo",
+      "confirmRemoveOfficial": "Es una fecha oficial. Ese día volverá a contar como día de clase. Podrás deshacerlo durante unos segundos o recuperarlo recargando las fechas oficiales.",
+      "confirmRemoveText": "Ese día volverá a contar como día de clase. Podrás deshacerlo durante unos segundos.",
+      "confirmImport": "¿Recargar las fechas oficiales?",
+      "confirmImportButton": "Sí, recargarlas",
+      "confirmImportText": "Se vuelven a poner los festivos oficiales tal como los publicó la Conselleria. Los días que has añadido a mano no se tocan."
+    },
+    "newDay": {
+      "title": "Añadir un día no lectivo",
+      "intro": "Para el curso {{year}}. Si son varios días seguidos, indica también el último.",
+      "fields": {
+        "nameEs": "Nombre en castellano",
+        "nameCa": "Nombre en valenciano",
+        "nameEn": "Nombre en inglés",
+        "from": "Primer día",
+        "to": "Último día",
+        "scope": "Tipo de día"
+      },
+      "hints": {
+        "nameEs": "Como se verá en el calendario. Por ejemplo: Día de libre disposición",
+        "optional": "Opcional. Si lo dejas vacío, se muestra el nombre en castellano.",
+        "to": "Déjalo vacío si es un solo día."
+      },
+      "errors": {
+        "name": "Escribe el nombre en castellano.",
+        "from": "Elige el primer día.",
+        "outside": "La fecha tiene que estar dentro del curso {{year}} (de septiembre a agosto).",
+        "order": "El último día no puede ir antes del primero."
+      },
+      "submit": "Añadir el día",
+      "cancel": "Cancelar y volver al calendario escolar"
     }
   },
   "invitation": {

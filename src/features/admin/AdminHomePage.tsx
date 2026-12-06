@@ -6,6 +6,7 @@ const SECTIONS = [
   { to: '/admin/cursos', key: 'courses' },
   { to: '/admin/profesorado', key: 'teachers' },
   { to: '/admin/asignaturas', key: 'subjects' },
+  { to: '/admin/calendario-escolar', key: 'schoolCalendar' },
   { to: '/admin/limites', key: 'limits' },
 ] as const;
 
