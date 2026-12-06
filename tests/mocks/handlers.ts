@@ -10,4 +10,20 @@ export const handlers = [
       { status: 401 },
     ),
   ),
+  // Calendario vacío y sin calendario escolar: las pantallas que no lo prueban no lo necesitan.
+  http.get('/api/v1/calendar', ({ request }) => {
+    const query = new URL(request.url).searchParams;
+    return HttpResponse.json({
+      from: query.get('from'),
+      to: query.get('to'),
+      items: [],
+      subjects: [],
+    });
+  }),
+  http.get('/api/v1/school-calendar', () =>
+    HttpResponse.json(
+      { error: { code: 'SCHOOL_CALENDAR_NOT_FOUND', message: 'Sin calendario escolar' } },
+      { status: 404 },
+    ),
+  ),
 ];

@@ -1,0 +1,100 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectAccessible } from './a11y';
+import { mockApi, student, teacher } from './mock-api';
+
+// P1/P2 (T019, T020). Hoy es el miércoles 9 de diciembre de 2026 en todas estas pruebas.
+const today = '2026-12-09';
+
+async function noHorizontalOverflow(page: Page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test('el alumnado ve su mes, semana y lista, accesibles en claro y oscuro', async ({
+  page,
+}, info) => {
+  await mockApi(page, { signedIn: true, as: student, calendar: { today } });
+  const mobile = info.project.name === 'movil-360';
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const view of ['mes', 'semana', 'lista'] as const) {
+      await page.goto(`/calendario?vista=${view}`);
+      await expect(page.getByRole('heading', { level: 1, name: 'Calendario' })).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: /^Examen Examen tema 3/ }).first(),
+      ).toBeVisible();
+      await expectAccessible(page);
+      await noHorizontalOverflow(page);
+    }
+  }
+
+  // En móvil, sin indicar vista, empieza por la lista.
+  await page.goto('/calendario');
+  await expect(
+    page.getByRole('button', { name: mobile ? 'Lista' : 'Mes', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  // Detalle con teclado: se abre, se lee y Escape lo cierra devolviendo el foco.
+  const exam = page.getByRole('button', { name: /^Examen Examen tema 3/ }).first();
+  await exam.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Examen tema 3' });
+  await expect(dialog).toContainText('miércoles, 9 de diciembre de 2026');
+  await expect(dialog.getByRole('button', { name: 'Editar' })).toHaveCount(0);
+  await expectAccessible(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(exam).toBeFocused();
+});
+
+test('el profesorado publica un examen en sábado tras el aviso, lo edita y lo borra', async ({
+  page,
+}) => {
+  const api = await mockApi(page, { signedIn: true, as: teacher, calendar: { today } });
+  await page.goto('/calendario?vista=lista');
+
+  await page.getByRole('button', { name: 'Nuevo' }).click();
+  const form = page.getByRole('dialog', { name: 'Nueva entrada' });
+  await form.getByLabel('Asignatura').selectOption({ label: 'Programación' });
+  await form.getByLabel(/^Título/).fill('Recuperación tema 2');
+  await form.getByLabel(/^Fecha/).fill('2026-12-12');
+  await form.getByRole('button', { name: 'Publicar' }).click();
+
+  const warning = form.getByRole('alert');
+  await expect(warning).toContainText('El sábado, 12 de diciembre de 2026 es fin de semana.');
+  await expectAccessible(page);
+  await warning.getByRole('button', { name: 'Guardar igualmente' }).click();
+
+  await expect(page.getByText('«Recuperación tema 2» publicado.')).toBeVisible();
+  const posts = api.requests.filter((r) => r.method === 'POST' && r.path === '/entries');
+  expect(posts.at(-1)?.body).toMatchObject({
+    type: 'exam',
+    date: '2026-12-12',
+    confirmNonLective: true,
+  });
+
+  await page.getByRole('button', { name: /^Examen Recuperación tema 2/ }).click();
+  await page
+    .getByRole('dialog', { name: 'Recuperación tema 2' })
+    .getByRole('button', { name: 'Editar' })
+    .click();
+  const edit = page.getByRole('dialog', { name: 'Editar «Recuperación tema 2»' });
+  await edit.getByLabel(/^Título/).fill('Recuperación del tema 2');
+  await edit.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByText('«Recuperación del tema 2» guardado.')).toBeVisible();
+
+  await page.getByRole('button', { name: /^Examen Recuperación del tema 2/ }).click();
+  await page
+    .getByRole('dialog', { name: 'Recuperación del tema 2' })
+    .getByRole('button', { name: 'Borrar' })
+    .click();
+  await page
+    .getByRole('dialog', { name: '¿Borrar «Recuperación del tema 2»?' })
+    .getByRole('button', { name: 'Borrar' })
+    .click();
+  await expect(page.getByText('«Recuperación del tema 2» borrado.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Examen Recuperación/ })).toHaveCount(0);
+});

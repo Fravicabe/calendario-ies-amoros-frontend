@@ -1,0 +1,316 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
+import { errorMessage } from '../../api/error-message';
+import { usePageTitle } from '../../app/usePageTitle';
+import { Button } from '../../components/Button';
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '../../components/icons';
+import { Notice } from '../../components/Notice';
+import type { Language } from '../../i18n';
+import { useSession } from '../auth/session';
+import { ENTRY_TYPES, isEntryType, useCalendar, useSchoolCalendar, type Entry } from './api';
+import { AgendaView } from './AgendaView';
+import { academicYearOfIso, daysInRange, isIsoDate, todayIso } from './dates';
+import { EntryDialog } from './EntryDialog';
+import { EntryFormDialog } from './EntryFormDialog';
+import { useDateFormat } from './format';
+import { dayInfo, entriesByDay, isView, shiftAnchor, viewRange, type CalendarView } from './model';
+import { MonthView } from './MonthView';
+import './calendar.css';
+
+/** En pantallas estrechas se empieza por la lista: el mes no cabe con texto legible. */
+function defaultView(): CalendarView {
+  const narrow =
+    typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 40rem)').matches;
+  return narrow ? 'lista' : 'mes';
+}
+
+type Open =
+  { kind: 'detail'; entry: Entry } | { kind: 'edit'; entry: Entry } | { kind: 'create' } | null;
+
+/**
+ * P1/P2: calendario del curso. El estado (vista, fecha y filtros) va en la dirección, así
+ * se puede recargar o compartir sin perderlo.
+ */
+export function CalendarPage() {
+  const { t, i18n } = useTranslation();
+  const format = useDateFormat();
+  usePageTitle(t('calendar.title'));
+  const session = useSession();
+  const [params, setParams] = useSearchParams();
+  const [open, setOpen] = useState<Open>(null);
+  const [status, setStatus] = useState('');
+  const today = todayIso();
+
+  const viewParam = params.get('vista');
+  const view: CalendarView = isView(viewParam) ? viewParam : defaultView();
+  const dateParam = params.get('fecha');
+  const anchor = isIsoDate(dateParam) ? dateParam : today;
+  const typeParam = params.get('tipo');
+  const type = isEntryType(typeParam) ? typeParam : undefined;
+
+  const user = session.data?.status === 'authenticated' ? session.data.user : null;
+  const courses = session.data?.status === 'authenticated' ? session.data.courses : [];
+  const courseParam = params.get('curso');
+  const courseId = courses.some((c) => c.id === courseParam)
+    ? (courseParam ?? undefined)
+    : undefined;
+  const teachingCourses = courses.filter(
+    (c) => user?.role === 'teacher' && c.roles.some((r) => r === 'teacher' || r === 'tutor'),
+  );
+
+  const range = viewRange(view, anchor);
+  const calendar = useCalendar({ ...range, courseId, type });
+  const school = useSchoolCalendar(academicYearOfIso(anchor));
+
+  const update = (patch: Record<string, string | null>) => {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(patch)) {
+          if (value === null || value === '') next.delete(key);
+          else next.set(key, value);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  const days = daysInRange(range.from, range.to);
+  const items = calendar.data?.items ?? [];
+  const byDay = entriesByDay(items, days);
+  const subjects = new Map((calendar.data?.subjects ?? []).map((s) => [s.id, s.name]));
+  const courseNames = new Map(courses.map((c) => [c.id, c.name]));
+  const info = dayInfo(school.data, i18n.language as Language);
+  const subjectName = (entry: Entry) =>
+    entry.subjectId ? subjects.get(entry.subjectId) : undefined;
+  // El curso solo se indica si se ven varios a la vez.
+  const courseName = (entry: Entry) =>
+    !courseId && courses.length > 1 && entry.courseId ? courseNames.get(entry.courseId) : undefined;
+
+  const period =
+    view === 'semana'
+      ? t('calendar.weekRange', { range: format.range(range.from, range.to) })
+      : format.month(anchor);
+  const isWeek = view === 'semana';
+
+  const canSeeHistory = (entry: Entry) =>
+    !!entry.courseId &&
+    courses.some(
+      (c) => c.id === entry.courseId && c.roles.some((r) => r === 'teacher' || r === 'tutor'),
+    );
+
+  return (
+    <div className="calendar-page">
+      <div className="calendar-page__header">
+        <h1>{t('calendar.title')}</h1>
+        {teachingCourses.length > 0 && (
+          <Button
+            onClick={() => {
+              setStatus('');
+              setOpen({ kind: 'create' });
+            }}
+          >
+            <PlusIcon size={18} />
+            {t('calendar.new')}
+          </Button>
+        )}
+      </div>
+
+      <div className="calendar-toolbar">
+        <div className="calendar-views" role="group" aria-label={t('calendar.views.label')}>
+          {(['mes', 'semana', 'lista'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              className="calendar-views__button"
+              aria-pressed={view === v}
+              onClick={() => {
+                update({ vista: v });
+              }}
+            >
+              {t(`calendar.views.${v === 'mes' ? 'month' : v === 'semana' ? 'week' : 'list'}`)}
+            </button>
+          ))}
+        </div>
+        <div className="calendar-filters">
+          {courses.length > 1 && (
+            <label className="calendar-filter">
+              <span className="calendar-filter__label">{t('calendar.filters.course')}</span>
+              <select
+                className="field__input"
+                value={courseId ?? ''}
+                onChange={(event) => {
+                  update({ curso: event.target.value });
+                }}
+              >
+                <option value="">{t('calendar.filters.allCourses')}</option>
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="calendar-filter">
+            <span className="calendar-filter__label">{t('calendar.filters.type')}</span>
+            <select
+              className="field__input"
+              value={type ?? ''}
+              onChange={(event) => {
+                update({ tipo: event.target.value });
+              }}
+            >
+              <option value="">{t('calendar.filters.allTypes')}</option>
+              {ENTRY_TYPES.map((entryType) => (
+                <option key={entryType} value={entryType}>
+                  {t(`calendar.typesPlural.${entryType}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <nav className="calendar-nav" aria-label={t('calendar.nav.label')}>
+        <button
+          type="button"
+          className="calendar-nav__arrow"
+          aria-label={isWeek ? t('calendar.nav.previousWeek') : t('calendar.nav.previousMonth')}
+          onClick={() => {
+            update({ fecha: shiftAnchor(view, anchor, -1) });
+          }}
+        >
+          <ChevronLeftIcon />
+        </button>
+        <h2 className="calendar-nav__period" aria-live="polite">
+          {period}
+        </h2>
+        <button
+          type="button"
+          className="calendar-nav__arrow"
+          aria-label={isWeek ? t('calendar.nav.nextWeek') : t('calendar.nav.nextMonth')}
+          onClick={() => {
+            update({ fecha: shiftAnchor(view, anchor, 1) });
+          }}
+        >
+          <ChevronRightIcon />
+        </button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            update({ fecha: null });
+          }}
+        >
+          {t('calendar.nav.today')}
+        </Button>
+      </nav>
+
+      <p role="status" className="calendar-page__status">
+        {status}
+      </p>
+
+      {courses.length === 0 && user?.role !== 'admin' && (
+        <Notice tone="info">{t('calendar.noCourses')}</Notice>
+      )}
+
+      {calendar.isError && !calendar.data ? (
+        <Notice tone="error">
+          <p>{errorMessage(t, calendar.error)}</p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              void calendar.refetch();
+            }}
+          >
+            {t('calendar.retry')}
+          </Button>
+        </Notice>
+      ) : calendar.isPending ? (
+        <p role="status">{t('common.loading')}</p>
+      ) : (
+        <div className="calendar-body" aria-busy={calendar.isFetching || undefined}>
+          {view === 'mes' ? (
+            <MonthView
+              anchor={anchor}
+              today={today}
+              byDay={byDay}
+              dayInfo={info}
+              subjectName={subjectName}
+              onOpen={(entry) => {
+                setOpen({ kind: 'detail', entry });
+              }}
+            />
+          ) : (
+            <AgendaView
+              days={days}
+              today={today}
+              byDay={byDay}
+              dayInfo={info}
+              showEmptyDays={isWeek}
+              emptyText={
+                isWeek
+                  ? t('calendar.emptyWeek')
+                  : t('calendar.emptyMonth', { month: format.month(anchor) })
+              }
+              subjectName={subjectName}
+              courseName={courseName}
+              onOpen={(entry) => {
+                setOpen({ kind: 'detail', entry });
+              }}
+            />
+          )}
+        </div>
+      )}
+
+      {open?.kind === 'detail' && (
+        <EntryDialog
+          entry={open.entry}
+          subjectName={subjectName(open.entry)}
+          courseName={open.entry.courseId ? courseNames.get(open.entry.courseId) : undefined}
+          canSeeHistory={canSeeHistory(open.entry)}
+          onClose={() => {
+            setOpen(null);
+          }}
+          onEdit={(entry) => {
+            setOpen({ kind: 'edit', entry });
+          }}
+          onDeleted={(title) => {
+            setOpen(null);
+            setStatus(t('calendar.detail.deleted', { title }));
+          }}
+        />
+      )}
+      {open?.kind === 'edit' && (
+        <EntryFormDialog
+          mode="edit"
+          entry={open.entry}
+          onClose={() => {
+            setOpen(null);
+          }}
+          onSaved={(message) => {
+            setOpen(null);
+            setStatus(message);
+          }}
+        />
+      )}
+      {open?.kind === 'create' && user && (
+        <EntryFormDialog
+          mode="create"
+          courses={teachingCourses.map((c) => ({ id: c.id, name: c.name }))}
+          teacherId={user.id}
+          date={anchor >= today ? anchor : today}
+          onClose={() => {
+            setOpen(null);
+          }}
+          onSaved={(message) => {
+            setOpen(null);
+            setStatus(message);
+          }}
+        />
+      )}
+    </div>
+  );
+}

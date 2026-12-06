@@ -3,6 +3,7 @@ import { AdminLayout } from '../features/admin/AdminLayout';
 import { adminRoutes } from '../features/admin/routes';
 import { courseAdminRoutes } from '../features/course-admin/routes';
 import { ActivatePage } from '../features/auth/ActivatePage';
+import { CalendarPage } from '../features/calendar/CalendarPage';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
@@ -31,7 +32,7 @@ export const routes: RouteObject[] = [
         path: 'calendario',
         element: (
           <RequireAuth>
-            <PlaceholderPage titleKey="nav.calendar" />
+            <CalendarPage />
           </RequireAuth>
         ),
       },

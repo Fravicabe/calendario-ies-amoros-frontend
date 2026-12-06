@@ -599,5 +599,139 @@
       "continue": "Triar la meua contrasenya",
       "lost": "Si tanques esta pàgina sense triar-la, torna a esta adreça i crea el compte una altra vegada amb el mateix correu: rebràs un enllaç nou i l’anterior deixarà de valdre."
     }
+  },
+  "calendar": {
+    "title": "Calendari",
+    "views": {
+      "label": "Vista",
+      "month": "Mes",
+      "week": "Setmana",
+      "list": "Llista"
+    },
+    "nav": {
+      "label": "Canviar de dates",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes següent",
+      "previousWeek": "Setmana anterior",
+      "nextWeek": "Setmana següent",
+      "today": "Hui"
+    },
+    "filters": {
+      "course": "Curs",
+      "allCourses": "Tots els meus cursos",
+      "type": "Què mostrar",
+      "allTypes": "Tot"
+    },
+    "types": {
+      "exam": "Examen",
+      "assignment": "Lliurament",
+      "event": "Esdeveniment",
+      "group_note": "Nota del grup",
+      "personal_note": "Nota personal"
+    },
+    "typesPlural": {
+      "exam": "Exàmens",
+      "assignment": "Lliuraments",
+      "event": "Esdeveniments",
+      "group_note": "Notes del grup",
+      "personal_note": "Notes personals"
+    },
+    "legend": "Llegenda",
+    "monthCaption": "Calendari de {{month}}",
+    "weekRange": "Setmana del {{range}}",
+    "today": "Hui",
+    "noClasses": "Sense classe",
+    "nothingThisDay": "Res este dia",
+    "emptyMonth": "No hi ha res en {{month}}.",
+    "emptyWeek": "No hi ha res esta setmana.",
+    "noCourses": "Encara no estàs en cap curs. Quan el teu professorat t'admeta, veuràs ací els seus exàmens i lliuraments.",
+    "error": "No s'ha pogut carregar el calendari.",
+    "retry": "Tornar a provar",
+    "multiDay": "Del {{from}} al {{to}}",
+    "at": "a les {{time}}",
+    "more_one": "{{count}} més",
+    "more_other": "{{count}} més",
+    "itemsOnDay_one": "{{count}} element",
+    "itemsOnDay_other": "{{count}} elements",
+    "new": "Nou",
+    "detail": {
+      "subject": "Assignatura",
+      "course": "Curs",
+      "date": "Data",
+      "time": "Hora",
+      "description": "Descripció",
+      "teachersOnly": "Només ho veu el professorat del curs.",
+      "private": "Només la veus tu.",
+      "hidden": "Oculta per a l'alumnat.",
+      "close": "Tancar",
+      "edit": "Editar",
+      "delete": "Esborrar",
+      "showHistory": "Veure l'historial de canvis",
+      "hideHistory": "Amagar l'historial",
+      "historyTitle": "Historial de canvis",
+      "historyEmpty": "Sense canvis.",
+      "deleteTitle": "Vols esborrar «{{title}}»?",
+      "deleteBody": "Desapareixerà del calendari del curs. L'historial es conserva.",
+      "deleteConfirm": "Esborrar",
+      "deleted": "«{{title}}» esborrat."
+    },
+    "history": {
+      "create": "{{name}} ho va crear",
+      "update": "{{name}} ho va canviar",
+      "delete": "{{name}} ho va esborrar",
+      "hide": "{{name}} ho va amagar",
+      "unhide": "{{name}} ho va tornar a mostrar",
+      "change": "{{field}}: {{from}} → {{to}}",
+      "empty": "(buit)",
+      "fields": {
+        "title": "Títol",
+        "description": "Descripció",
+        "date": "Data",
+        "endDate": "Últim dia",
+        "time": "Hora",
+        "visibility": "Visibilitat"
+      }
+    },
+    "form": {
+      "newTitle": "Nova entrada",
+      "editTitle": "Editar «{{title}}»",
+      "type": "Tipus",
+      "course": "Curs",
+      "subject": "Assignatura",
+      "subjectOptional": "Assignatura (opcional)",
+      "chooseSubject": "Tria una assignatura",
+      "noSubject": "Cap",
+      "noSubjects": "No impartixes cap assignatura en este curs.",
+      "title": "Títol",
+      "titleHint": "Per exemple: Examen del tema 3",
+      "date": "Data",
+      "endDate": "Últim dia (si dura diversos dies)",
+      "time": "Hora (opcional)",
+      "description": "Descripció (opcional)",
+      "save": "Guardar",
+      "create": "Publicar",
+      "saved": "«{{title}}» guardat.",
+      "created": "«{{title}}» publicat.",
+      "errors": {
+        "title": "Escriu un títol.",
+        "titleTooLong": "El títol no pot tindre més de 120 caràcters.",
+        "date": "Tria una data.",
+        "endDate": "L'últim dia no pot ser anterior a la data.",
+        "subject": "Tria l'assignatura.",
+        "course": "Tria el curs.",
+        "descriptionTooLong": "La descripció no pot tindre més de 2000 caràcters."
+      },
+      "warning": {
+        "title": "Abans de guardar",
+        "weekend": "El {{date}} és cap de setmana.",
+        "holiday": "El {{date}} no hi ha classe: {{name}}.",
+        "no_classes": "El {{date}} no hi ha classe.",
+        "maxExamsPerWeek": "Eixa setmana el curs tindria {{count}} exàmens i el límit és {{max}}.",
+        "maxExamsPerDay": "Eixe dia el curs tindria {{count}} exàmens i el límit és {{max}}.",
+        "maxItemsPerDay": "Eixe dia el curs tindria {{count}} exàmens i lliuraments i el límit és {{max}}.",
+        "saveAnyway": "Guardar igualment",
+        "chooseAnother": "Triar una altra data"
+      }
+    }
   }
 }

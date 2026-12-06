@@ -57,7 +57,15 @@ function json(route: Route, status: number, body: unknown) {
  */
 export async function mockApi(
   page: Page,
-  options: { signedIn?: boolean; as?: typeof student | typeof admin | typeof teacher } = {},
+  options: {
+    signedIn?: boolean;
+    as?: typeof student | typeof admin | typeof teacher;
+    /**
+     * Exámenes, entregas y eventos inventados alrededor de `today` (fija el reloj de la página
+     * en ese día) y una asignatura del profesor.
+     */
+    calendar?: { today: string };
+  } = {},
 ) {
   let signedIn = options.signedIn ?? false;
   const me = options.as ?? student;
@@ -122,7 +130,14 @@ export async function mockApi(
     canUndo: daysHistory.length > 0,
   });
   const requests: { method: string; path: string; body: unknown; csrf: string | null }[] = [];
+  const subject = { id: '665f0000000000000000b001', name: 'Programación' };
+  let entries: Record<string, unknown>[] = options.calendar
+    ? calendarEntries(me.role, options.calendar.today)
+    : [];
+  let nextEntry = 1;
 
+  if (options.calendar)
+    await page.clock.setFixedTime(new Date(`${options.calendar.today}T10:00:00`));
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace('/api/v1', '');
@@ -255,7 +270,93 @@ export async function mockApi(
         },
       });
     }
+    if (path === '/subjects' && options.calendar) {
+      return json(route, 200, {
+        items: [{ ...subject, courseIds: [course.id], teacherIds: [teacher.id] }],
+        nextCursor: null,
+      });
+    }
     if (path === '/subjects') return json(route, 200, { items: [], nextCursor: null });
+    if (path === '/calendar') {
+      const query = new URL(request.url()).searchParams;
+      const from = query.get('from') ?? '';
+      const to = query.get('to') ?? '';
+      const type = query.get('type');
+      const items = entries.filter(
+        (e) => String(e.date) <= to && String(e.endDate) >= from && (!type || e.type === type),
+      );
+      return json(route, 200, {
+        from,
+        to,
+        items,
+        subjects: items.some((e) => e.subjectId) ? [subject] : [],
+      });
+    }
+    if (path === '/entries' && request.method() === 'POST') {
+      const input = body as Record<string, unknown>;
+      const date = String(input.date);
+      const weekday = new Date(`${date}T12:00:00`).getDay();
+      if ((weekday === 0 || weekday === 6) && !input.confirmNonLective) {
+        return json(route, 409, {
+          error: {
+            code: 'NON_LECTIVE_DAY',
+            message: 'Ese día no hay clase',
+            details: { date, reason: 'weekend' },
+          },
+        });
+      }
+      const created = {
+        id: `665f00000000000000e1${String(nextEntry++).padStart(4, '0')}`,
+        endDate: date,
+        authorId: me.id,
+        visibility: 'course',
+        hidden: false,
+        canEdit: true,
+        canHide: false,
+        ...Object.fromEntries(Object.entries(input).filter(([k]) => !k.startsWith('confirm'))),
+      };
+      entries = [...entries, created];
+      return json(route, 201, created);
+    }
+    if (path.startsWith('/entries/') && path.endsWith('/history')) {
+      return json(route, 200, {
+        items: [
+          {
+            id: '665f0000000000000000f001',
+            action: 'create',
+            actor: { id: teacher.id, name: teacher.name },
+            changes: [],
+            at: '2026-12-01T09:00:00.000Z',
+          },
+        ],
+        nextCursor: null,
+      });
+    }
+    if (path.startsWith('/entries/') && request.method() === 'PATCH') {
+      const id = path.split('/')[2];
+      const input = body as Record<string, unknown>;
+      entries = entries.map((e) =>
+        e.id === id
+          ? {
+              ...e,
+              ...Object.fromEntries(
+                Object.entries(input).filter(([k]) => !k.startsWith('confirm')),
+              ),
+              endDate: input.endDate ?? input.date ?? e.endDate,
+            }
+          : e,
+      );
+      return json(
+        route,
+        200,
+        entries.find((e) => e.id === id),
+      );
+    }
+    if (path.startsWith('/entries/') && request.method() === 'DELETE') {
+      const id = path.split('/')[2];
+      entries = entries.filter((e) => e.id !== id);
+      return route.fulfill({ status: 204 });
+    }
     if (path.endsWith('/delegates')) return json(route, 200, body);
     if (path.startsWith('/courses/') && request.method() === 'PATCH') {
       const found = courses.find((c) => path.endsWith(String(c.id)));
@@ -322,4 +423,54 @@ export async function mockApi(
   });
 
   return { requests };
+}
+
+/** "AAAA-MM-DD" de `today` más `days` días. */
+export function shiftDay(today: string, days: number): string {
+  const date = new Date(`${today}T12:00:00`);
+  date.setDate(date.getDate() + days);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Entradas inventadas alrededor de hoy para las pruebas del calendario. */
+function calendarEntries(role: string, today: string): Record<string, unknown>[] {
+  const base = {
+    courseId: course.id,
+    authorId: teacher.id,
+    visibility: 'course',
+    hidden: false,
+    canHide: false,
+    canEdit: role === 'teacher',
+  };
+  return [
+    {
+      ...base,
+      id: '665f00000000000000e00001',
+      type: 'exam',
+      title: 'Examen tema 3',
+      description: 'Entra todo el tema 3 y los ejercicios de clase.',
+      date: today,
+      endDate: today,
+      time: '09:30',
+      subjectId: '665f0000000000000000b001',
+    },
+    {
+      ...base,
+      id: '665f00000000000000e00002',
+      type: 'assignment',
+      title: 'Práctica de formularios',
+      date: shiftDay(today, 1),
+      endDate: shiftDay(today, 1),
+      subjectId: '665f0000000000000000b001',
+    },
+    {
+      ...base,
+      id: '665f00000000000000e00003',
+      type: 'event',
+      title: 'Charla de ciberseguridad',
+      date: shiftDay(today, 1),
+      endDate: shiftDay(today, 2),
+    },
+  ];
 }

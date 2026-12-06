@@ -1,0 +1,200 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { errorMessage } from '../../api/error-message';
+import { Button } from '../../components/Button';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Dialog } from '../../components/Dialog';
+import { Notice } from '../../components/Notice';
+import { useDeleteEntry, useEntryHistory, type Entry, type EntryChange } from './api';
+import { useDateFormat } from './format';
+import { ENTRY_ICONS } from './model';
+
+interface Props {
+  entry: Entry;
+  subjectName?: string | undefined;
+  courseName?: string | undefined;
+  /** Profesorado del curso: puede ver quién cambió qué. */
+  canSeeHistory: boolean;
+  onClose: () => void;
+  onEdit: (entry: Entry) => void;
+  onDeleted: (title: string) => void;
+}
+
+/** Detalle de una entrada, con editar, borrar e historial para quien puede. */
+export function EntryDialog({
+  entry,
+  subjectName,
+  courseName,
+  canSeeHistory,
+  onClose,
+  onEdit,
+  onDeleted,
+}: Props) {
+  const { t } = useTranslation();
+  const format = useDateFormat();
+  const [showHistory, setShowHistory] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const remove = useDeleteEntry();
+  const Icon = ENTRY_ICONS[entry.type];
+
+  const when =
+    entry.endDate === entry.date
+      ? format.full(entry.date)
+      : t('calendar.multiDay', { from: format.full(entry.date), to: format.full(entry.endDate) });
+
+  return (
+    <>
+      {/* La confirmación se abre encima: el detalle sigue abierto debajo. */}
+      <Dialog
+        open
+        onClose={onClose}
+        title={entry.title}
+        actions={
+          <>
+            {entry.canEdit && (
+              <>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    onEdit(entry);
+                  }}
+                >
+                  {t('calendar.detail.edit')}
+                </Button>
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    setConfirmDelete(true);
+                  }}
+                >
+                  {t('calendar.detail.delete')}
+                </Button>
+              </>
+            )}
+            <Button onClick={onClose}>{t('calendar.detail.close')}</Button>
+          </>
+        }
+      >
+        <p className={`entry-badge entry--${entry.type}`}>
+          <Icon size={16} />
+          {t(`calendar.types.${entry.type}`)}
+        </p>
+        <dl className="entry-detail">
+          <div>
+            <dt>{t('calendar.detail.date')}</dt>
+            <dd>{when}</dd>
+          </div>
+          {entry.time && (
+            <div>
+              <dt>{t('calendar.detail.time')}</dt>
+              <dd>{entry.time}</dd>
+            </div>
+          )}
+          {subjectName && (
+            <div>
+              <dt>{t('calendar.detail.subject')}</dt>
+              <dd>{subjectName}</dd>
+            </div>
+          )}
+          {courseName && (
+            <div>
+              <dt>{t('calendar.detail.course')}</dt>
+              <dd>{courseName}</dd>
+            </div>
+          )}
+          {entry.description && (
+            <div>
+              <dt>{t('calendar.detail.description')}</dt>
+              <dd className="entry-detail__description">{entry.description}</dd>
+            </div>
+          )}
+        </dl>
+        {entry.visibility === 'teachers' && <p>{t('calendar.detail.teachersOnly')}</p>}
+        {entry.visibility === 'private' && <p>{t('calendar.detail.private')}</p>}
+        {entry.hidden && <p>{t('calendar.detail.hidden')}</p>}
+        {canSeeHistory && (
+          <>
+            <button
+              type="button"
+              className="link-button"
+              aria-expanded={showHistory}
+              onClick={() => {
+                setShowHistory((value) => !value);
+              }}
+            >
+              {showHistory ? t('calendar.detail.hideHistory') : t('calendar.detail.showHistory')}
+            </button>
+            {showHistory && <EntryHistory id={entry.id} />}
+          </>
+        )}
+      </Dialog>
+      <ConfirmDialog
+        open={confirmDelete}
+        title={t('calendar.detail.deleteTitle', { title: entry.title })}
+        confirmLabel={t('calendar.detail.deleteConfirm')}
+        destructive
+        busy={remove.isPending}
+        onCancel={() => {
+          remove.reset();
+          setConfirmDelete(false);
+        }}
+        onConfirm={() => {
+          remove.mutate(entry.id, {
+            onSuccess: () => {
+              onDeleted(entry.title);
+            },
+          });
+        }}
+      >
+        <p>{t('calendar.detail.deleteBody')}</p>
+        {remove.isError && (
+          <Notice tone="error" live="assertive">
+            {errorMessage(t, remove.error)}
+          </Notice>
+        )}
+      </ConfirmDialog>
+    </>
+  );
+}
+
+function EntryHistory({ id }: { id: string }) {
+  const { t, i18n } = useTranslation();
+  const history = useEntryHistory(id, true);
+  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+
+  if (history.isPending) return <p role="status">{t('common.loading')}</p>;
+  if (history.isError) return <Notice tone="error">{errorMessage(t, history.error)}</Notice>;
+  if (history.data.items.length === 0) return <p>{t('calendar.detail.historyEmpty')}</p>;
+
+  const value = (v: string | null) => v ?? t('calendar.history.empty');
+  const line = (change: EntryChange) =>
+    t(`calendar.history.${change.action}`, { name: change.actor.name });
+  return (
+    <section className="entry-history" aria-label={t('calendar.detail.historyTitle')}>
+      <ol>
+        {history.data.items.map((change) => (
+          <li key={change.id}>
+            <p>
+              <strong>{line(change)}</strong>
+              {' · '}
+              <time dateTime={change.at}>{when.format(new Date(change.at))}</time>
+            </p>
+            {change.changes.length > 0 && (
+              <ul>
+                {change.changes.map((c) => (
+                  <li key={c.field}>
+                    {t('calendar.history.change', {
+                      field: t(`calendar.history.fields.${c.field}`),
+                      from: value(c.from),
+                      to: value(c.to),
+                    })}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
