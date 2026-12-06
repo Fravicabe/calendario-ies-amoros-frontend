@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { ApiError, getCsrfToken } from '../../src/api/client';
 import { i18n } from '../../src/i18n';
-import { errorMessage } from '../../src/features/auth/errors';
+import { errorMessage } from '../../src/api/error-message';
 import { fakeCourse, fakeCsrfToken, fakeStudent, fakeTeacher } from '../mocks/data';
 import { server } from '../mocks/server';
 import { expectNoA11yViolations } from '../helpers/axe';

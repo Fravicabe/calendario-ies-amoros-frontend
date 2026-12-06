@@ -101,6 +101,12 @@
     "PASSWORD_PWNED": "Eixa contrasenya apareix en filtracions de dades conegudes. Tria’n una altra.",
     "WRONG_CURRENT_PASSWORD": "La contrasenya actual no és correcta.",
     "NETWORK_ERROR": "No es pot connectar amb el servidor. Comprova la connexió.",
+    "FORBIDDEN": "No tens permís per a fer açò.",
+    "COURSE_EXISTS": "Ja existix un curs amb eixe nom en eixe curs acadèmic.",
+    "INVALID_TEACHER": "La persona triada ja no és professor o professora del centre. Tria'n una altra.",
+    "INCONSISTENT_LIMITS": "Els exàmens per dia no poden ser més que els exàmens per setmana ni que els exàmens i entregues per dia.",
+    "SETTINGS_CHANGED": "Una altra persona acaba de canviar els límits. Et mostrem els valors nous: revisa'ls i torna a guardar.",
+    "NOTHING_TO_UNDO": "No queda cap canvi per desfer.",
     "UNKNOWN": "Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment."
   },
   "theme": {
@@ -108,5 +114,102 @@
     "system": "Automàtic (com el dispositiu)",
     "light": "Clar",
     "dark": "Fosc"
+  },
+  "admin": {
+    "backToPanel": "Tornar al tauler d'administració",
+    "home": {
+      "title": "Tauler d'administració",
+      "intro": "Tria què vols fer. Cada pantalla servix per a una sola tasca.",
+      "courses": {
+        "title": "Cursos",
+        "text": "Veure els cursos, afegir-ne un de nou i nomenar el seu tutor o tutora."
+      },
+      "limits": {
+        "title": "Límits de càrrega",
+        "text": "Quants exàmens i entregues es permeten abans d'avisar el professorat."
+      }
+    },
+    "courses": {
+      "title": "Cursos",
+      "add": "Afegir un curs",
+      "year": "Curs acadèmic",
+      "empty": "Encara no hi ha cursos en {{year}}. Prem «Afegir un curs» per a crear el primer.",
+      "listLabel": "Cursos de {{year}}",
+      "meta": "Cicle {{cycle}} · {{level}}",
+      "tutor": "Tutoria: {{name}}",
+      "noTutor": "sense nomenar",
+      "created": "Curs «{{name}}» creat.",
+      "levels": {
+        "medio": "Grau mitjà",
+        "superior": "Grau superior"
+      }
+    },
+    "newCourse": {
+      "title": "Afegir un curs",
+      "progress": "Passos",
+      "stepOf": "Pas {{current}} de {{total}}",
+      "steps": {
+        "name": "Nom del curs",
+        "tutor": "Tutor o tutora",
+        "review": "Revisar i crear"
+      },
+      "fields": {
+        "name": "Nom del curs",
+        "cycle": "Cicle",
+        "level": "Grau",
+        "year": "Curs acadèmic",
+        "tutor": "Tutor o tutora"
+      },
+      "hints": {
+        "name": "Com es veurà en el calendari. Per exemple: 1r DAW",
+        "cycle": "Les sigles del cicle. Per exemple: DAW"
+      },
+      "errors": {
+        "name": "Escriu el nom del curs.",
+        "cycle": "Escriu les sigles del cicle."
+      },
+      "noTeachers": "Encara no hi ha professorat donat d'alta. Pots crear el curs ara i nomenar el tutor més tard.",
+      "tutorLater": "Ho decidiré més tard",
+      "reviewIntro": "Comprova les dades. Si alguna cosa no està bé, prem «Arrere» per a canviar-la.",
+      "next": "Següent",
+      "back": "Arrere",
+      "create": "Crear el curs",
+      "cancel": "Cancel·lar i tornar als cursos"
+    },
+    "limits": {
+      "title": "Límits de càrrega",
+      "intro": "Quan un professor posa un examen o una entrega que supera estos límits, l'aplicació l'avisa abans de guardar. L'avís no impedix guardar.",
+      "fields": {
+        "maxExamsPerWeek": {
+          "label": "Exàmens per setmana",
+          "hint": "Quants exàmens pot tindre un curs en la mateixa setmana. Entre {{min}} i {{max}}."
+        },
+        "maxExamsPerDay": {
+          "label": "Exàmens per dia",
+          "hint": "Quants exàmens pot tindre un curs el mateix dia. Entre {{min}} i {{max}}."
+        },
+        "maxItemsPerDay": {
+          "label": "Exàmens i entregues per dia",
+          "hint": "Quants exàmens i entregues, sumats, pot tindre un curs el mateix dia. Entre {{min}} i {{max}}."
+        },
+        "maxActiveLoans": {
+          "label": "Préstecs de Llegat per alumne",
+          "hint": "Quants materials de Llegat pot tindre en préstec un alumne alhora. Entre {{min}} i {{max}}."
+        }
+      },
+      "errors": {
+        "range": "Escriu un número enter entre {{min}} i {{max}}.",
+        "consistent": "Els exàmens per dia no poden ser més que els exàmens per setmana ni que els exàmens i entregues per dia."
+      },
+      "save": "Guardar els canvis",
+      "confirmTitle": "Vols guardar estos canvis?",
+      "confirm": "Sí, guardar",
+      "change": "{{field}}: de {{from}} a {{to}}",
+      "saved": "Límits guardats.",
+      "undone": "Canvi desfet. Tornen els límits d'abans.",
+      "unchanged": "No has canviat cap límit.",
+      "lastChange": "Últim canvi: {{date}}, per {{name}}.",
+      "someone": "un compte que ja no existix"
+    }
   }
 }

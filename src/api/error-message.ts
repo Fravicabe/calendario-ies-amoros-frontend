@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { ApiError } from '../../api/client';
+import { ApiError } from './client';
 
 // Códigos estables del backend que la interfaz explica con sus propias palabras (y en los
 // tres idiomas). Cualquier otro error se muestra con un mensaje genérico.
@@ -13,6 +13,12 @@ const KNOWN_CODES = [
   'PASSWORD_PWNED',
   'WRONG_CURRENT_PASSWORD',
   'NETWORK_ERROR',
+  'FORBIDDEN',
+  'COURSE_EXISTS',
+  'INVALID_TEACHER',
+  'INCONSISTENT_LIMITS',
+  'SETTINGS_CHANGED',
+  'NOTHING_TO_UNDO',
 ] as const;
 
 type KnownCode = (typeof KNOWN_CODES)[number];

@@ -101,6 +101,12 @@
     "PASSWORD_PWNED": "That password appears in known data breaches. Choose another one.",
     "WRONG_CURRENT_PASSWORD": "Your current password is not correct.",
     "NETWORK_ERROR": "Cannot reach the server. Check your connection.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "COURSE_EXISTS": "A course with that name already exists in that school year.",
+    "INVALID_TEACHER": "The person you chose is no longer a teacher at the school. Choose someone else.",
+    "INCONSISTENT_LIMITS": "Exams per day cannot be more than exams per week or than exams and assignments per day.",
+    "SETTINGS_CHANGED": "Someone else has just changed the limits. We're showing the new values: check them and save again.",
+    "NOTHING_TO_UNDO": "There are no changes left to undo.",
     "UNKNOWN": "Something went wrong. Try again in a moment."
   },
   "theme": {
@@ -108,5 +114,102 @@
     "system": "Automatic (same as your device)",
     "light": "Light",
     "dark": "Dark"
+  },
+  "admin": {
+    "backToPanel": "Back to the admin panel",
+    "home": {
+      "title": "Admin panel",
+      "intro": "Choose what you want to do. Each screen is for a single task.",
+      "courses": {
+        "title": "Courses",
+        "text": "See the courses, add a new one and name its form tutor."
+      },
+      "limits": {
+        "title": "Workload limits",
+        "text": "How many exams and assignments are allowed before teachers are warned."
+      }
+    },
+    "courses": {
+      "title": "Courses",
+      "add": "Add a course",
+      "year": "School year",
+      "empty": "There are no courses in {{year}} yet. Press “Add a course” to create the first one.",
+      "listLabel": "Courses in {{year}}",
+      "meta": "{{cycle}} programme · {{level}}",
+      "tutor": "Form tutor: {{name}}",
+      "noTutor": "not named yet",
+      "created": "Course “{{name}}” created.",
+      "levels": {
+        "medio": "Intermediate level",
+        "superior": "Higher level"
+      }
+    },
+    "newCourse": {
+      "title": "Add a course",
+      "progress": "Steps",
+      "stepOf": "Step {{current}} of {{total}}",
+      "steps": {
+        "name": "Course name",
+        "tutor": "Form tutor",
+        "review": "Review and create"
+      },
+      "fields": {
+        "name": "Course name",
+        "cycle": "Programme",
+        "level": "Level",
+        "year": "School year",
+        "tutor": "Form tutor"
+      },
+      "hints": {
+        "name": "As it will appear in the calendar. For example: 1º DAW",
+        "cycle": "The programme's initials. For example: DAW"
+      },
+      "errors": {
+        "name": "Enter the course name.",
+        "cycle": "Enter the programme's initials."
+      },
+      "noTeachers": "No teachers have been added yet. You can create the course now and name the tutor later.",
+      "tutorLater": "I'll decide later",
+      "reviewIntro": "Check the details. If something is wrong, press “Back” to change it.",
+      "next": "Next",
+      "back": "Back",
+      "create": "Create the course",
+      "cancel": "Cancel and go back to the courses"
+    },
+    "limits": {
+      "title": "Workload limits",
+      "intro": "When a teacher adds an exam or assignment that goes over these limits, the app warns them before saving. The warning does not stop them from saving.",
+      "fields": {
+        "maxExamsPerWeek": {
+          "label": "Exams per week",
+          "hint": "How many exams a course can have in the same week. Between {{min}} and {{max}}."
+        },
+        "maxExamsPerDay": {
+          "label": "Exams per day",
+          "hint": "How many exams a course can have on the same day. Between {{min}} and {{max}}."
+        },
+        "maxItemsPerDay": {
+          "label": "Exams and assignments per day",
+          "hint": "How many exams and assignments together a course can have on the same day. Between {{min}} and {{max}}."
+        },
+        "maxActiveLoans": {
+          "label": "Legado loans per student",
+          "hint": "How many Legado items a student can borrow at the same time. Between {{min}} and {{max}}."
+        }
+      },
+      "errors": {
+        "range": "Enter a whole number between {{min}} and {{max}}.",
+        "consistent": "Exams per day cannot be more than exams per week or than exams and assignments per day."
+      },
+      "save": "Save changes",
+      "confirmTitle": "Save these changes?",
+      "confirm": "Yes, save",
+      "change": "{{field}}: from {{from}} to {{to}}",
+      "saved": "Limits saved.",
+      "undone": "Change undone. The previous limits are back.",
+      "unchanged": "You haven't changed any limit.",
+      "lastChange": "Last change: {{date}}, by {{name}}.",
+      "someone": "an account that no longer exists"
+    }
   }
 }

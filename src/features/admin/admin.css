@@ -1,0 +1,171 @@
+/* Panel de administración: 18 px de texto y objetivos de 48 px como mínimo (plan, P7). */
+.admin {
+  font-size: var(--font-size-admin);
+}
+
+.admin .btn {
+  min-height: var(--target-admin);
+  padding: var(--space-3) var(--space-6);
+}
+
+.admin .field__input,
+.admin select {
+  min-height: var(--target-admin);
+  font-size: var(--font-size-admin);
+}
+
+.admin .field__hint {
+  font-size: 1rem;
+}
+
+.admin__back {
+  margin: 0 0 var(--space-4);
+}
+
+.admin-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-sections__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  min-height: 7rem;
+  padding: var(--space-4) var(--space-6);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.admin-sections__link:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+.admin-sections__title {
+  color: var(--color-primary);
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-6) 0;
+}
+
+/* Lista de cursos */
+.course-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-list__item {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.course-list__name {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.course-list__meta {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+/* Asistente paso a paso */
+.wizard-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+}
+
+.wizard-steps [aria-current='step'] {
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+
+.wizard-step:focus {
+  outline: none;
+}
+
+.choice-group {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.choice-group legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--target-admin);
+  cursor: pointer;
+}
+
+.choice input {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.choice__hint {
+  color: var(--color-text-muted);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-6);
+  margin: 0 0 var(--space-6);
+}
+
+.summary dt {
+  font-weight: 600;
+}
+
+.summary dd {
+  margin: 0;
+}
+
+/* Límites */
+.limit-field .field__input {
+  max-width: 8rem;
+}
+
+.last-change {
+  color: var(--color-text-muted);
+}

@@ -6,7 +6,7 @@ import { api, unwrap } from '../../api/client';
 import { usePageTitle } from '../../app/usePageTitle';
 import { Button } from '../../components/Button';
 import { Notice } from '../../components/Notice';
-import { errorMessage } from './errors';
+import { errorMessage } from '../../api/error-message';
 import { NewPasswordFields } from './NewPasswordFields';
 import { startSession } from './session';
 import {

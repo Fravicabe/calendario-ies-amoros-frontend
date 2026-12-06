@@ -9,7 +9,7 @@ import { Button } from '../../components/Button';
 import { Notice } from '../../components/Notice';
 import { PasswordField } from '../../components/PasswordField';
 import { TextField } from '../../components/TextField';
-import { errorMessage } from './errors';
+import { errorMessage } from '../../api/error-message';
 import { startSession, useSession } from './session';
 import { looksLikeEmail } from './validation';
 import './auth.css';

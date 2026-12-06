@@ -16,6 +16,24 @@ export const course = {
   roles: ['student'],
 } as const;
 
+export const admin = {
+  id: '665f00000000000000000003',
+  email: 'jefatura.prueba@edu.gva.es',
+  name: 'Jefatura de Prueba',
+  role: 'admin',
+  locale: 'es',
+} as const;
+
+export const teachers = [
+  {
+    id: '665f0000000000000000a001',
+    name: 'Marta Tutora Prueba',
+    email: 'marta.tutora.prueba@edu.gva.es',
+    status: 'active',
+    locale: 'es',
+  },
+] as const;
+
 export const CSRF = 'csrf-token-e2e';
 
 function json(route: Route, status: number, body: unknown) {
@@ -26,8 +44,30 @@ function json(route: Route, status: number, body: unknown) {
  * Simula la API del backend: sin sesión hasta que se inicia o activa la cuenta, con las
  * mismas respuestas que documenta el contrato OpenAPI.
  */
-export async function mockApi(page: Page, options: { signedIn?: boolean } = {}) {
+export async function mockApi(
+  page: Page,
+  options: { signedIn?: boolean; as?: typeof student | typeof admin } = {},
+) {
   let signedIn = options.signedIn ?? false;
+  const me = options.as ?? student;
+  const courses: Record<string, unknown>[] = [];
+  const limitsHistory: Record<string, number>[] = [];
+  let limits: Record<string, number> = {
+    maxExamsPerWeek: 3,
+    maxExamsPerDay: 2,
+    maxItemsPerDay: 3,
+    maxActiveLoans: 3,
+  };
+  const settings = () => ({
+    ...limits,
+    lastChange: limitsHistory.length
+      ? {
+          at: '2026-12-06T10:00:00.000Z',
+          changedBy: { id: admin.id, name: admin.name },
+          changes: [],
+        }
+      : null,
+  });
   const requests: { method: string; path: string; body: unknown; csrf: string | null }[] = [];
 
   await page.route('**/api/v1/**', async (route) => {
@@ -43,7 +83,11 @@ export async function mockApi(page: Page, options: { signedIn?: boolean } = {}) 
 
     if (path === '/auth/me') {
       return signedIn
-        ? json(route, 200, { user: student, csrfToken: CSRF, courses: [course] })
+        ? json(route, 200, {
+            user: me,
+            csrfToken: CSRF,
+            courses: me.role === 'student' ? [course] : [],
+          })
         : json(route, 401, { error: { code: 'UNAUTHENTICATED', message: 'Inicia sesión' } });
     }
     if (path === '/auth/login') {
@@ -59,6 +103,31 @@ export async function mockApi(page: Page, options: { signedIn?: boolean } = {}) 
     if (path === '/auth/activate') {
       signedIn = true;
       return json(route, 200, { user: student, csrfToken: CSRF });
+    }
+    if (path === '/courses' && request.method() === 'GET') {
+      return json(route, 200, { items: courses, nextCursor: null });
+    }
+    if (path === '/courses' && request.method() === 'POST') {
+      const created = {
+        ...(body as Record<string, unknown>),
+        id: `665f0000000000000000c${String(courses.length + 100)}`,
+        delegateId: null,
+        subdelegateId: null,
+        archived: false,
+      };
+      courses.push(created);
+      return json(route, 201, created);
+    }
+    if (path === '/teachers') return json(route, 200, { items: teachers, nextCursor: null });
+    if (path === '/settings' && request.method() === 'GET') return json(route, 200, settings());
+    if (path === '/settings' && request.method() === 'PATCH') {
+      limitsHistory.push(limits);
+      limits = { ...limits, ...(body as Record<string, number>) };
+      return json(route, 200, settings());
+    }
+    if (path === '/settings/undo') {
+      limits = limitsHistory.pop() ?? limits;
+      return json(route, 200, settings());
     }
     if (path === '/auth/logout') {
       signedIn = false;

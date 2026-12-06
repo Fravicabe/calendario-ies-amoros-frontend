@@ -101,6 +101,12 @@
     "PASSWORD_PWNED": "Esa contraseña aparece en filtraciones de datos conocidas. Elige otra.",
     "WRONG_CURRENT_PASSWORD": "La contraseña actual no es correcta.",
     "NETWORK_ERROR": "No se puede conectar con el servidor. Comprueba tu conexión.",
+    "FORBIDDEN": "No tienes permiso para hacer esto.",
+    "COURSE_EXISTS": "Ya existe un curso con ese nombre en ese curso académico.",
+    "INVALID_TEACHER": "La persona elegida ya no es profesor o profesora del centro. Elige otra.",
+    "INCONSISTENT_LIMITS": "Los exámenes por día no pueden ser más que los exámenes por semana ni que los exámenes y entregas por día.",
+    "SETTINGS_CHANGED": "Otra persona acaba de cambiar los límites. Te mostramos los valores nuevos: revísalos y vuelve a guardar.",
+    "NOTHING_TO_UNDO": "No queda ningún cambio que deshacer.",
     "UNKNOWN": "Algo ha fallado. Vuelve a intentarlo en un momento."
   },
   "theme": {
@@ -108,5 +114,102 @@
     "system": "Automático (como el dispositivo)",
     "light": "Claro",
     "dark": "Oscuro"
+  },
+  "admin": {
+    "backToPanel": "Volver al panel de administración",
+    "home": {
+      "title": "Panel de administración",
+      "intro": "Elige qué quieres hacer. Cada pantalla sirve para una sola tarea.",
+      "courses": {
+        "title": "Cursos",
+        "text": "Ver los cursos, añadir uno nuevo y nombrar a su tutor o tutora."
+      },
+      "limits": {
+        "title": "Límites de carga",
+        "text": "Cuántos exámenes y entregas se permiten antes de avisar al profesorado."
+      }
+    },
+    "courses": {
+      "title": "Cursos",
+      "add": "Añadir un curso",
+      "year": "Curso académico",
+      "empty": "Todavía no hay cursos en {{year}}. Pulsa «Añadir un curso» para crear el primero.",
+      "listLabel": "Cursos de {{year}}",
+      "meta": "Ciclo {{cycle}} · {{level}}",
+      "tutor": "Tutoría: {{name}}",
+      "noTutor": "sin nombrar",
+      "created": "Curso «{{name}}» creado.",
+      "levels": {
+        "medio": "Grado medio",
+        "superior": "Grado superior"
+      }
+    },
+    "newCourse": {
+      "title": "Añadir un curso",
+      "progress": "Pasos",
+      "stepOf": "Paso {{current}} de {{total}}",
+      "steps": {
+        "name": "Nombre del curso",
+        "tutor": "Tutor o tutora",
+        "review": "Revisar y crear"
+      },
+      "fields": {
+        "name": "Nombre del curso",
+        "cycle": "Ciclo",
+        "level": "Grado",
+        "year": "Curso académico",
+        "tutor": "Tutor o tutora"
+      },
+      "hints": {
+        "name": "Como se verá en el calendario. Por ejemplo: 1º DAW",
+        "cycle": "Las siglas del ciclo. Por ejemplo: DAW"
+      },
+      "errors": {
+        "name": "Escribe el nombre del curso.",
+        "cycle": "Escribe las siglas del ciclo."
+      },
+      "noTeachers": "Todavía no hay profesorado dado de alta. Puedes crear el curso ahora y nombrar al tutor más tarde.",
+      "tutorLater": "Lo decidiré más tarde",
+      "reviewIntro": "Comprueba los datos. Si algo no está bien, pulsa «Atrás» para cambiarlo.",
+      "next": "Siguiente",
+      "back": "Atrás",
+      "create": "Crear el curso",
+      "cancel": "Cancelar y volver a los cursos"
+    },
+    "limits": {
+      "title": "Límites de carga",
+      "intro": "Cuando un profesor pone un examen o una entrega que supera estos límites, la aplicación le avisa antes de guardar. El aviso no impide guardar.",
+      "fields": {
+        "maxExamsPerWeek": {
+          "label": "Exámenes por semana",
+          "hint": "Cuántos exámenes puede tener un curso en la misma semana. Entre {{min}} y {{max}}."
+        },
+        "maxExamsPerDay": {
+          "label": "Exámenes por día",
+          "hint": "Cuántos exámenes puede tener un curso el mismo día. Entre {{min}} y {{max}}."
+        },
+        "maxItemsPerDay": {
+          "label": "Exámenes y entregas por día",
+          "hint": "Cuántos exámenes y entregas, sumados, puede tener un curso el mismo día. Entre {{min}} y {{max}}."
+        },
+        "maxActiveLoans": {
+          "label": "Préstamos de Legado por alumno",
+          "hint": "Cuántos materiales de Legado puede tener prestados un alumno a la vez. Entre {{min}} y {{max}}."
+        }
+      },
+      "errors": {
+        "range": "Escribe un número entero entre {{min}} y {{max}}.",
+        "consistent": "Los exámenes por día no pueden ser más que los exámenes por semana ni que los exámenes y entregas por día."
+      },
+      "save": "Guardar cambios",
+      "confirmTitle": "¿Guardar estos cambios?",
+      "confirm": "Sí, guardar",
+      "change": "{{field}}: de {{from}} a {{to}}",
+      "saved": "Límites guardados.",
+      "undone": "Cambio deshecho. Vuelven los límites de antes.",
+      "unchanged": "No has cambiado ningún límite.",
+      "lastChange": "Último cambio: {{date}}, por {{name}}.",
+      "someone": "una cuenta que ya no existe"
+    }
   }
 }

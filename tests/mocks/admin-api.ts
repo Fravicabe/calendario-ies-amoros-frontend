@@ -1,0 +1,149 @@
+import { http, HttpResponse } from 'msw';
+import type { Schemas } from '../../src/api/client';
+import { server } from './server';
+
+// Datos inventados. Nunca datos reales de alumnado ni profesorado.
+type Course = Schemas['Course'];
+type Teacher = Schemas['Teacher'];
+type Settings = Schemas['Settings'];
+
+export const fakeTeachers = [
+  {
+    id: '665f0000000000000000a002',
+    name: 'Pablo Bases Prueba',
+    email: 'pablo.bases.prueba@edu.gva.es',
+    status: 'active',
+    locale: 'es',
+  },
+  {
+    id: '665f0000000000000000a001',
+    name: 'Marta Tutora Prueba',
+    email: 'marta.tutora.prueba@edu.gva.es',
+    status: 'invited',
+    locale: 'es',
+  },
+  {
+    id: '665f0000000000000000a003',
+    name: 'Baja Prueba',
+    email: 'baja.prueba@edu.gva.es',
+    status: 'disabled',
+    locale: 'es',
+  },
+] as const satisfies Teacher[];
+
+export const DEFAULT_LIMITS = {
+  maxExamsPerWeek: 3,
+  maxExamsPerDay: 2,
+  maxItemsPerDay: 3,
+  maxActiveLoans: 3,
+} as const;
+
+const error = (status: number, code: string) =>
+  HttpResponse.json({ error: { code, message: code } }, { status });
+
+/**
+ * API de administración simulada con estado en memoria: cursos, profesorado y límites con
+ * historial para deshacer. Devuelve las peticiones recibidas para comprobarlas.
+ */
+export function mockAdminApi(initial: { courses?: Course[] } = {}) {
+  const courses: Course[] = [...(initial.courses ?? [])];
+  let limits: Omit<Settings, 'lastChange'> = { ...DEFAULT_LIMITS };
+  const history: { previous: typeof limits; change: NonNullable<Settings['lastChange']> }[] = [];
+  const requests: { method: string; path: string; query: string; body: unknown }[] = [];
+
+  const settings = (): Settings => ({ ...limits, lastChange: history.at(-1)?.change ?? null });
+  const record = async (request: Request) => {
+    const url = new URL(request.url);
+    const body: unknown =
+      request.method === 'GET'
+        ? null
+        : await request
+            .clone()
+            .json()
+            .catch(() => null);
+    requests.push({
+      method: request.method,
+      path: url.pathname.replace('/api/v1', ''),
+      query: url.search,
+      body,
+    });
+    return url;
+  };
+
+  server.use(
+    http.get('/api/v1/courses', async ({ request }) => {
+      const url = await record(request);
+      const year = url.searchParams.get('academicYear');
+      return HttpResponse.json({
+        items: courses.filter((c) => !c.archived && (!year || c.academicYear === year)),
+        nextCursor: null,
+      });
+    }),
+    http.post('/api/v1/courses', async ({ request }) => {
+      await record(request);
+      const body = (await request.json()) as Schemas['CreateCourseRequest'];
+      if (courses.some((c) => c.name === body.name && c.academicYear === body.academicYear)) {
+        return error(409, 'COURSE_EXISTS');
+      }
+      const course: Course = {
+        id: `665f0000000000000000c${String(courses.length + 100)}`,
+        name: body.name,
+        cycle: body.cycle,
+        level: body.level,
+        academicYear: body.academicYear,
+        tutorId: body.tutorId ?? null,
+        delegateId: null,
+        subdelegateId: null,
+        archived: false,
+      };
+      courses.push(course);
+      return HttpResponse.json(course, { status: 201 });
+    }),
+    http.get('/api/v1/teachers', async ({ request }) => {
+      await record(request);
+      return HttpResponse.json({ items: fakeTeachers, nextCursor: null });
+    }),
+    http.get('/api/v1/settings', async ({ request }) => {
+      await record(request);
+      return HttpResponse.json(settings());
+    }),
+    http.patch('/api/v1/settings', async ({ request }) => {
+      await record(request);
+      const body = (await request.json()) as Schemas['UpdateSettingsRequest'];
+      const next = { ...limits, ...body };
+      if (next.maxExamsPerDay > next.maxExamsPerWeek || next.maxExamsPerDay > next.maxItemsPerDay) {
+        return error(400, 'INCONSISTENT_LIMITS');
+      }
+      history.push({
+        previous: limits,
+        change: {
+          at: '2026-12-06T10:00:00.000Z',
+          changedBy: { id: '665f00000000000000000003', name: 'Jefatura de Prueba' },
+          changes: Object.entries(body).map(([field, to]) => ({
+            field: field as keyof typeof limits,
+            from: limits[field as keyof typeof limits],
+            to,
+          })),
+        },
+      });
+      limits = next;
+      return HttpResponse.json(settings());
+    }),
+    http.post('/api/v1/settings/undo', async ({ request }) => {
+      await record(request);
+      const last = history.pop();
+      if (!last) return error(409, 'NOTHING_TO_UNDO');
+      limits = last.previous;
+      return HttpResponse.json(settings());
+    }),
+  );
+
+  return {
+    requests,
+    courses,
+    /** Cambia los límites "por otra persona", sin pasar por la interfaz. */
+    setLimitsBehindTheScenes(next: Partial<typeof limits>) {
+      limits = { ...limits, ...next };
+    },
+  };
+}

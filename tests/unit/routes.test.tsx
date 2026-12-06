@@ -58,7 +58,7 @@ describe('rutas protegidas por rol', () => {
   });
 
   it.each([
-    ['/admin', fakeAdmin, 'Administración'],
+    ['/admin', fakeAdmin, 'Panel de administración'],
     ['/carga', fakeTeacher, 'Carga del curso'],
     ['/carga', fakeAdmin, 'Carga del curso'],
     ['/mi-curso', fakeTeacher, 'Mi curso'],
@@ -150,7 +150,7 @@ describe('layout accesible', () => {
 
     signInAs(fakeAdmin);
     const admin = renderApp('/admin');
-    await heading('Administración');
+    await heading('Panel de administración');
     await expectNoA11yViolations(admin.container);
   });
 
