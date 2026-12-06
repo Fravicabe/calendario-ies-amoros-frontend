@@ -34,7 +34,7 @@ description: "Tareas del frontend para la especificación 001"
 
 **Prueba independiente**: una persona de jefatura, sin ayuda, crea un curso y asigna al tutor; un profesor pega una lista de correos y ve el informe de invitaciones.
 
-- [ ] T014 [P] 🆂 [P7] Tests E2E del panel: crear curso con asistente de 3 pasos, cambiar un límite y deshacerlo.
+- [x] T014 [P] 🆂 [P7] Tests E2E del panel: crear curso con asistente de 3 pasos, cambiar un límite y deshacerlo.
 - [ ] T015 [P] 🆂 [P4] Tests E2E de admisión de alumnos (pegar lista, correos rechazados, retirar alumno).
 - [ ] T016 🅾 [P7] `src/features/admin/`: panel con una tarea por pantalla, botones de al menos 48 px, texto de 18 px, asistentes con "Paso 2 de 3" y botón "Deshacer" durante 10 segundos.
 - [ ] T017 🆂 [P4] `src/features/course-admin/`: alumnos del curso, invitaciones y delegados.

@@ -1,4 +1,9 @@
 import { Navigate, type RouteObject } from 'react-router';
+import { AdminHomePage } from '../features/admin/AdminHomePage';
+import { AdminLayout } from '../features/admin/AdminLayout';
+import { CoursesPage } from '../features/admin/courses/CoursesPage';
+import { NewCoursePage } from '../features/admin/courses/NewCoursePage';
+import { LimitsPage } from '../features/admin/limits/LimitsPage';
 import { ActivatePage } from '../features/auth/ActivatePage';
 import { ChangePasswordPage } from '../features/auth/ChangePasswordPage';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -47,9 +52,15 @@ export const routes: RouteObject[] = [
         path: 'admin',
         element: (
           <RequireAuth roles={['admin']}>
-            <PlaceholderPage titleKey="nav.admin" />
+            <AdminLayout />
           </RequireAuth>
         ),
+        children: [
+          { index: true, element: <AdminHomePage /> },
+          { path: 'cursos', element: <CoursesPage /> },
+          { path: 'cursos/nuevo', element: <NewCoursePage /> },
+          { path: 'limites', element: <LimitsPage /> },
+        ],
       },
       {
         path: 'preferencias',
