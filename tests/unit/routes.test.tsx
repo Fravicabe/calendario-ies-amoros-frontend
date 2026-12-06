@@ -37,8 +37,8 @@ describe('rutas protegidas por rol', () => {
     await heading('Calendario');
     const nav = screen.getByRole('navigation', { name: 'Principal' });
     expect(nav).toHaveTextContent('Calendario');
-    // Preferencias y cerrar sesión están en el menú de la cuenta, no en la navegación.
-    expect(nav).not.toHaveTextContent('Preferencias');
+    // Ajustes y cerrar sesión están en el menú de la cuenta, no en la navegación.
+    expect(nav).not.toHaveTextContent('Ajustes');
     expect(nav).not.toHaveTextContent('Administración');
     expect(nav).not.toHaveTextContent('Carga del curso');
     expect(screen.getByRole('link', { name: 'Calendario' })).toHaveAttribute(
@@ -63,13 +63,21 @@ describe('rutas protegidas por rol', () => {
     ['/carga', fakeTeacher, 'Carga del curso'],
     ['/carga', fakeAdmin, 'Carga del curso'],
     ['/mi-curso', fakeTeacher, 'Mi curso'],
-    ['/preferencias', fakeStudent, 'Preferencias'],
+    ['/ajustes', fakeStudent, 'Ajustes'],
   ])('en %s, el rol con permiso entra', async (path, user, title) => {
     signInAs(user);
     renderApp(path);
 
     await heading(title);
     expect(document.title).toBe(`${title} · Calendario · IES Hermanos Amorós`);
+  });
+
+  it('la dirección antigua /preferencias lleva a Ajustes', async () => {
+    signInAs(fakeStudent);
+    const { router } = renderApp('/preferencias');
+
+    await heading('Ajustes');
+    expect(router.state.location.pathname).toBe('/ajustes');
   });
 
   it('tras iniciar sesión vuelve a la página que se pedía', async () => {
@@ -187,9 +195,9 @@ describe('layout accesible', () => {
     await heading('Calendario');
 
     await user.click(screen.getByRole('button', { name: 'Cuenta de Alumna de Prueba' }));
-    await user.click(screen.getByRole('link', { name: 'Preferencias' }));
+    await user.click(screen.getByRole('link', { name: 'Ajustes' }));
 
-    await heading('Preferencias');
+    await heading('Ajustes');
     expect(screen.getByRole('button', { name: 'Cuenta de Alumna de Prueba' })).toHaveAttribute(
       'aria-expanded',
       'false',
@@ -212,15 +220,12 @@ describe('menú de la cuenta', () => {
     // Las iniciales son decorativas (se pintan con CSS): el texto del botón es el nombre.
     expect(button).toHaveTextContent(/^Alumna de Prueba$/);
     expect(button.querySelector('[data-initials]')).toHaveAttribute('data-initials', 'AP');
-    expect(screen.queryByRole('link', { name: 'Preferencias' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ajustes' })).not.toBeInTheDocument();
 
     await user.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Sesión de Alumna de Prueba')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Preferencias' })).toHaveAttribute(
-      'href',
-      '/preferencias',
-    );
+    expect(screen.getByRole('link', { name: 'Ajustes' })).toHaveAttribute('href', '/ajustes');
 
     await user.keyboard('{Escape}');
     expect(button).toHaveAttribute('aria-expanded', 'false');

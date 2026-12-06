@@ -5,7 +5,7 @@ import { ChevronDownIcon, LogoutIcon, SettingsIcon } from '../components/icons';
 import { useLogout } from '../features/auth/session';
 
 /**
- * Menú de la cuenta, arriba a la derecha: preferencias y cerrar sesión.
+ * Menú de la cuenta, arriba a la derecha: ajustes y cerrar sesión.
  * Es un botón que despliega una lista (patrón «disclosure»), no un menú ARIA:
  * se recorre con Tab como cualquier enlace y se cierra con Escape.
  */
@@ -68,7 +68,7 @@ export function UserMenu({ name }: { name: string }) {
         <p className="user-menu__who">{t('layout.signedInAs', { name })}</p>
         <ul>
           <li>
-            <Link to="/preferencias" className="user-menu__item">
+            <Link to="/ajustes" className="user-menu__item">
               <SettingsIcon />
               {t('nav.settings')}
             </Link>

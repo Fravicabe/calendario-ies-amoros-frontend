@@ -33,11 +33,11 @@ test.describe('modo oscuro', () => {
     expect(errors).toEqual([]);
   });
 
-  test('se puede fijar en Preferencias y se recuerda al recargar', async ({ page }) => {
+  test('se puede fijar en Ajustes y se recuerda al recargar', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await mockApi(page, { signedIn: true });
 
-    await page.goto('/preferencias');
+    await page.goto('/ajustes');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.getByRole('radio', { name: 'Oscuro' }).check();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

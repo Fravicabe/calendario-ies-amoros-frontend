@@ -62,8 +62,11 @@ export const routes: RouteObject[] = [
         // El panel se descarga solo al entrar en él: el alumnado nunca lo necesita.
         children: adminRoutes,
       },
+      // Direcciones antiguas: se mantienen por si alguien las guardó.
+      { path: 'preferencias', element: <Navigate to="/ajustes" replace /> },
+      { path: 'preferencias/contrasena', element: <Navigate to="/ajustes/contrasena" replace /> },
       {
-        path: 'preferencias',
+        path: 'ajustes',
         element: (
           <RequireAuth>
             <SettingsPage />
@@ -71,7 +74,7 @@ export const routes: RouteObject[] = [
         ),
       },
       {
-        path: 'preferencias/contrasena',
+        path: 'ajustes/contrasena',
         element: (
           <RequireAuth>
             <ChangePasswordPage />
