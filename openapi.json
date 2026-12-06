@@ -1616,6 +1616,39 @@
           "canHide"
         ]
       },
+      "EntrySearch": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            }
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items",
+          "subjects"
+        ]
+      },
       "CreateEntryRequest": {
         "type": "object",
         "properties": {
@@ -5307,6 +5340,85 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Calendar"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calendar/search": {
+      "get": {
+        "tags": [
+          "Calendario"
+        ],
+        "summary": "Busca entradas por título",
+        "description": "Entre lo que el usuario puede ver en el curso académico actual, sin distinguir mayúsculas ni tildes. Como mucho 50 resultados, por fecha. Sin `courseId`, incluye sus notas personales. Un curso ajeno responde 404.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 60,
+              "example": "tema 3"
+            },
+            "required": true,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$/i",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": false,
+            "name": "courseId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultados por fecha.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntrySearch"
                 }
               }
             }

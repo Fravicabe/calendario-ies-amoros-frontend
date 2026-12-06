@@ -2625,6 +2625,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/calendar/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Busca entradas por título
+         * @description Entre lo que el usuario puede ver en el curso académico actual, sin distinguir mayúsculas ni tildes. Como mucho 50 resultados, por fecha. Sin `courseId`, incluye sus notas personales. Un curso ajeno responde 404.
+         */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                    courseId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Resultados por fecha. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EntrySearch"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entries": {
         parameters: {
             query?: never;
@@ -3755,6 +3824,13 @@ export interface components {
             canEdit: boolean;
             /** @description Si quien pregunta puede ocultarla o mostrarla (notas del grupo). */
             canHide: boolean;
+        };
+        EntrySearch: {
+            items: components["schemas"]["Entry"][];
+            subjects: {
+                id: string;
+                name: string;
+            }[];
         };
         CreateEntryRequest: {
             /** @enum {string} */

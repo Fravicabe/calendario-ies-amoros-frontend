@@ -758,6 +758,16 @@
         "course": "Todo el curso y el profesorado",
         "teachers": "Solo el profesorado del curso"
       }
+    },
+    "search": {
+      "label": "Buscar por título",
+      "placeholder": "Por ejemplo: tema 3",
+      "hint": "Busca en este curso escolar, sin distinguir mayúsculas ni tildes. Escribe al menos 2 letras.",
+      "none": "No hay nada con «{{query}}».",
+      "results_one": "{{count}} resultado.",
+      "results_other": "{{count}} resultados.",
+      "tooMany": "Se muestran los {{count}} primeros. Escribe algo más concreto para afinar.",
+      "resultsLabel": "Resultados de la búsqueda"
     }
   },
   "workload": {

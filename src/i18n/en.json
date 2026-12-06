@@ -758,6 +758,16 @@
         "course": "The whole class and teachers",
         "teachers": "Only the class teachers"
       }
+    },
+    "search": {
+      "label": "Search by title",
+      "placeholder": "For example: unit 3",
+      "hint": "Searches this school year, ignoring case and accents. Type at least 2 letters.",
+      "none": "Nothing matches “{{query}}”.",
+      "results_one": "{{count}} result.",
+      "results_other": "{{count}} results.",
+      "tooMany": "Showing the first {{count}}. Type something more specific to narrow it down.",
+      "resultsLabel": "Search results"
     }
   },
   "workload": {

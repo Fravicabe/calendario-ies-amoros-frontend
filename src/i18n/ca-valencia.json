@@ -758,6 +758,16 @@
         "course": "Tot el curs i el professorat",
         "teachers": "Només el professorat del curs"
       }
+    },
+    "search": {
+      "label": "Buscar pel títol",
+      "placeholder": "Per exemple: tema 3",
+      "hint": "Busca en este curs escolar, sense distingir majúscules ni accents. Escriu almenys 2 lletres.",
+      "none": "No hi ha res amb «{{query}}».",
+      "results_one": "{{count}} resultat.",
+      "results_other": "{{count}} resultats.",
+      "tooMany": "Es mostren els {{count}} primers. Escriu alguna cosa més concreta per a afinar.",
+      "resultsLabel": "Resultats de la cerca"
     }
   },
   "workload": {

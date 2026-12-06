@@ -98,7 +98,27 @@ export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } 
     return null;
   };
 
+  // Como el servidor: sin mayúsculas ni tildes.
+  const plain = (text: string) =>
+    text
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .toLowerCase();
+
   server.use(
+    http.get('/api/v1/calendar/search', async ({ request }) => {
+      await record(request);
+      const query = new URL(request.url).searchParams;
+      const q = plain(query.get('q') ?? '');
+      const courseId = query.get('courseId');
+      const items = entries.filter(
+        (e) => plain(e.title).includes(q) && (!courseId || e.courseId === courseId),
+      );
+      return HttpResponse.json({
+        items,
+        subjects: items.some((e) => e.subjectId) ? [SUBJECT] : [],
+      });
+    }),
     http.get('/api/v1/calendar', async ({ request }) => {
       await record(request);
       const query = new URL(request.url).searchParams;

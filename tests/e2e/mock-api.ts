@@ -296,6 +296,20 @@ export async function mockApi(
       });
     }
     if (path === '/subjects') return json(route, 200, { items: [], nextCursor: null });
+    if (path === '/calendar/search') {
+      // Como el servidor: sin mayúsculas ni tildes.
+      const plain = (text: string) =>
+        text
+          .normalize('NFD')
+          .replace(/\p{Diacritic}/gu, '')
+          .toLowerCase();
+      const q = plain(new URL(request.url()).searchParams.get('q') ?? '');
+      const items = entries.filter((e) => plain(String(e.title)).includes(q));
+      return json(route, 200, {
+        items,
+        subjects: items.some((e) => e.subjectId) ? [subject] : [],
+      });
+    }
     if (path === '/calendar') {
       const query = new URL(request.url()).searchParams;
       const from = query.get('from') ?? '';
