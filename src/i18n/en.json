@@ -49,7 +49,9 @@
       "title": "Activate your account",
       "intro": "Choose a password to access the calendar. You only need to do this once.",
       "submit": "Activate account",
-      "goToLogin": "Go to sign in"
+      "goToLogin": "Go to sign in",
+      "incomplete": "This link is incomplete: the code at the end is missing. Open it again exactly as it came in the message you received. If it still doesn't work, ask your teacher for a new one.",
+      "alreadyActive": "Already activated your account? Sign in."
     },
     "changePassword": {
       "title": "Change your password",

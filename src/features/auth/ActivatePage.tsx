@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState, type SubmitEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { api, unwrap } from '../../api/client';
+import { api, ApiError, unwrap } from '../../api/client';
 import { usePageTitle } from '../../app/usePageTitle';
 import { Button } from '../../components/Button';
 import { Notice } from '../../components/Notice';
@@ -19,8 +19,10 @@ import './auth.css';
 
 /**
  * Activación de la cuenta desde el enlace de la invitación (`/activar#<token>`). El token va
- * tras "#", así que nunca llega a los registros de ningún servidor; además se quita de la
- * barra de direcciones y del historial en cuanto se lee.
+ * tras "#", así que nunca llega a los registros de ningún servidor.
+ * Se queda en la dirección hasta activar la cuenta: si se quitara al leerlo, recargar, volver
+ * atrás o pulsar «Abrir en el navegador» desde WhatsApp o Instagram dejaría el enlace sin
+ * código. Al activar, la entrada del historial se sustituye y el token desaparece de ella.
  */
 export function ActivatePage() {
   const { t } = useTranslation();
@@ -29,13 +31,9 @@ export function ActivatePage() {
   const queryClient = useQueryClient();
   usePageTitle(t('auth.activate.title'));
 
-  const [token] = useState(() => location.hash.slice(1));
+  const token = location.hash.slice(1);
   const [values, setValues] = useState<NewPasswordValues>({ password: '', repeat: '' });
   const [errors, setErrors] = useState<NewPasswordErrors>({});
-
-  useEffect(() => {
-    if (location.hash) void navigate({ pathname: location.pathname, hash: '' }, { replace: true });
-  }, [location.hash, location.pathname, navigate]);
 
   const activate = useMutation({
     mutationFn: () =>
@@ -50,7 +48,7 @@ export function ActivatePage() {
     return (
       <div className="auth-page">
         <h1>{t('auth.activate.title')}</h1>
-        <Notice tone="error">{t('apiErrors.INVALID_INVITATION')}</Notice>
+        <Notice tone="error">{t('auth.activate.incomplete')}</Notice>
         <Link to="/entrar">{t('auth.activate.goToLogin')}</Link>
       </div>
     );
@@ -71,6 +69,12 @@ export function ActivatePage() {
       {activate.isError && (
         <Notice tone="error" live="assertive">
           {errorMessage(t, activate.error)}
+          {activate.error instanceof ApiError && activate.error.code === 'INVALID_INVITATION' && (
+            <>
+              {' '}
+              <Link to="/entrar">{t('auth.activate.alreadyActive')}</Link>
+            </>
+          )}
         </Notice>
       )}
       <form noValidate onSubmit={onSubmit}>

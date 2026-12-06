@@ -48,19 +48,23 @@ test.describe('P4 · inicio de sesión y activación de cuenta', () => {
     expect(errors).toEqual([]);
   });
 
-  test('activa la cuenta desde el enlace y quita el token de la dirección', async ({ page }) => {
+  test('activa la cuenta desde el enlace, también tras recargar la página', async ({ page }) => {
     const api = await mockApi(page);
 
     await page.goto(`/activar#${TOKEN}`);
     await expect(page.getByRole('heading', { level: 1, name: 'Activar tu cuenta' })).toBeVisible();
-    await expect(page).toHaveURL(/\/activar$/);
     await expectAccessible(page);
+
+    // Recargar (o «Abrir en el navegador» desde WhatsApp) no deja el enlace sin código.
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Activar cuenta' })).toBeVisible();
 
     await page.getByLabel(/^Contraseña nueva( \*)?$/).fill('una frase larga de prueba');
     await page.getByLabel(/^Repite la contraseña nueva/).fill('una frase larga de prueba');
     await page.getByRole('button', { name: 'Activar cuenta' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Calendario' })).toBeVisible();
+    await expect(page).toHaveURL(/\/calendario$/);
     expect(api.requests.find((r) => r.path === '/auth/activate')?.body).toEqual({
       token: TOKEN,
       password: 'una frase larga de prueba',

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -128,7 +128,7 @@ describe('inicio de sesión', () => {
 });
 
 describe('activación de la cuenta', () => {
-  it('quita el token de la dirección, activa la cuenta y entra al calendario', async () => {
+  it('mantiene el token hasta activar, activa la cuenta y entra al calendario', async () => {
     const user = userEvent.setup();
     const bodies = capturePosts('/auth/activate', () => {
       signInAs(fakeStudent, [fakeCourse]);
@@ -136,9 +136,8 @@ describe('activación de la cuenta', () => {
     });
     const { router, container } = renderApp(`/activar#${TOKEN}`);
     await screen.findByRole('heading', { name: 'Activar tu cuenta' });
-    await waitFor(() => {
-      expect(router.state.location.hash).toBe('');
-    });
+    // Se queda en la dirección: recargar o abrirlo en otro navegador sigue funcionando.
+    expect(router.state.location.hash).toBe(`#${TOKEN}`);
     await expectNoA11yViolations(container);
 
     await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
@@ -147,15 +146,18 @@ describe('activación de la cuenta', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Calendario' });
     expect(bodies).toEqual([{ token: TOKEN, password: GOOD_PASSWORD }]);
+    // La entrada del historial con el token se sustituye al activar.
+    expect(router.state.location.hash).toBe('');
+    expect(router.state.historyAction).toBe('REPLACE');
   });
 
   it.each(['', '#corto', `#${'a'.repeat(42)}$`])(
-    'con un enlace incorrecto (%s) explica que pida otro',
+    'con un enlace cortado (%s) explica que lo abra entero o pida otro',
     async (hash) => {
       renderApp(`/activar${hash}`);
 
       expect(
-        await screen.findByText(/El enlace de invitación no es válido o ha caducado/),
+        await screen.findByText(/Este enlace está incompleto: le falta el código del final\./),
       ).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Activar cuenta' })).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute(
@@ -208,6 +210,22 @@ describe('activación de la cuenta', () => {
     await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  });
+
+  it('si el enlace ya se usó, ofrece iniciar sesión', async () => {
+    const user = userEvent.setup();
+    capturePosts('/auth/activate', () => apiError(400, 'INVALID_INVITATION'));
+    renderApp(`/activar#${TOKEN}`);
+    await screen.findByRole('heading', { name: 'Activar tu cuenta' });
+
+    await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
+    await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(
+      within(alert).getByRole('link', { name: '¿Ya activaste la cuenta? Inicia sesión.' }),
+    ).toHaveAttribute('href', '/entrar');
   });
 });
 
