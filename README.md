@@ -2,7 +2,18 @@
 
 Aplicación web React del calendario interactivo por curso y de Legado (préstamo solidario de material) del IES Hermanos Amorós.
 
-> Estado: fase de especificación. Todavía no hay código.
+> Estado: arranque del proyecto (fase 1 de las tareas de la especificación 001).
+
+## Puesta en marcha
+
+Necesitas Node.js 24 (`nvm use` lee `.nvmrc`).
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173, reenvía /api/* al backend en http://localhost:3000
+npm run typecheck  # tipos
+npm run build      # build de producción en dist/
+```
 
 ## Repositorios
 
