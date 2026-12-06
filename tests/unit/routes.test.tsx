@@ -6,6 +6,7 @@ import { api } from '../../src/api/client';
 import { SESSION_KEY } from '../../src/features/auth/session';
 import { fakeAdmin, fakeStudent, fakeTeacher } from '../mocks/data';
 import { server } from '../mocks/server';
+import { expectNoA11yViolations } from '../helpers/axe';
 import { renderApp, signInAs } from '../helpers/render-app';
 
 async function heading(name: string) {
@@ -141,6 +142,18 @@ describe('expulsión al caducar la sesión', () => {
 });
 
 describe('layout accesible', () => {
+  it('las páginas con y sin sesión pasan axe (WCAG 2.1 AA)', async () => {
+    const anonymous = renderApp('/entrar');
+    await heading('Iniciar sesión');
+    await expectNoA11yViolations(anonymous.container);
+    anonymous.unmount();
+
+    signInAs(fakeAdmin);
+    const admin = renderApp('/admin');
+    await heading('Administración');
+    await expectNoA11yViolations(admin.container);
+  });
+
   it('tiene un enlace "Saltar al contenido" que apunta al contenido principal', async () => {
     signInAs(fakeStudent);
     renderApp('/calendario');
