@@ -7,7 +7,7 @@ import { expectNoA11yViolations } from '../helpers/axe';
 import { advanceUntil } from '../helpers/timers';
 import { renderApp, signInAs } from '../helpers/render-app';
 import { fakeTeachers, mockAdminApi } from '../mocks/admin-api';
-import { fakeAdmin } from '../mocks/data';
+import { fakeAdmin, fakeTeacher } from '../mocks/data';
 
 // Parte 2 del panel: profesorado, asignaturas y cambiar o archivar cursos. Datos inventados.
 const YEAR = academicYearOf(new Date());
@@ -45,6 +45,39 @@ describe('portada', () => {
       'href',
       '/admin/asignaturas',
     );
+  });
+});
+
+describe('jefatura de estudios (P9)', () => {
+  it('la administración la da y la quita desde el profesorado', async () => {
+    const { api, user } = openAdmin('/admin/profesorado');
+    const name = 'Dar jefatura de estudios a Pablo Bases Prueba';
+    await user.click(await screen.findByRole('button', { name }));
+    expect(
+      await screen.findByRole('button', {
+        name: 'Quitar jefatura de estudios a Pablo Bases Prueba',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Jefatura de estudios')).toBeInTheDocument();
+    expect(api.requests.find((r) => r.path.endsWith('/head-of-studies'))).toMatchObject({
+      method: 'PUT',
+      path: `/teachers/${fakeTeachers[0].id}/head-of-studies`,
+    });
+    // A quien tiene la cuenta desactivada no se le ofrece.
+    expect(
+      screen.queryByRole('button', { name: /jefatura de estudios a Baja Prueba/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('la jefatura usa el panel, pero no gestiona administración ni jefaturas', async () => {
+    signInAs({ ...fakeTeacher, headOfStudies: true }, []);
+    mockAdminApi();
+    renderApp('/admin/profesorado');
+    const list = await screen.findByRole('list', { name: 'Profesorado' });
+    expect(within(list).queryByRole('button', { name: /jefatura/ })).not.toBeInTheDocument();
+    const menu = screen.getByRole('navigation', { name: 'Secciones del panel' });
+    expect(within(menu).queryByRole('link', { name: /Administración/ })).not.toBeInTheDocument();
+    expect(within(menu).getByRole('link', { name: /Profesorado/ })).toBeInTheDocument();
   });
 });
 

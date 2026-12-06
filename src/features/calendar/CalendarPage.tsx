@@ -8,7 +8,15 @@ import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '../../components/ic
 import { Notice } from '../../components/Notice';
 import type { Language } from '../../i18n';
 import { useSession } from '../auth/session';
-import { ENTRY_TYPES, isEntryType, useCalendar, useSchoolCalendar, type Entry } from './api';
+import {
+  ENTRY_TYPES,
+  isEntryType,
+  useAllCourses,
+  useCalendar,
+  useMySubjects,
+  useSchoolCalendar,
+  type Entry,
+} from './api';
 import { AgendaView } from './AgendaView';
 import { academicYearOfIso, daysInRange, isIsoDate, todayIso } from './dates';
 import { EntryDialog } from './EntryDialog';
@@ -17,6 +25,11 @@ import { useDateFormat } from './format';
 import { dayInfo, entriesByDay, isView, shiftAnchor, viewRange, type CalendarView } from './model';
 import { MonthView } from './MonthView';
 import './calendar.css';
+
+interface CourseOption {
+  id: string;
+  name: string;
+}
 
 /** En pantallas estrechas se empieza por la lista: el mes no cabe con texto legible. */
 function defaultView(): CalendarView {
@@ -50,17 +63,31 @@ export function CalendarPage() {
   const type = isEntryType(typeParam) ? typeParam : undefined;
 
   const user = session.data?.status === 'authenticated' ? session.data.user : null;
-  const courses = session.data?.status === 'authenticated' ? session.data.courses : [];
+  const myCourses = session.data?.status === 'authenticated' ? session.data.courses : [];
+  // La jefatura de estudios ve y publica en todos los cursos del año (P9).
+  const isHead = user?.headOfStudies === true;
+  const allCourses = useAllCourses(academicYearOfIso(anchor), isHead);
+  const courses: CourseOption[] = isHead ? (allCourses.data ?? []) : myCourses;
   const courseParam = params.get('curso');
   const courseId = courses.some((c) => c.id === courseParam)
     ? (courseParam ?? undefined)
     : undefined;
-  const teachingCourses = courses.filter(
-    (c) => user?.role === 'teacher' && c.roles.some((r) => r === 'teacher' || r === 'tutor'),
-  );
+  const teachingCourses: CourseOption[] = isHead
+    ? courses
+    : myCourses.filter(
+        (c) => user?.role === 'teacher' && c.roles.some((r) => r === 'teacher' || r === 'tutor'),
+      );
+  // Filtro por asignatura: para el profesorado, dentro del curso elegido.
+  const isStaff = user?.role === 'teacher';
+  const courseSubjects = useMySubjects(isStaff && courseId ? courseId : '', null);
+  const subjectParam = params.get('asignatura');
+  const subjectId =
+    courseId && courseSubjects.data?.some((s) => s.id === subjectParam)
+      ? (subjectParam ?? undefined)
+      : undefined;
 
   const range = viewRange(view, anchor);
-  const calendar = useCalendar({ ...range, courseId, type });
+  const calendar = useCalendar({ ...range, courseId, subjectId, type });
   const school = useSchoolCalendar(academicYearOfIso(anchor));
 
   const update = (patch: Record<string, string | null>) => {
@@ -97,9 +124,10 @@ export function CalendarPage() {
 
   const canSeeHistory = (entry: Entry) =>
     !!entry.courseId &&
-    courses.some(
-      (c) => c.id === entry.courseId && c.roles.some((r) => r === 'teacher' || r === 'tutor'),
-    );
+    (isHead ||
+      myCourses.some(
+        (c) => c.id === entry.courseId && c.roles.some((r) => r === 'teacher' || r === 'tutor'),
+      ));
 
   return (
     <div className="calendar-page">
@@ -142,13 +170,35 @@ export function CalendarPage() {
                 className="field__input"
                 value={courseId ?? ''}
                 onChange={(event) => {
-                  update({ curso: event.target.value });
+                  // La asignatura es de un curso: al cambiar de curso deja de valer.
+                  update({ curso: event.target.value, asignatura: null });
                 }}
               >
-                <option value="">{t('calendar.filters.allCourses')}</option>
+                <option value="">
+                  {t(isHead ? 'calendar.filters.everyCourse' : 'calendar.filters.allCourses')}
+                </option>
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {courseId && (courseSubjects.data?.length ?? 0) > 0 && (
+            <label className="calendar-filter">
+              <span className="calendar-filter__label">{t('calendar.filters.subject')}</span>
+              <select
+                className="field__input"
+                value={subjectId ?? ''}
+                onChange={(event) => {
+                  update({ asignatura: event.target.value });
+                }}
+              >
+                <option value="">{t('calendar.filters.allSubjects')}</option>
+                {courseSubjects.data?.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
                   </option>
                 ))}
               </select>
@@ -212,7 +262,7 @@ export function CalendarPage() {
         {status}
       </p>
 
-      {courses.length === 0 && user?.role !== 'admin' && (
+      {courses.length === 0 && user?.role !== 'admin' && !isHead && (
         <Notice tone="info">{t('calendar.noCourses')}</Notice>
       )}
 
@@ -300,7 +350,7 @@ export function CalendarPage() {
         <EntryFormDialog
           mode="create"
           courses={teachingCourses.map((c) => ({ id: c.id, name: c.name }))}
-          teacherId={user.id}
+          teacherId={isHead ? null : user.id}
           date={anchor >= today ? anchor : today}
           onClose={() => {
             setOpen(null);

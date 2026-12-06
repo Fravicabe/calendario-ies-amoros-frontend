@@ -12,6 +12,8 @@ interface AdminSection {
   to: string;
   key: 'courses' | 'teachers' | 'subjects' | 'schoolCalendar' | 'limits' | 'admins';
   Icon: ComponentType<{ size?: number }>;
+  /** Solo la administración: la jefatura de estudios no gestiona cuentas de administración. */
+  adminOnly?: boolean;
 }
 
 /** Secciones del panel, en el orden en que se muestran en la portada y en el menú lateral. */
@@ -21,5 +23,5 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { to: '/admin/asignaturas', key: 'subjects', Icon: BookIcon },
   { to: '/admin/calendario-escolar', key: 'schoolCalendar', Icon: CalendarCheckIcon },
   { to: '/admin/limites', key: 'limits', Icon: SlidersIcon },
-  { to: '/admin/administracion', key: 'admins', Icon: ShieldCheckIcon },
+  { to: '/admin/administracion', key: 'admins', Icon: ShieldCheckIcon, adminOnly: true },
 ];

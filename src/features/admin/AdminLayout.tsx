@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { ChartIcon } from '../../components/icons';
+import { useSession } from '../auth/session';
 import { ADMIN_SECTIONS } from './sections';
 import './admin.css';
 
@@ -11,6 +12,9 @@ import './admin.css';
  */
 export function AdminLayout() {
   const { t } = useTranslation();
+  const session = useSession();
+  const isAdmin = session.data?.status === 'authenticated' && session.data.user.role === 'admin';
+  const sections = ADMIN_SECTIONS.filter((section) => isAdmin || !section.adminOnly);
   return (
     <div className="admin admin--with-menu">
       <nav aria-label={t('admin.menu.label')} className="admin-menu">
@@ -21,7 +25,7 @@ export function AdminLayout() {
               {t('admin.menu.home')}
             </NavLink>
           </li>
-          {ADMIN_SECTIONS.map((section) => (
+          {sections.map((section) => (
             <li key={section.key}>
               <NavLink to={section.to}>
                 <section.Icon size={20} />

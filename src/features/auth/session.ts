@@ -3,6 +3,13 @@ import { api, ApiError, unwrap, type MyCourse, type User } from '../../api/clien
 
 export type Role = User['role'];
 
+/**
+ * Usa el panel del centro: la administración o un profesor con jefatura de estudios (P9).
+ * Solo decide qué se enseña; el backend comprueba el permiso en cada petición.
+ */
+export const canManage = (user: Pick<User, 'role' | 'headOfStudies'>) =>
+  user.role === 'admin' || user.headOfStudies;
+
 export type SessionState =
   | { status: 'authenticated'; user: User; courses: MyCourse[] }
   | { status: 'anonymous'; expired: boolean };

@@ -241,3 +241,44 @@ describe('calendario del profesorado', () => {
     });
   });
 });
+
+describe('calendario de la jefatura de estudios (P9)', () => {
+  const head = { ...fakeTeacher, headOfStudies: true };
+
+  it('ve todos los cursos, filtra por asignatura y publica en cualquiera', async () => {
+    const { requests } = mockCalendarApi();
+    // No imparte en ningún curso: todo le viene del permiso de jefatura.
+    signInAs(head, []);
+    const user = userEvent.setup();
+    renderApp('/calendario?vista=lista');
+
+    const course = await screen.findByRole('combobox', { name: 'Curso' });
+    await waitFor(() => {
+      expect(
+        within(course)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['Todos los cursos', '1º DAW', '1º SMR']);
+    });
+    expect(screen.queryByText(/no estás en ningún curso/i)).not.toBeInTheDocument();
+
+    await user.selectOptions(course, '1º DAW');
+    const subject = await screen.findByRole('combobox', { name: 'Asignatura' });
+    // Todas las asignaturas del curso, también las que no imparte.
+    expect(
+      within(subject)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Todas las asignaturas', 'Bases de datos', 'Programación']);
+    await user.selectOptions(subject, 'Bases de datos');
+    await waitFor(() => {
+      expect(requests.at(-1)?.query).toContain('subjectId=665f0000000000000000b002');
+    });
+    expect(requests.at(-1)?.query).toContain(`courseId=${fakeCourse.id}`);
+
+    await user.click(screen.getByRole('button', { name: 'Nuevo' }));
+    const dialog = await screen.findByRole('dialog');
+    const formCourse = within(dialog).getByRole('combobox', { name: 'Curso' });
+    expect(within(formCourse).getByRole('option', { name: '1º SMR' })).toBeInTheDocument();
+  });
+});

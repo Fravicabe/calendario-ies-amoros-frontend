@@ -8,6 +8,7 @@ export const fakeStudent = {
   name: 'Alumna de Prueba',
   role: 'student',
   locale: 'es',
+  headOfStudies: false,
 } as const satisfies User;
 
 export const fakeTeacher = {
@@ -16,6 +17,7 @@ export const fakeTeacher = {
   name: 'Profesor de Prueba',
   role: 'teacher',
   locale: 'es',
+  headOfStudies: false,
 } as const satisfies User;
 
 export const fakeAdmin = {
@@ -24,6 +26,7 @@ export const fakeAdmin = {
   name: 'Jefatura de Prueba',
   role: 'admin',
   locale: 'es',
+  headOfStudies: false,
 } as const satisfies User;
 
 export const fakeCourse = {

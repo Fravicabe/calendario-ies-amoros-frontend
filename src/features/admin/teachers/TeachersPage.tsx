@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { api, unwrap } from '../../../api/client';
@@ -8,7 +8,8 @@ import { Button } from '../../../components/Button';
 import '../../../components/components.css';
 import { InvitationLink } from '../../../components/InvitationLink';
 import { Notice } from '../../../components/Notice';
-import { useTeachers, type Teacher } from '../api';
+import { useSession } from '../../auth/session';
+import { adminKeys, useTeachers, type Teacher } from '../api';
 
 export interface TeachersPageState {
   /** Resultado del alta que se acaba de hacer, para mostrarlo al volver a la lista. */
@@ -22,6 +23,9 @@ export function TeachersPage() {
   const location = useLocation();
   const created = (location.state as TeachersPageState | null)?.created;
   const teachers = useTeachers();
+  const session = useSession();
+  // Solo la administración da o quita la jefatura de estudios (P9).
+  const isAdmin = session.data?.status === 'authenticated' && session.data.user.role === 'admin';
 
   return (
     <>
@@ -42,7 +46,7 @@ export function TeachersPage() {
       {teachers.isSuccess && teachers.data.length > 0 && (
         <ul className="course-list" aria-label={t('admin.teachers.title')}>
           {teachers.data.map((teacher) => (
-            <TeacherItem key={teacher.id} teacher={teacher} />
+            <TeacherItem key={teacher.id} teacher={teacher} canGrant={isAdmin} />
           ))}
         </ul>
       )}
@@ -50,8 +54,20 @@ export function TeachersPage() {
   );
 }
 
-function TeacherItem({ teacher }: { teacher: Teacher }) {
+function TeacherItem({ teacher, canGrant }: { teacher: Teacher; canGrant: boolean }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const headOfStudies = useMutation({
+    mutationFn: (grant: boolean) => {
+      const params = { params: { path: { id: teacher.id } } };
+      return unwrap(
+        grant
+          ? api.PUT('/teachers/{id}/head-of-studies', params)
+          : api.DELETE('/teachers/{id}/head-of-studies', params),
+      );
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: adminKeys.teachers }),
+  });
   const resend = useMutation({
     mutationFn: () =>
       unwrap(
@@ -66,6 +82,34 @@ function TeacherItem({ teacher }: { teacher: Teacher }) {
       <h2 className="course-list__name">{teacher.name}</h2>
       <p className="course-list__meta">{teacher.email}</p>
       <p className="course-list__meta">{t(`admin.teachers.status.${teacher.status}`)}</p>
+      {teacher.headOfStudies && (
+        <p className="course-list__meta">
+          <strong>{t('admin.teachers.headOfStudies.badge')}</strong>
+        </p>
+      )}
+      {canGrant && teacher.status !== 'disabled' && (
+        <Button
+          variant="secondary"
+          busy={headOfStudies.isPending}
+          onClick={() => {
+            headOfStudies.mutate(!teacher.headOfStudies);
+          }}
+        >
+          {t(
+            teacher.headOfStudies
+              ? 'admin.teachers.headOfStudies.revoke'
+              : 'admin.teachers.headOfStudies.grant',
+          )}{' '}
+          <span className="visually-hidden">
+            {t('admin.teachers.resendFor', { name: teacher.name })}
+          </span>
+        </Button>
+      )}
+      {headOfStudies.isError && (
+        <Notice tone="error" live="assertive">
+          {errorMessage(t, headOfStudies.error)}
+        </Notice>
+      )}
       {teacher.status === 'invited' && !resend.isSuccess && (
         <Button
           variant="secondary"

@@ -25,6 +25,7 @@ export interface CalendarFilters {
   from: string;
   to: string;
   courseId?: string | undefined;
+  subjectId?: string | undefined;
   type?: EntryType | undefined;
 }
 
@@ -46,6 +47,7 @@ export function useCalendar(filters: CalendarFilters) {
               from: filters.from,
               to: filters.to,
               ...(filters.courseId ? { courseId: filters.courseId } : {}),
+              ...(filters.subjectId ? { subjectId: filters.subjectId } : {}),
               ...(filters.type ? { type: filters.type } : {}),
             },
           },
@@ -82,7 +84,11 @@ export function useEntryHistory(id: string, enabled: boolean) {
 }
 
 /** Asignaturas que imparte el profesor en un curso (para crear exámenes y entregas). */
-export function useMySubjects(courseId: string, teacherId: string) {
+/**
+ * Asignaturas de un curso. Con `teacherId`, solo las que imparte ese profesor; con `null`,
+ * todas (jefatura de estudios, o el filtro por asignatura).
+ */
+export function useMySubjects(courseId: string, teacherId: string | null) {
   return useQuery({
     enabled: courseId !== '',
     queryKey: ['calendar', 'subjects', courseId] as const,
@@ -94,8 +100,24 @@ export function useMySubjects(courseId: string, teacherId: string) {
     },
     select: (subjects) =>
       subjects
-        .filter((subject) => subject.teacherIds.includes(teacherId))
+        .filter((subject) => teacherId === null || subject.teacherIds.includes(teacherId))
         .sort((a, b) => a.name.localeCompare(b.name, 'es', { numeric: true })),
+  });
+}
+
+/** Todos los cursos no archivados de un año, para la jefatura de estudios (P9). */
+export function useAllCourses(academicYear: string, enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: ['calendar', 'courses', academicYear] as const,
+    queryFn: async () => {
+      const page = await unwrap(
+        api.GET('/courses', { params: { query: { academicYear, limit: 100 } } }),
+      );
+      return page.items
+        .map((course) => ({ id: course.id, name: course.name }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'es', { numeric: true }));
+    },
   });
 }
 

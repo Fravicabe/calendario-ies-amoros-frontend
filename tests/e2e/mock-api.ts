@@ -8,6 +8,7 @@ export const student = {
   name: 'Alumna de Prueba',
   role: 'student',
   locale: 'es',
+  headOfStudies: false,
 } as const;
 
 export const course = {
@@ -23,6 +24,7 @@ export const admin = {
   name: 'Jefatura de Prueba',
   role: 'admin',
   locale: 'es',
+  headOfStudies: false,
 } as const;
 
 export const teacher = {
@@ -31,6 +33,7 @@ export const teacher = {
   name: 'Profesor de Prueba',
   role: 'teacher',
   locale: 'es',
+  headOfStudies: false,
 } as const;
 
 export const teachers = [
@@ -40,6 +43,7 @@ export const teachers = [
     email: 'marta.tutora.prueba@edu.gva.es',
     status: 'active',
     locale: 'es',
+    headOfStudies: false,
   },
 ] as const;
 
@@ -120,7 +124,14 @@ export async function mockApi(
   ];
   const daysHistory: (typeof nonLectiveDays)[] = [];
   let admins: Record<string, unknown>[] = [
-    { id: admin.id, name: admin.name, email: admin.email, status: 'active', locale: 'es' },
+    {
+      id: admin.id,
+      name: admin.name,
+      email: admin.email,
+      status: 'active',
+      locale: 'es',
+      headOfStudies: false,
+    },
   ];
   const schoolCalendar = () => ({
     academicYear: schoolYear,
@@ -262,7 +273,14 @@ export async function mockApi(
       const { name, email, locale } = body as { name: string; email: string; locale: string };
       // Como en producción mientras no haya correo configurado: el enlace se entrega a mano.
       return json(route, 201, {
-        teacher: { id: '665f0000000000000000a101', name, email, locale, status: 'invited' },
+        teacher: {
+          id: '665f0000000000000000a101',
+          name,
+          email,
+          locale,
+          status: 'invited',
+          headOfStudies: false,
+        },
         invitation: {
           sent: false,
           expiresAt: '2026-12-13T10:00:00.000Z',
@@ -403,7 +421,14 @@ export async function mockApi(
     if (path === '/admins' && request.method() === 'POST') {
       const { name, email, locale } = body as { name: string; email: string; locale: string };
       // Para la prueba, la persona invitada ya ha activado su cuenta.
-      const created = { id: '665f0000000000000000e101', name, email, locale, status: 'active' };
+      const created = {
+        id: '665f0000000000000000e101',
+        name,
+        email,
+        locale,
+        status: 'active',
+        headOfStudies: false,
+      };
       admins = [...admins, created];
       return json(route, 201, {
         admin: created,
