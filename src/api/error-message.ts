@@ -32,6 +32,9 @@ const KNOWN_CODES = [
   'DAY_NOT_FOUND',
   'OFFICIAL_CALENDAR_NOT_FOUND',
   'SCHOOL_CALENDAR_NOT_FOUND',
+  'INVALID_SETUP_SECRET',
+  'SETUP_DONE',
+  'SETUP_DISABLED',
 ] as const;
 
 type KnownCode = (typeof KNOWN_CODES)[number];

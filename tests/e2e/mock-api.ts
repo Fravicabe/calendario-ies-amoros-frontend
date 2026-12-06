@@ -43,6 +43,8 @@ export const teachers = [
 ] as const;
 
 export const CSRF = 'csrf-token-e2e';
+/** Token inventado del enlace de la primera configuración. */
+export const SETUP_TOKEN = 'S'.repeat(43);
 
 function json(route: Route, status: number, body: unknown) {
   return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
@@ -154,7 +156,15 @@ export async function mockApi(
     }
     if (path === '/auth/activate') {
       signedIn = true;
-      return json(route, 200, { user: student, csrfToken: CSRF });
+      return json(route, 200, { user: me, csrfToken: CSRF });
+    }
+    if (path === '/setup') return json(route, 200, { available: !signedIn });
+    if (path === '/setup/admin') {
+      // Como el backend: el enlace apunta a APP_ORIGIN, que es el propio frontend.
+      return json(route, 201, {
+        link: `${new URL(request.url()).origin}/activar#${SETUP_TOKEN}`,
+        expiresAt: '2026-12-13T10:00:00.000Z',
+      });
     }
     if (path.endsWith('/students') && request.method() === 'GET') {
       return json(route, 200, { items: students, nextCursor: null });

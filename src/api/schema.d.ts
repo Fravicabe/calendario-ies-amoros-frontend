@@ -353,6 +353,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Si se puede crear la primera cuenta de administración */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Estado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SetupStatus"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/setup/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crea la primera cuenta de administración (con SETUP_SECRET)
+         * @description Solo mientras no haya ninguna cuenta de administración activa (`SETUP_DONE`). No envía correo: devuelve el enlace para elegir la contraseña. Si la cuenta ya existe pero no se activó, da un enlace nuevo y anula el anterior. `INVALID_SETUP_SECRET` si la clave no coincide; `SETUP_DISABLED` si no hay `SETUP_SECRET`. Máximo 10 intentos por IP cada hora.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateFirstAdminRequest"];
+                };
+            };
+            responses: {
+                /** @description Cuenta creada o enlace renovado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FirstAdminResponse"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Demasiados intentos. Incluye la cabecera `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/courses": {
         parameters: {
             query?: never;
@@ -2701,6 +2825,29 @@ export interface components {
             currentPassword: string;
             /** @description Entre 12 y 128 caracteres, no filtrada. */
             newPassword: string;
+        };
+        SetupStatus: {
+            /** @description Hay `SETUP_SECRET` en el entorno y aún no hay ninguna cuenta de administración activa. */
+            available: boolean;
+        };
+        FirstAdminResponse: {
+            /** @description Enlace para elegir la contraseña. Es secreto y caduca en 7 días. */
+            link: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        CreateFirstAdminRequest: {
+            /** @description Valor de `SETUP_SECRET`. */
+            secret: string;
+            /** @example Jefatura de Estudios */
+            name: string;
+            /** @example luis.martinez@edu.gva.es */
+            email: string;
+            /**
+             * @default es
+             * @enum {string}
+             */
+            locale: "es" | "ca-valencia" | "en";
         };
         CoursePage: {
             items: components["schemas"]["Course"][];

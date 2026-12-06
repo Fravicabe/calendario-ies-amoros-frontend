@@ -120,6 +120,9 @@
     "DAY_NOT_FOUND": "Eixe dia ja no està en el calendari. Recarrega la pàgina.",
     "OFFICIAL_CALENDAR_NOT_FOUND": "Encara no hi ha dates oficials per a eixe curs acadèmic.",
     "SCHOOL_CALENDAR_NOT_FOUND": "Encara no hi ha calendari escolar per a eixe curs acadèmic.",
+    "INVALID_SETUP_SECRET": "La clau de configuració no és correcta.",
+    "SETUP_DONE": "L’aplicació ja té un compte d’administració. Inicia la sessió amb ell.",
+    "SETUP_DISABLED": "La primera configuració no està activada en el servidor.",
     "UNKNOWN": "Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment."
   },
   "theme": {
@@ -461,6 +464,34 @@
         "NOT_A_STUDENT": "és un compte de professorat o administració",
         "TOO_MANY_INVITATIONS": "has arribat al màxim d'invitacions de hui"
       }
+    }
+  },
+  "setup": {
+    "title": "Primera configuració",
+    "intro": "Crea el primer compte d’administració. Només es pot fer una vegada, mentre l’aplicació no en té cap.",
+    "unavailable": "La primera configuració no està disponible: ja hi ha un compte d’administració o no s’ha activat en el servidor.",
+    "fields": {
+      "secret": "Clau de configuració",
+      "name": "El teu nom",
+      "email": "El teu correu del centre",
+      "locale": "Idioma"
+    },
+    "hints": {
+      "secret": "La que vas posar en SETUP_SECRET en configurar el servidor en Vercel.",
+      "name": "Com el veurà el professorat. Per exemple: Prefectura d’Estudis",
+      "email": "Ha d’acabar en @edu.gva.es."
+    },
+    "errors": {
+      "secret": "Escriu la clau de configuració.",
+      "name": "Escriu el teu nom.",
+      "email": "Escriu un correu que acabe en @edu.gva.es."
+    },
+    "submit": "Crear el compte",
+    "done": {
+      "title": "Compte creat",
+      "text": "Ara tria la teua contrasenya. L’enllaç caduca el {{date}}.",
+      "continue": "Triar la meua contrasenya",
+      "lost": "Si tanques esta pàgina sense triar-la, torna a esta adreça i crea el compte una altra vegada amb el mateix correu: rebràs un enllaç nou i l’anterior deixarà de valdre."
     }
   }
 }

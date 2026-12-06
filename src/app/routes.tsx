@@ -23,6 +23,11 @@ export const routes: RouteObject[] = [
       { path: 'entrar', element: <LoginPage /> },
       { path: 'activar', element: <ActivatePage /> },
       {
+        // Solo se usa una vez, para crear la primera cuenta de administración.
+        path: 'configurar',
+        lazy: async () => ({ Component: (await import('../features/setup/SetupPage')).SetupPage }),
+      },
+      {
         path: 'calendario',
         element: (
           <RequireAuth>
