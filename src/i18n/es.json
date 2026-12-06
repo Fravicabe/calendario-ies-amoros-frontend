@@ -107,6 +107,12 @@
     "INCONSISTENT_LIMITS": "Los exámenes por día no pueden ser más que los exámenes por semana ni que los exámenes y entregas por día.",
     "SETTINGS_CHANGED": "Otra persona acaba de cambiar los límites. Te mostramos los valores nuevos: revísalos y vuelve a guardar.",
     "NOTHING_TO_UNDO": "No queda ningún cambio que deshacer.",
+    "EMAIL_IN_USE": "Ya hay una cuenta con ese correo.",
+    "TOO_MANY_INVITATIONS": "Has enviado demasiadas invitaciones hoy. Prueba mañana.",
+    "NOT_INVITED": "Esa persona ya ha activado su cuenta.",
+    "INVALID_COURSE": "Algún curso ya no existe o está archivado. Recarga la página.",
+    "COURSE_ARCHIVED": "Ese curso está archivado.",
+    "VALIDATION_ERROR": "Hay algún dato que no es válido. Revisa el formulario.",
     "UNKNOWN": "Algo ha fallado. Vuelve a intentarlo en un momento."
   },
   "theme": {
@@ -127,6 +133,14 @@
       "limits": {
         "title": "Límites de carga",
         "text": "Cuántos exámenes y entregas se permiten antes de avisar al profesorado."
+      },
+      "teachers": {
+        "title": "Profesorado",
+        "text": "Dar de alta a profesores y reenviarles la invitación."
+      },
+      "subjects": {
+        "title": "Asignaturas",
+        "text": "Qué asignaturas hay, en qué cursos se dan y quién las imparte."
       }
     },
     "courses": {
@@ -142,7 +156,11 @@
       "levels": {
         "medio": "Grado medio",
         "superior": "Grado superior"
-      }
+      },
+      "edit": "Cambiar",
+      "saved": "Curso «{{name}}» guardado.",
+      "archived": "Curso «{{name}}» archivado.",
+      "restored": "Curso «{{name}}» recuperado."
     },
     "newCourse": {
       "title": "Añadir un curso",
@@ -210,6 +228,92 @@
       "unchanged": "No has cambiado ningún límite.",
       "lastChange": "Último cambio: {{date}}, por {{name}}.",
       "someone": "una cuenta que ya no existe"
+    },
+    "editCourse": {
+      "title": "Cambiar {{name}}",
+      "year": "Curso académico {{year}}.",
+      "notFound": "No encontramos ese curso",
+      "backToList": "Volver a los cursos",
+      "noTutor": "Sin tutor o tutora",
+      "save": "Guardar cambios",
+      "cancel": "Volver a los cursos sin guardar",
+      "archiveTitle": "Archivar el curso",
+      "archiveText": "Archiva el curso cuando ya no se imparta. Deja de verse en el calendario, pero no se borra nada.",
+      "archive": "Archivar el curso",
+      "confirmTitle": "¿Archivar {{name}}?",
+      "confirmText": "El curso y sus fechas dejarán de verse en el calendario. Podrás deshacerlo durante unos segundos.",
+      "confirm": "Sí, archivar"
+    },
+    "teachers": {
+      "title": "Profesorado",
+      "add": "Dar de alta a un profesor",
+      "empty": "Todavía no hay profesorado. Pulsa «Dar de alta a un profesor» para añadir el primero.",
+      "status": {
+        "invited": "Invitación pendiente: aún no ha elegido su contraseña",
+        "active": "Cuenta activa",
+        "disabled": "Cuenta desactivada"
+      },
+      "resend": "Reenviar la invitación",
+      "resendFor": "a {{name}}"
+    },
+    "newTeacher": {
+      "title": "Dar de alta a un profesor",
+      "intro": "Le enviaremos una invitación al correo del centro para que elija su contraseña.",
+      "fields": {
+        "name": "Nombre y apellidos",
+        "email": "Correo del centro",
+        "locale": "Idioma de la invitación"
+      },
+      "hints": {
+        "email": "Tiene que terminar en @edu.gva.es",
+        "locale": "El profesor podrá cambiarlo después."
+      },
+      "errors": {
+        "name": "Escribe el nombre del profesor.",
+        "email": "Escribe un correo que termine en @edu.gva.es."
+      },
+      "submit": "Dar de alta y enviar la invitación",
+      "cancel": "Cancelar y volver al profesorado"
+    },
+    "subjects": {
+      "title": "Asignaturas",
+      "add": "Añadir una asignatura",
+      "empty": "Todavía no hay asignaturas en {{year}}.",
+      "listLabel": "Asignaturas de {{year}}",
+      "courses": "Cursos: {{names}}",
+      "teachers": "Profesorado: {{names}}",
+      "none": "ninguno",
+      "saved": "Asignatura «{{name}}» guardada."
+    },
+    "subjectForm": {
+      "newTitle": "Añadir una asignatura",
+      "editTitle": "Cambiar {{name}}",
+      "year": "Curso académico {{year}}.",
+      "notFound": "No encontramos esa asignatura",
+      "fields": {
+        "name": "Nombre de la asignatura",
+        "courses": "Cursos donde se imparte",
+        "teachers": "Profesorado que la imparte"
+      },
+      "hints": {
+        "name": "Por ejemplo: Bases de Datos"
+      },
+      "errors": {
+        "name": "Escribe el nombre de la asignatura."
+      },
+      "noCourses": "Todavía no hay cursos en este año.",
+      "noTeachers": "Todavía no hay profesorado dado de alta.",
+      "create": "Crear la asignatura",
+      "save": "Guardar cambios",
+      "cancel": "Volver a las asignaturas"
     }
+  },
+  "invitation": {
+    "sent": "Invitación enviada a {{name}}. El enlace vale hasta el {{date}}.",
+    "notSent": "No se pudo enviar el correo a {{name}}. Copia este enlace y házselo llegar por otra vía. Vale hasta el {{date}}. No lo compartas con nadie más.",
+    "linkOnly": "Este es el enlace de {{name}}. Vale hasta el {{date}}. No lo compartas con nadie más.",
+    "linkLabel": "Enlace de invitación",
+    "copy": "Copiar el enlace",
+    "copied": "Enlace copiado."
   }
 }

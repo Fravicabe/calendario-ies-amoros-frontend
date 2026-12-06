@@ -105,7 +105,7 @@ export async function mockApi(
       return json(route, 200, { user: student, csrfToken: CSRF });
     }
     if (path === '/courses' && request.method() === 'GET') {
-      return json(route, 200, { items: courses, nextCursor: null });
+      return json(route, 200, { items: courses.filter((c) => !c.archived), nextCursor: null });
     }
     if (path === '/courses' && request.method() === 'POST') {
       const created = {
@@ -118,7 +118,27 @@ export async function mockApi(
       courses.push(created);
       return json(route, 201, created);
     }
-    if (path === '/teachers') return json(route, 200, { items: teachers, nextCursor: null });
+    if (path === '/teachers' && request.method() === 'GET') {
+      return json(route, 200, { items: teachers, nextCursor: null });
+    }
+    if (path === '/teachers' && request.method() === 'POST') {
+      const { name, email, locale } = body as { name: string; email: string; locale: string };
+      // Como en producción mientras no haya correo configurado: el enlace se entrega a mano.
+      return json(route, 201, {
+        teacher: { id: '665f0000000000000000a101', name, email, locale, status: 'invited' },
+        invitation: {
+          sent: false,
+          expiresAt: '2026-12-13T10:00:00.000Z',
+          link: 'https://calendario.example.test/activar#enlace-inventado-e2e',
+        },
+      });
+    }
+    if (path === '/subjects') return json(route, 200, { items: [], nextCursor: null });
+    if (path.startsWith('/courses/') && request.method() === 'PATCH') {
+      const found = courses.find((c) => path.endsWith(String(c.id)));
+      Object.assign(found ?? {}, body);
+      return json(route, 200, found);
+    }
     if (path === '/settings' && request.method() === 'GET') return json(route, 200, settings());
     if (path === '/settings' && request.method() === 'PATCH') {
       limitsHistory.push(limits);

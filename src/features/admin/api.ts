@@ -3,6 +3,7 @@ import { api, unwrap, type Schemas } from '../../api/client';
 
 export type Course = Schemas['Course'];
 export type Teacher = Schemas['Teacher'];
+export type Subject = Schemas['Subject'];
 export type Settings = Schemas['Settings'];
 export type Limits = Omit<Settings, 'lastChange'>;
 
@@ -24,7 +25,9 @@ export const LIMIT_RANGES: Record<LimitField, { min: number; max: number }> = {
 
 export const adminKeys = {
   courses: (academicYear: string) => ['admin', 'courses', academicYear] as const,
+  allCourses: ['admin', 'courses'] as const,
   teachers: ['admin', 'teachers'] as const,
+  subjects: (academicYear: string) => ['admin', 'subjects', academicYear] as const,
   settings: ['admin', 'settings'] as const,
 };
 
@@ -84,5 +87,34 @@ export function useSettings() {
   return useQuery({
     queryKey: adminKeys.settings,
     queryFn: () => unwrap(api.GET('/settings')),
+  });
+}
+
+/** Todos los cursos no archivados, de cualquier año (para buscar uno por su id). */
+export function useAllCourses() {
+  return useQuery({
+    queryKey: [...adminKeys.allCourses, 'all'],
+    queryFn: () =>
+      allPages((cursor) =>
+        unwrap(
+          api.GET('/courses', { params: { query: { limit: 100, ...(cursor ? { cursor } : {}) } } }),
+        ),
+      ),
+  });
+}
+
+export function useSubjects(academicYear: string) {
+  return useQuery({
+    queryKey: adminKeys.subjects(academicYear),
+    queryFn: async () =>
+      (
+        await allPages((cursor) =>
+          unwrap(
+            api.GET('/subjects', {
+              params: { query: { academicYear, limit: 100, ...(cursor ? { cursor } : {}) } },
+            }),
+          ),
+        )
+      ).sort(byName),
   });
 }

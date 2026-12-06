@@ -6,6 +6,7 @@ import { server } from './server';
 type Course = Schemas['Course'];
 type Teacher = Schemas['Teacher'];
 type Settings = Schemas['Settings'];
+type Subject = Schemas['Subject'];
 
 export const fakeTeachers = [
   {
@@ -45,8 +46,20 @@ const error = (status: number, code: string) =>
  * API de administración simulada con estado en memoria: cursos, profesorado y límites con
  * historial para deshacer. Devuelve las peticiones recibidas para comprobarlas.
  */
-export function mockAdminApi(initial: { courses?: Course[] } = {}) {
+export function mockAdminApi(
+  initial: { courses?: Course[]; subjects?: Subject[]; mailWorks?: boolean } = {},
+) {
   const courses: Course[] = [...(initial.courses ?? [])];
+  const subjects: Subject[] = [...(initial.subjects ?? [])];
+  const teachers: Teacher[] = [...fakeTeachers];
+  const mailWorks = initial.mailWorks ?? true;
+  const invitation = (link: boolean) => ({
+    sent: mailWorks && !link,
+    expiresAt: '2026-12-13T10:00:00.000Z',
+    ...(mailWorks && !link
+      ? {}
+      : { link: 'https://calendario.example.test/activar#enlace-inventado' }),
+  });
   let limits: Omit<Settings, 'lastChange'> = { ...DEFAULT_LIMITS };
   const history: { previous: typeof limits; change: NonNullable<Settings['lastChange']> }[] = [];
   const requests: { method: string; path: string; query: string; body: unknown }[] = [];
@@ -99,9 +112,66 @@ export function mockAdminApi(initial: { courses?: Course[] } = {}) {
       courses.push(course);
       return HttpResponse.json(course, { status: 201 });
     }),
+    http.patch('/api/v1/courses/:id', async ({ request, params }) => {
+      await record(request);
+      const course = courses.find((c) => c.id === params.id);
+      if (!course) return error(404, 'COURSE_NOT_FOUND');
+      Object.assign(course, (await request.json()) as Schemas['UpdateCourseRequest']);
+      return HttpResponse.json(course);
+    }),
     http.get('/api/v1/teachers', async ({ request }) => {
       await record(request);
-      return HttpResponse.json({ items: fakeTeachers, nextCursor: null });
+      return HttpResponse.json({ items: teachers, nextCursor: null });
+    }),
+    http.post('/api/v1/teachers', async ({ request }) => {
+      await record(request);
+      const body = (await request.json()) as Schemas['CreateTeacherRequest'];
+      if (teachers.some((t) => t.email === body.email)) return error(409, 'EMAIL_IN_USE');
+      const teacher: Teacher = {
+        id: `665f0000000000000000a${String(teachers.length + 100)}`,
+        name: body.name,
+        email: body.email,
+        status: 'invited',
+        locale: body.locale,
+      };
+      teachers.push(teacher);
+      return HttpResponse.json({ teacher, invitation: invitation(false) }, { status: 201 });
+    }),
+    http.post('/api/v1/invitations/:id/resend', async ({ request, params }) => {
+      await record(request);
+      const teacher = teachers.find((t) => t.id === params.id);
+      if (!teacher) return error(404, 'NOT_FOUND');
+      if (teacher.status !== 'invited') return error(409, 'NOT_INVITED');
+      const body = (await request.json()) as Schemas['ResendInvitationRequest'];
+      return HttpResponse.json(invitation(body.deliver === 'link'));
+    }),
+    http.get('/api/v1/subjects', async ({ request }) => {
+      const url = await record(request);
+      const year = url.searchParams.get('academicYear');
+      return HttpResponse.json({
+        items: subjects.filter((s) => !year || s.academicYear === year),
+        nextCursor: null,
+      });
+    }),
+    http.post('/api/v1/subjects', async ({ request }) => {
+      await record(request);
+      const body = (await request.json()) as Schemas['CreateSubjectRequest'];
+      const subject: Subject = {
+        id: `665f0000000000000000b${String(subjects.length + 100)}`,
+        name: body.name,
+        academicYear: body.academicYear,
+        courseIds: body.courseIds,
+        teacherIds: body.teacherIds,
+      };
+      subjects.push(subject);
+      return HttpResponse.json(subject, { status: 201 });
+    }),
+    http.patch('/api/v1/subjects/:id', async ({ request, params }) => {
+      await record(request);
+      const subject = subjects.find((s) => s.id === params.id);
+      if (!subject) return error(404, 'SUBJECT_NOT_FOUND');
+      Object.assign(subject, (await request.json()) as Schemas['UpdateSubjectRequest']);
+      return HttpResponse.json(subject);
     }),
     http.get('/api/v1/settings', async ({ request }) => {
       await record(request);
@@ -141,6 +211,8 @@ export function mockAdminApi(initial: { courses?: Course[] } = {}) {
   return {
     requests,
     courses,
+    subjects,
+    teachers,
     /** Cambia los límites "por otra persona", sin pasar por la interfaz. */
     setLimitsBehindTheScenes(next: Partial<typeof limits>) {
       limits = { ...limits, ...next };

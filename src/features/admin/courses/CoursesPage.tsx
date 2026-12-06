@@ -1,30 +1,36 @@
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { api, unwrap } from '../../../api/client';
 import { errorMessage } from '../../../api/error-message';
 import { usePageTitle } from '../../../app/usePageTitle';
 import { Notice } from '../../../components/Notice';
+import { UndoNotice } from '../../../components/UndoNotice';
 import '../../../components/components.css';
-import { academicYearOf, shiftAcademicYear } from '../academic-year';
-import { useCourses, useTeachers } from '../api';
+import { adminKeys, useCourses, useTeachers } from '../api';
+import { useAdminYear } from '../useAdminYear';
+import { YearSelect } from '../YearSelect';
 
 export interface CoursesPageState {
   /** Nombre del curso recién creado, para confirmarlo al volver del asistente. */
   created?: string;
+  /** Nombre del curso recién cambiado. */
+  saved?: string;
+  /** Curso recién archivado: se puede deshacer durante 10 segundos. */
+  archived?: { id: string; name: string };
 }
 
 /** Cursos de un año académico, con su tutor, y acceso al asistente para añadir uno. */
 export function CoursesPage() {
   const { t } = useTranslation();
   usePageTitle(t('admin.courses.title'));
-  const yearId = useId();
   const location = useLocation();
-  const created = (location.state as CoursesPageState | null)?.created;
-  const [params, setParams] = useSearchParams();
-  const current = academicYearOf(new Date());
-  const years = [-1, 0, 1].map((offset) => shiftAcademicYear(current, offset));
-  const requested = params.get('anio');
-  const year = requested && years.includes(requested) ? requested : current;
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const state = (location.state ?? {}) as CoursesPageState;
+  const [restored, setRestored] = useState<string | null>(null);
+  const { year, years, setYear } = useAdminYear();
 
   const courses = useCourses(year);
   const teachers = useTeachers();
@@ -34,9 +40,33 @@ export function CoursesPage() {
   return (
     <>
       <h1>{t('admin.courses.title')}</h1>
-      {created && (
+      {state.created && (
         <Notice tone="success" live="polite">
-          {t('admin.courses.created', { name: created })}
+          {t('admin.courses.created', { name: state.created })}
+        </Notice>
+      )}
+      {state.saved && (
+        <Notice tone="success" live="polite">
+          {t('admin.courses.saved', { name: state.saved })}
+        </Notice>
+      )}
+      {state.archived && (
+        <ArchivedNotice
+          course={state.archived}
+          onDone={(name) => {
+            setRestored(name);
+            // Se quita el estado para que el aviso no vuelva al recargar.
+            void navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+            void queryClient.invalidateQueries({ queryKey: adminKeys.allCourses });
+          }}
+          onExpire={() => {
+            void navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+          }}
+        />
+      )}
+      {restored && (
+        <Notice tone="success" live="polite">
+          {t('admin.courses.restored', { name: restored })}
         </Notice>
       )}
       <div className="admin-actions">
@@ -44,25 +74,7 @@ export function CoursesPage() {
           {t('admin.courses.add')}
         </Link>
       </div>
-      <div className="field">
-        <label htmlFor={yearId} className="field__label">
-          {t('admin.courses.year')}
-        </label>
-        <select
-          id={yearId}
-          className="field__input"
-          value={year}
-          onChange={(event) => {
-            setParams({ anio: event.target.value }, { replace: true });
-          }}
-        >
-          {years.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-      </div>
+      <YearSelect value={year} years={years} onChange={setYear} />
 
       {courses.isPending && <p role="status">{t('common.loading')}</p>}
       {courses.isError && (
@@ -87,9 +99,55 @@ export function CoursesPage() {
               <p className="course-list__meta">
                 {t('admin.courses.tutor', { name: tutorName(course.tutorId) })}
               </p>
+              <p className="course-list__meta">
+                <Link to={`/admin/cursos/${course.id}`}>
+                  {t('admin.courses.edit')} <span className="visually-hidden">{course.name}</span>
+                </Link>
+              </p>
             </li>
           ))}
         </ul>
+      )}
+    </>
+  );
+}
+
+/** "Curso archivado" con "Deshacer" durante 10 segundos: lo vuelve a activar. */
+function ArchivedNotice({
+  course,
+  onDone,
+  onExpire,
+}: {
+  course: { id: string; name: string };
+  onDone: (name: string) => void;
+  onExpire: () => void;
+}) {
+  const { t } = useTranslation();
+  const restore = useMutation({
+    mutationFn: () =>
+      unwrap(
+        api.PATCH('/courses/{id}', {
+          params: { path: { id: course.id } },
+          body: { archived: false },
+        }),
+      ),
+    onSuccess: (updated) => {
+      onDone(updated.name);
+    },
+  });
+  return (
+    <>
+      <UndoNotice
+        message={t('admin.courses.archived', { name: course.name })}
+        onUndo={() => {
+          restore.mutate();
+        }}
+        onExpire={onExpire}
+      />
+      {restore.isError && (
+        <Notice tone="error" live="assertive">
+          {errorMessage(t, restore.error)}
+        </Notice>
       )}
     </>
   );

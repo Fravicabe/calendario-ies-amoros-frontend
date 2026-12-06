@@ -107,6 +107,12 @@
     "INCONSISTENT_LIMITS": "Exams per day cannot be more than exams per week or than exams and assignments per day.",
     "SETTINGS_CHANGED": "Someone else has just changed the limits. We're showing the new values: check them and save again.",
     "NOTHING_TO_UNDO": "There are no changes left to undo.",
+    "EMAIL_IN_USE": "There is already an account with that email.",
+    "TOO_MANY_INVITATIONS": "You've sent too many invitations today. Try again tomorrow.",
+    "NOT_INVITED": "That person has already activated their account.",
+    "INVALID_COURSE": "A course no longer exists or is archived. Reload the page.",
+    "COURSE_ARCHIVED": "That course is archived.",
+    "VALIDATION_ERROR": "Some data isn't valid. Check the form.",
     "UNKNOWN": "Something went wrong. Try again in a moment."
   },
   "theme": {
@@ -127,6 +133,14 @@
       "limits": {
         "title": "Workload limits",
         "text": "How many exams and assignments are allowed before teachers are warned."
+      },
+      "teachers": {
+        "title": "Teachers",
+        "text": "Add teachers and resend their invitation."
+      },
+      "subjects": {
+        "title": "Subjects",
+        "text": "Which subjects there are, in which courses and who teaches them."
       }
     },
     "courses": {
@@ -142,7 +156,11 @@
       "levels": {
         "medio": "Intermediate level",
         "superior": "Higher level"
-      }
+      },
+      "edit": "Change",
+      "saved": "Course “{{name}}” saved.",
+      "archived": "Course “{{name}}” archived.",
+      "restored": "Course “{{name}}” restored."
     },
     "newCourse": {
       "title": "Add a course",
@@ -210,6 +228,92 @@
       "unchanged": "You haven't changed any limit.",
       "lastChange": "Last change: {{date}}, by {{name}}.",
       "someone": "an account that no longer exists"
+    },
+    "editCourse": {
+      "title": "Change {{name}}",
+      "year": "School year {{year}}.",
+      "notFound": "We can't find that course",
+      "backToList": "Back to the courses",
+      "noTutor": "No form tutor",
+      "save": "Save changes",
+      "cancel": "Back to the courses without saving",
+      "archiveTitle": "Archive the course",
+      "archiveText": "Archive the course when it is no longer taught. It stops showing in the calendar, but nothing is deleted.",
+      "archive": "Archive the course",
+      "confirmTitle": "Archive {{name}}?",
+      "confirmText": "The course and its dates will stop showing in the calendar. You can undo it for a few seconds.",
+      "confirm": "Yes, archive"
+    },
+    "teachers": {
+      "title": "Teachers",
+      "add": "Add a teacher",
+      "empty": "There are no teachers yet. Press “Add a teacher” to add the first one.",
+      "status": {
+        "invited": "Invitation pending: they haven't chosen a password yet",
+        "active": "Active account",
+        "disabled": "Disabled account"
+      },
+      "resend": "Resend the invitation",
+      "resendFor": "to {{name}}"
+    },
+    "newTeacher": {
+      "title": "Add a teacher",
+      "intro": "We'll send an invitation to their school email so they can choose a password.",
+      "fields": {
+        "name": "Full name",
+        "email": "School email",
+        "locale": "Invitation language"
+      },
+      "hints": {
+        "email": "It must end in @edu.gva.es",
+        "locale": "The teacher can change it later."
+      },
+      "errors": {
+        "name": "Enter the teacher's name.",
+        "email": "Enter an email ending in @edu.gva.es."
+      },
+      "submit": "Add and send the invitation",
+      "cancel": "Cancel and go back to the teachers"
+    },
+    "subjects": {
+      "title": "Subjects",
+      "add": "Add a subject",
+      "empty": "There are no subjects in {{year}} yet.",
+      "listLabel": "Subjects in {{year}}",
+      "courses": "Courses: {{names}}",
+      "teachers": "Teachers: {{names}}",
+      "none": "none",
+      "saved": "Subject “{{name}}” saved."
+    },
+    "subjectForm": {
+      "newTitle": "Add a subject",
+      "editTitle": "Change {{name}}",
+      "year": "School year {{year}}.",
+      "notFound": "We can't find that subject",
+      "fields": {
+        "name": "Subject name",
+        "courses": "Courses where it is taught",
+        "teachers": "Teachers who teach it"
+      },
+      "hints": {
+        "name": "For example: Databases"
+      },
+      "errors": {
+        "name": "Enter the subject name."
+      },
+      "noCourses": "There are no courses in this year yet.",
+      "noTeachers": "No teachers have been added yet.",
+      "create": "Create the subject",
+      "save": "Save changes",
+      "cancel": "Back to the subjects"
     }
+  },
+  "invitation": {
+    "sent": "Invitation sent to {{name}}. The link is valid until {{date}}.",
+    "notSent": "We couldn't email {{name}}. Copy this link and get it to them another way. It's valid until {{date}}. Don't share it with anyone else.",
+    "linkOnly": "This is {{name}}'s link. It's valid until {{date}}. Don't share it with anyone else.",
+    "linkLabel": "Invitation link",
+    "copy": "Copy the link",
+    "copied": "Link copied."
   }
 }
