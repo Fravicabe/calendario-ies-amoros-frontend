@@ -264,7 +264,12 @@
         "disabled": "Compte desactivat"
       },
       "resend": "Reenviar la invitació",
-      "resendFor": "a {{name}}"
+      "resendFor": "a {{name}}",
+      "headOfStudies": {
+        "badge": "Prefectura d'estudis",
+        "grant": "Donar prefectura d'estudis",
+        "revoke": "Llevar prefectura d'estudis"
+      }
     },
     "newTeacher": {
       "title": "Donar d'alta un professor",
@@ -621,7 +626,10 @@
       "course": "Curs",
       "allCourses": "Tots els meus cursos",
       "type": "Què mostrar",
-      "allTypes": "Tot"
+      "allTypes": "Tot",
+      "subject": "Assignatura",
+      "allSubjects": "Totes les assignatures",
+      "everyCourse": "Tots els cursos"
     },
     "types": {
       "exam": "Examen",

@@ -126,6 +126,16 @@ export function mockCalendarApi(options: { canEdit?: boolean } = {}) {
         canUndo: false,
       });
     }),
+    // Todos los cursos del año, para la jefatura de estudios.
+    http.get('/api/v1/courses', () =>
+      HttpResponse.json({
+        items: [
+          { id: fakeCourse.id, name: fakeCourse.name, academicYear: '2026-2027' },
+          { id: '665f0000000000000000c002', name: '1º SMR', academicYear: '2026-2027' },
+        ],
+        nextCursor: null,
+      }),
+    ),
     http.get('/api/v1/subjects', () =>
       HttpResponse.json({
         items: [

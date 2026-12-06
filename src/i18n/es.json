@@ -264,7 +264,12 @@
         "disabled": "Cuenta desactivada"
       },
       "resend": "Reenviar la invitación",
-      "resendFor": "a {{name}}"
+      "resendFor": "a {{name}}",
+      "headOfStudies": {
+        "badge": "Jefatura de estudios",
+        "grant": "Dar jefatura de estudios",
+        "revoke": "Quitar jefatura de estudios"
+      }
     },
     "newTeacher": {
       "title": "Dar de alta a un profesor",
@@ -621,7 +626,10 @@
       "course": "Curso",
       "allCourses": "Todos mis cursos",
       "type": "Qué mostrar",
-      "allTypes": "Todo"
+      "allTypes": "Todo",
+      "subject": "Asignatura",
+      "allSubjects": "Todas las asignaturas",
+      "everyCourse": "Todos los cursos"
     },
     "types": {
       "exam": "Examen",

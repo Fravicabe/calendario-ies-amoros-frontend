@@ -34,7 +34,13 @@ type Props = {
   onClose: () => void;
   onSaved: (message: string) => void;
 } & (
-  | { mode: 'create'; courses: CourseOption[]; teacherId: string; date: string }
+  | {
+      mode: 'create';
+      courses: CourseOption[];
+      /** Solo sus asignaturas; `null` = todas (jefatura de estudios). */
+      teacherId: string | null;
+      date: string;
+    }
   | { mode: 'edit'; entry: Entry }
 );
 

@@ -19,6 +19,7 @@ export const fakeTeachers = [
     email: 'pablo.bases.prueba@edu.gva.es',
     status: 'active',
     locale: 'es',
+    headOfStudies: false,
   },
   {
     id: '665f0000000000000000a001',
@@ -26,6 +27,7 @@ export const fakeTeachers = [
     email: 'marta.tutora.prueba@edu.gva.es',
     status: 'invited',
     locale: 'es',
+    headOfStudies: false,
   },
   {
     id: '665f0000000000000000a003',
@@ -33,6 +35,7 @@ export const fakeTeachers = [
     email: 'baja.prueba@edu.gva.es',
     status: 'disabled',
     locale: 'es',
+    headOfStudies: false,
   },
 ] as const satisfies Teacher[];
 
@@ -128,6 +131,17 @@ export function mockAdminApi(
       Object.assign(course, (await request.json()) as Schemas['UpdateCourseRequest']);
       return HttpResponse.json(course);
     }),
+    ...(['put', 'delete'] as const).map((method) =>
+      http[method]('/api/v1/teachers/:id/head-of-studies', async ({ request, params }) => {
+        await record(request);
+        const index = teachers.findIndex((t) => t.id === params.id);
+        const found = teachers[index];
+        if (!found) return error(404, 'NOT_FOUND');
+        const updated = { ...found, headOfStudies: method === 'put' };
+        teachers[index] = updated;
+        return HttpResponse.json(updated);
+      }),
+    ),
     http.get('/api/v1/teachers', async ({ request }) => {
       await record(request);
       return HttpResponse.json({ items: teachers, nextCursor: null });
@@ -142,6 +156,7 @@ export function mockAdminApi(
         email: body.email,
         status: 'invited',
         locale: body.locale,
+        headOfStudies: false,
       };
       teachers.push(teacher);
       return HttpResponse.json({ teacher, invitation: invitation(false) }, { status: 201 });

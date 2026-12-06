@@ -92,6 +92,10 @@
               "ca-valencia",
               "en"
             ]
+          },
+          "headOfStudies": {
+            "type": "boolean",
+            "description": "Profesor con permiso de jefatura de estudios: usa el panel y ve todos los cursos."
           }
         },
         "required": [
@@ -99,7 +103,8 @@
           "role",
           "name",
           "email",
-          "locale"
+          "locale",
+          "headOfStudies"
         ]
       },
       "Error": {
@@ -681,6 +686,10 @@
               "ca-valencia",
               "en"
             ]
+          },
+          "headOfStudies": {
+            "type": "boolean",
+            "description": "Tiene el permiso de jefatura de estudios."
           }
         },
         "required": [
@@ -688,7 +697,8 @@
           "name",
           "email",
           "status",
-          "locale"
+          "locale",
+          "headOfStudies"
         ]
       },
       "NewTeacherResponse": {
@@ -801,6 +811,10 @@
               "ca-valencia",
               "en"
             ]
+          },
+          "headOfStudies": {
+            "type": "boolean",
+            "description": "Tiene el permiso de jefatura de estudios."
           }
         },
         "required": [
@@ -808,7 +822,8 @@
           "name",
           "email",
           "status",
-          "locale"
+          "locale",
+          "headOfStudies"
         ]
       },
       "NewAdminResponse": {
@@ -3620,6 +3635,140 @@
           },
           "429": {
             "description": "Demasiados intentos. Incluye la cabecera `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/teachers/{id}/head-of-studies": {
+      "put": {
+        "tags": [
+          "Organización del centro"
+        ],
+        "summary": "Da el permiso de jefatura de estudios a un profesor (solo administración)",
+        "description": "Puede haber varios profesores con jefatura. Un profesor desactivado o inexistente: 404. La jefatura no puede usar esta ruta (403).",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profesor actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Teacher"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Organización del centro"
+        ],
+        "summary": "Quita el permiso de jefatura de estudios a un profesor (solo administración)",
+        "description": "Puede haber varios profesores con jefatura. Un profesor desactivado o inexistente: 404. La jefatura no puede usar esta ruta (403).",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profesor actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Teacher"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
             "content": {
               "application/json": {
                 "schema": {

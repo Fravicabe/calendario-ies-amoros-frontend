@@ -1130,6 +1130,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teachers/{id}/head-of-studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Da el permiso de jefatura de estudios a un profesor (solo administración)
+         * @description Puede haber varios profesores con jefatura. Un profesor desactivado o inexistente: 404. La jefatura no puede usar esta ruta (403).
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Profesor actualizado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Teacher"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Quita el permiso de jefatura de estudios a un profesor (solo administración)
+         * @description Puede haber varios profesores con jefatura. Un profesor desactivado o inexistente: 404. La jefatura no puede usar esta ruta (403).
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Profesor actualizado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Teacher"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admins": {
         parameters: {
             query?: never;
@@ -3068,6 +3188,8 @@ export interface components {
             email: string;
             /** @enum {string} */
             locale: "es" | "ca-valencia" | "en";
+            /** @description Profesor con permiso de jefatura de estudios: usa el panel y ve todos los cursos. */
+            headOfStudies: boolean;
         };
         Error: {
             error: {
@@ -3228,6 +3350,8 @@ export interface components {
             status: "invited" | "active" | "disabled";
             /** @enum {string} */
             locale: "es" | "ca-valencia" | "en";
+            /** @description Tiene el permiso de jefatura de estudios. */
+            headOfStudies: boolean;
         };
         NewTeacherResponse: {
             teacher: components["schemas"]["Teacher"];
@@ -3262,6 +3386,8 @@ export interface components {
             status: "invited" | "active" | "disabled";
             /** @enum {string} */
             locale: "es" | "ca-valencia" | "en";
+            /** @description Tiene el permiso de jefatura de estudios. */
+            headOfStudies: boolean;
         };
         NewAdminResponse: {
             admin: components["schemas"]["Admin"];

@@ -21,6 +21,7 @@ export function mockAdminsApi(extra: Admin[] = []) {
       email: fakeAdmin.email,
       status: 'active',
       locale: 'es',
+      headOfStudies: false,
     },
     ...extra,
   ];
@@ -49,6 +50,7 @@ export function mockAdminsApi(extra: Admin[] = []) {
         email: body.email,
         status: 'invited',
         locale: body.locale,
+        headOfStudies: false,
       };
       admins = [...admins, admin];
       return HttpResponse.json(

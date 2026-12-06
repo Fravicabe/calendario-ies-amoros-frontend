@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { CalendarIcon, ShieldIcon } from '../components/icons';
-import { useSession, type Role } from '../features/auth/session';
+import { canManage, useSession, type Role } from '../features/auth/session';
 import { LanguageSelector } from '../i18n/LanguageSelector';
 import { SessionWatcher } from './SessionWatcher';
 import { UserMenu } from './UserMenu';
@@ -71,7 +71,7 @@ export function Layout() {
                   <NavLink to={item.to}>{t(item.labelKey)}</NavLink>
                 </li>
               ))}
-              {user.role === 'admin' && (
+              {canManage(user) && (
                 // La administración es una zona aparte: a la derecha y con otro aspecto.
                 <li className="site-nav__admin">
                   <NavLink to="/admin">

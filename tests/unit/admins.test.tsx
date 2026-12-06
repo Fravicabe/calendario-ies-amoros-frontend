@@ -13,6 +13,7 @@ const jefatura = {
   email: 'jefatura.activa@edu.gva.es',
   status: 'active' as const,
   locale: 'es' as const,
+  headOfStudies: false,
 };
 
 function openAdmins(path = '/admin/administracion', extra: (typeof jefatura)[] = []) {

@@ -264,7 +264,12 @@
         "disabled": "Disabled account"
       },
       "resend": "Resend the invitation",
-      "resendFor": "to {{name}}"
+      "resendFor": "to {{name}}",
+      "headOfStudies": {
+        "badge": "Head of studies",
+        "grant": "Make head of studies",
+        "revoke": "Remove head of studies"
+      }
     },
     "newTeacher": {
       "title": "Add a teacher",
@@ -621,7 +626,10 @@
       "course": "Course",
       "allCourses": "All my courses",
       "type": "Show",
-      "allTypes": "Everything"
+      "allTypes": "Everything",
+      "subject": "Subject",
+      "allSubjects": "All subjects",
+      "everyCourse": "All courses"
     },
     "types": {
       "exam": "Exam",

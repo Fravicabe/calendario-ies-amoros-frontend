@@ -56,7 +56,7 @@ export const routes: RouteObject[] = [
       {
         path: 'admin',
         element: (
-          <RequireAuth roles={['admin']}>
+          <RequireAuth manager>
             <AdminLayout />
           </RequireAuth>
         ),
