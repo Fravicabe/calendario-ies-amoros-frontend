@@ -1,3 +1,4 @@
+@import '@fontsource-variable/roboto';
 @import './tokens.css';
 
 *,
@@ -24,6 +25,10 @@ body {
 a {
   color: var(--color-primary);
   text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
 }
 
 /* Foco siempre visible al navegar con teclado (WCAG 2.4.7). */
