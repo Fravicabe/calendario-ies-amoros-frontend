@@ -88,7 +88,8 @@
   },
   "settings": {
     "security": "Seguretat",
-    "changePassword": "Canvia la contrasenya"
+    "changePassword": "Canvia la contrasenya",
+    "appearance": "Aparença"
   },
   "apiErrors": {
     "INVALID_CREDENTIALS": "Correu o contrasenya incorrectes.",
@@ -101,5 +102,11 @@
     "WRONG_CURRENT_PASSWORD": "La contrasenya actual no és correcta.",
     "NETWORK_ERROR": "No es pot connectar amb el servidor. Comprova la connexió.",
     "UNKNOWN": "Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment."
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "Automàtic (com el dispositiu)",
+    "light": "Clar",
+    "dark": "Fosc"
   }
 }

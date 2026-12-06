@@ -28,6 +28,7 @@ description: "Tareas del frontend para la especificación 001"
 - [x] T011 🆂 `src/app/`: React Router, proveedor de TanStack Query, layout accesible con navegación por teclado y enlace "saltar al contenido".
 - [x] T012 🆂 `src/components/`: botón, campo de formulario, diálogo, aviso y confirmación con "Deshacer", todos con pruebas de accesibilidad.
 - [x] T013 🆂 `src/features/auth/`: inicio de sesión, activación de cuenta desde la invitación y cambio de contraseña. Test E2E con axe.
+- [x] T038 🆂 Modo oscuro: automático según el dispositivo, con opción de fijarlo en Preferencias; sin destello al cargar y con contraste comprobado en los dos temas.
 
 ## Fase 3: P4 y P7, administración 🎯
 

@@ -3,11 +3,23 @@ import { describe, expect, it } from 'vitest';
 
 // Lee los colores de tokens.css para que la comprobación no se separe nunca de los estilos.
 const css = readFileSync('src/styles/tokens.css', 'utf8');
-const tokens = new Map(
-  [...css.matchAll(/--(color-[a-z-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]),
-);
+const darkStart = css.indexOf(":root[data-theme='dark']");
 
-function color(name: string): string {
+function readTokens(block: string): Map<string, string> {
+  return new Map(
+    [...block.matchAll(/--(color-[a-z-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [
+      m[1] ?? '',
+      m[2] ?? '',
+    ]),
+  );
+}
+
+const light = readTokens(css.slice(0, darkStart));
+// El tema oscuro solo cambia colores: lo que no redefine se hereda del claro.
+const dark = new Map([...light, ...readTokens(css.slice(darkStart))]);
+const THEMES = { claro: light, oscuro: dark };
+
+function color(tokens: Map<string, string>, name: string): string {
   const value = tokens.get(name);
   if (!value) throw new Error(`No existe --${name} en tokens.css`);
   return value;
@@ -46,6 +58,8 @@ const TEXT_PAIRS: [string, string][] = [
   ['color-info', 'color-info-bg'],
   ['color-holiday', 'color-holiday-bg'],
   ['color-text', 'color-holiday-bg'],
+  ['color-text', 'color-success-bg'],
+  ['color-on-primary', 'color-danger'],
 ];
 
 // Bordes de campos y foco: contraste de 3:1 con el fondo (WCAG 1.4.11).
@@ -61,11 +75,18 @@ describe('contraste de la identidad visual', () => {
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 5);
   });
 
-  it.each(TEXT_PAIRS)('texto --%s sobre --%s llega a 4,5:1', (fg, bg) => {
-    expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(4.5);
+  it('el tema oscuro redefine todos los colores del claro', () => {
+    expect(darkStart).toBeGreaterThan(0);
+    expect([...readTokens(css.slice(darkStart)).keys()].sort()).toEqual([...light.keys()].sort());
   });
 
-  it.each(UI_PAIRS)('borde --%s sobre --%s llega a 3:1', (fg, bg) => {
-    expect(contrast(color(fg), color(bg))).toBeGreaterThanOrEqual(3);
+  describe.each(Object.entries(THEMES))('tema %s', (_name, tokens) => {
+    it.each(TEXT_PAIRS)('texto --%s sobre --%s llega a 4,5:1', (fg, bg) => {
+      expect(contrast(color(tokens, fg), color(tokens, bg))).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it.each(UI_PAIRS)('borde --%s sobre --%s llega a 3:1', (fg, bg) => {
+      expect(contrast(color(tokens, fg), color(tokens, bg))).toBeGreaterThanOrEqual(3);
+    });
   });
 });
