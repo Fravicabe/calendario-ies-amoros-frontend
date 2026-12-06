@@ -17,7 +17,8 @@
   "layout": {
     "skipToContent": "Saltar al contenido",
     "signedInAs": "Sesión de {{name}}",
-    "logout": "Cerrar sesión"
+    "logout": "Cerrar sesión",
+    "accountMenu": "Cuenta de {{name}}"
   },
   "nav": {
     "label": "Principal",
@@ -133,7 +134,16 @@
     "dark": "Oscuro"
   },
   "admin": {
-    "backToPanel": "Volver al panel de administración",
+    "menu": {
+      "label": "Secciones del panel",
+      "home": "Inicio del panel",
+      "courses": "Cursos",
+      "teachers": "Profesorado",
+      "subjects": "Asignaturas",
+      "schoolCalendar": "Calendario escolar",
+      "limits": "Límites de carga",
+      "admins": "Cuentas de administración"
+    },
     "home": {
       "title": "Panel de administración",
       "intro": "Elige qué quieres hacer. Cada pantalla sirve para una sola tarea.",

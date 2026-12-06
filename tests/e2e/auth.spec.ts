@@ -33,9 +33,13 @@ test.describe('P4 · inicio de sesión y activación de cuenta', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Calendario' })).toBeVisible();
     await expect(page).toHaveURL(/\/calendario$/);
-    await expect(page.getByText('Sesión de Alumna de Prueba')).toBeVisible();
+    const account = page.getByRole('button', { name: 'Cuenta de Alumna de Prueba' });
+    await expect(account).toBeVisible();
     await expectAccessible(page);
 
+    await account.click();
+    await expect(page.getByText('Sesión de Alumna de Prueba')).toBeVisible();
+    await expectAccessible(page);
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Iniciar sesión' })).toBeVisible();
     const logout = api.requests.find((r) => r.path === '/auth/logout');

@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { useLogout, useSession, type Role } from '../features/auth/session';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { ShieldIcon } from '../components/icons';
+import { useSession, type Role } from '../features/auth/session';
 import { LanguageSelector } from '../i18n/LanguageSelector';
 import { SessionWatcher } from './SessionWatcher';
+import { UserMenu } from './UserMenu';
 import './layout.css';
 
 interface NavItem {
   to: string;
-  labelKey: 'nav.calendar' | 'nav.workload' | 'nav.myCourse' | 'nav.admin' | 'nav.settings';
+  labelKey: 'nav.calendar' | 'nav.workload' | 'nav.myCourse';
   roles?: readonly Role[];
 }
 
@@ -16,16 +18,12 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: '/calendario', labelKey: 'nav.calendar' },
   { to: '/carga', labelKey: 'nav.workload', roles: ['teacher', 'admin'] },
   { to: '/mi-curso', labelKey: 'nav.myCourse', roles: ['teacher'] },
-  { to: '/admin', labelKey: 'nav.admin', roles: ['admin'] },
-  { to: '/preferencias', labelKey: 'nav.settings' },
 ];
 
 export function Layout() {
   const { t } = useTranslation();
   const location = useLocation();
-  const navigate = useNavigate();
   const session = useSession();
-  const logout = useLogout();
   const mainRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
 
@@ -49,28 +47,12 @@ export function Layout() {
       </a>
       <header className="site-header">
         <div className="site-header__inner">
-          <p className="site-header__title">{t('app.title')}</p>
+          <p className="site-header__title">
+            {user ? <Link to="/calendario">{t('app.title')}</Link> : t('app.title')}
+          </p>
           <div className="site-header__tools">
             <LanguageSelector />
-            {user && (
-              <>
-                <span>{t('layout.signedInAs', { name: user.name })}</span>
-                <button
-                  type="button"
-                  className="link-button"
-                  disabled={logout.isPending}
-                  onClick={() => {
-                    logout.mutate(undefined, {
-                      onSettled: () => {
-                        void navigate('/entrar', { replace: true });
-                      },
-                    });
-                  }}
-                >
-                  {t('layout.logout')}
-                </button>
-              </>
-            )}
+            {user && <UserMenu name={user.name} />}
           </div>
         </div>
         {user && (
@@ -81,6 +63,15 @@ export function Layout() {
                   <NavLink to={item.to}>{t(item.labelKey)}</NavLink>
                 </li>
               ))}
+              {user.role === 'admin' && (
+                // La administración es una zona aparte: a la derecha y con otro aspecto.
+                <li className="site-nav__admin">
+                  <NavLink to="/admin">
+                    <ShieldIcon size={18} />
+                    {t('nav.admin')}
+                  </NavLink>
+                </li>
+              )}
             </ul>
           </nav>
         )}

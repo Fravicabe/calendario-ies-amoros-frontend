@@ -18,8 +18,87 @@
   font-size: 1rem;
 }
 
-.admin__back {
-  margin: 0 0 var(--space-4);
+.admin--with-menu {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.admin__content {
+  min-width: 0;
+}
+
+/* Menú lateral del panel: siempre a la vista para saltar de una sección a otra. */
+.admin-menu {
+  position: sticky;
+  top: var(--space-4);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.admin-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-menu a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-admin);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.admin-menu a:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+/* La sección actual: negrita y barra a la izquierda, no solo color. */
+.admin-menu a[aria-current='page'] {
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 var(--color-primary);
+  background: var(--color-surface-alt);
+}
+
+@media (max-width: 50rem) {
+  .admin--with-menu {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  /* En pantallas estrechas, las secciones pasan a ser etiquetas compactas. */
+  .admin-menu {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .admin-menu ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .admin-menu a {
+    min-height: var(--target-min);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    font-size: 1rem;
+  }
+
+  .admin-menu a[aria-current='page'] {
+    border: 2px solid var(--color-primary);
+    box-shadow: none;
+  }
 }
 
 .admin-sections {
@@ -168,4 +247,8 @@
 
 .last-change {
   color: var(--color-text-muted);
+}
+
+.admin__back {
+  margin: 0 0 var(--space-4);
 }
