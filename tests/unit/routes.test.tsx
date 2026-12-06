@@ -121,7 +121,7 @@ describe('expulsión al caducar la sesión', () => {
     );
     await api.GET('/calendar', { params: { query: { from: '2027-01-01', to: '2027-01-31' } } });
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Tu sesión ha caducado');
+    expect(await screen.findByRole('status')).toHaveTextContent('Tu sesión ha caducado');
     expect(router.state.location.pathname).toBe('/entrar');
     expect(screen.queryByText(/Sesión de/)).not.toBeInTheDocument();
   });
@@ -137,7 +137,7 @@ describe('expulsión al caducar la sesión', () => {
 
     await heading('Iniciar sesión');
     expect(router.state.location.pathname).toBe('/entrar');
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tu sesión ha caducado/)).not.toBeInTheDocument();
   });
 });
 

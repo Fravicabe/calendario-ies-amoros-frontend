@@ -1,0 +1,71 @@
+import type { Page, Route } from '@playwright/test';
+
+// Datos inventados. Nunca datos reales de alumnado ni profesorado.
+export const student = {
+  id: '665f00000000000000000001',
+  email: 'alumna.prueba@alu.edu.gva.es',
+  name: 'Alumna de Prueba',
+  role: 'student',
+  locale: 'es',
+} as const;
+
+export const course = {
+  id: '665f0000000000000000c001',
+  name: '1º DAW',
+  academicYear: '2026-2027',
+  roles: ['student'],
+} as const;
+
+export const CSRF = 'csrf-token-e2e';
+
+function json(route: Route, status: number, body: unknown) {
+  return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+}
+
+/**
+ * Simula la API del backend: sin sesión hasta que se inicia o activa la cuenta, con las
+ * mismas respuestas que documenta el contrato OpenAPI.
+ */
+export async function mockApi(page: Page, options: { signedIn?: boolean } = {}) {
+  let signedIn = options.signedIn ?? false;
+  const requests: { method: string; path: string; body: unknown; csrf: string | null }[] = [];
+
+  await page.route('**/api/v1/**', async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace('/api/v1', '');
+    const body: unknown = request.postData() ? request.postDataJSON() : null;
+    requests.push({
+      method: request.method(),
+      path,
+      body,
+      csrf: request.headers()['x-csrf-token'] ?? null,
+    });
+
+    if (path === '/auth/me') {
+      return signedIn
+        ? json(route, 200, { user: student, csrfToken: CSRF, courses: [course] })
+        : json(route, 401, { error: { code: 'UNAUTHENTICATED', message: 'Inicia sesión' } });
+    }
+    if (path === '/auth/login') {
+      const { password } = body as { password: string };
+      if (password !== 'contraseña-correcta') {
+        return json(route, 401, {
+          error: { code: 'INVALID_CREDENTIALS', message: 'Correo o contraseña incorrectos' },
+        });
+      }
+      signedIn = true;
+      return json(route, 200, { user: student, csrfToken: CSRF });
+    }
+    if (path === '/auth/activate') {
+      signedIn = true;
+      return json(route, 200, { user: student, csrfToken: CSRF });
+    }
+    if (path === '/auth/logout') {
+      signedIn = false;
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, 404, { error: { code: 'NOT_FOUND', message: 'No encontrado' } });
+  });
+
+  return { requests };
+}

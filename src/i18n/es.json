@@ -29,9 +29,40 @@
   },
   "auth": {
     "login": {
-      "title": "Iniciar sesión"
+      "title": "Iniciar sesión",
+      "emailHint": "El que termina en @alu.edu.gva.es o @edu.gva.es",
+      "submit": "Entrar",
+      "noAccount": "¿No tienes cuenta? Tu profesorado te enviará una invitación al correo del centro."
     },
-    "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar."
+    "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar.",
+    "fields": {
+      "email": "Correo del centro",
+      "password": "Contraseña",
+      "currentPassword": "Contraseña actual",
+      "newPassword": "Contraseña nueva",
+      "repeatPassword": "Repite la contraseña nueva"
+    },
+    "activate": {
+      "title": "Activar tu cuenta",
+      "intro": "Elige una contraseña para entrar al calendario. Solo tendrás que hacerlo una vez.",
+      "submit": "Activar cuenta",
+      "goToLogin": "Ir a iniciar sesión"
+    },
+    "changePassword": {
+      "title": "Cambiar la contraseña",
+      "submit": "Cambiar contraseña",
+      "done": "Contraseña cambiada. Hemos cerrado tu sesión en los demás dispositivos."
+    },
+    "newPasswordHint": "Al menos {{min}} caracteres. Una frase fácil de recordar funciona bien. No repitas una contraseña que uses en otra web.",
+    "errors": {
+      "email": "Escribe un correo válido, por ejemplo nombre@alu.edu.gva.es.",
+      "passwordRequired": "Escribe la contraseña.",
+      "required": "Escribe la contraseña nueva.",
+      "tooShort": "La contraseña debe tener al menos {{min}} caracteres.",
+      "tooLong": "La contraseña no puede tener más de 128 caracteres.",
+      "mismatch": "Las dos contraseñas no coinciden."
+    },
+    "showPassword": "Mostrar {{field}}"
   },
   "errors": {
     "backToCalendar": "Volver al calendario",
@@ -54,5 +85,21 @@
     "success": "Hecho:",
     "warning": "Aviso:",
     "error": "Error:"
+  },
+  "settings": {
+    "security": "Seguridad",
+    "changePassword": "Cambiar la contraseña"
+  },
+  "apiErrors": {
+    "INVALID_CREDENTIALS": "Correo o contraseña incorrectos.",
+    "TOO_MANY_ATTEMPTS": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+    "TOO_MANY_REQUESTS": "Demasiadas peticiones. Espera un momento y vuelve a probar.",
+    "INVALID_INVITATION": "El enlace de invitación no es válido o ha caducado. Pide uno nuevo a tu profesor o profesora.",
+    "PASSWORD_TOO_SHORT": "La contraseña debe tener al menos 12 caracteres.",
+    "PASSWORD_TOO_LONG": "La contraseña no puede tener más de 128 caracteres.",
+    "PASSWORD_PWNED": "Esa contraseña aparece en filtraciones de datos conocidas. Elige otra.",
+    "WRONG_CURRENT_PASSWORD": "La contraseña actual no es correcta.",
+    "NETWORK_ERROR": "No se puede conectar con el servidor. Comprueba tu conexión.",
+    "UNKNOWN": "Algo ha fallado. Vuelve a intentarlo en un momento."
   }
 }

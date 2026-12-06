@@ -27,7 +27,7 @@ description: "Tareas del frontend para la especificación 001"
 - [x] T010 [P] 🅾 Tests de `src/app/` para rutas protegidas por rol y expulsión al caducar la sesión.
 - [x] T011 🆂 `src/app/`: React Router, proveedor de TanStack Query, layout accesible con navegación por teclado y enlace "saltar al contenido".
 - [x] T012 🆂 `src/components/`: botón, campo de formulario, diálogo, aviso y confirmación con "Deshacer", todos con pruebas de accesibilidad.
-- [ ] T013 🆂 `src/features/auth/`: inicio de sesión, activación de cuenta desde la invitación y cambio de contraseña. Test E2E con axe.
+- [x] T013 🆂 `src/features/auth/`: inicio de sesión, activación de cuenta desde la invitación y cambio de contraseña. Test E2E con axe.
 
 ## Fase 3: P4 y P7, administración 🎯
 

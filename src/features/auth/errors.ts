@@ -1,0 +1,29 @@
+import type { TFunction } from 'i18next';
+import { ApiError } from '../../api/client';
+
+// Códigos estables del backend que la interfaz explica con sus propias palabras (y en los
+// tres idiomas). Cualquier otro error se muestra con un mensaje genérico.
+const KNOWN_CODES = [
+  'INVALID_CREDENTIALS',
+  'TOO_MANY_ATTEMPTS',
+  'TOO_MANY_REQUESTS',
+  'INVALID_INVITATION',
+  'PASSWORD_TOO_SHORT',
+  'PASSWORD_TOO_LONG',
+  'PASSWORD_PWNED',
+  'WRONG_CURRENT_PASSWORD',
+  'NETWORK_ERROR',
+] as const;
+
+type KnownCode = (typeof KNOWN_CODES)[number];
+
+function isKnownCode(code: string): code is KnownCode {
+  return (KNOWN_CODES as readonly string[]).includes(code);
+}
+
+export function errorMessage(t: TFunction, error: unknown): string {
+  if (error instanceof ApiError && isKnownCode(error.code)) {
+    return t(`apiErrors.${error.code}`);
+  }
+  return t('apiErrors.UNKNOWN');
+}

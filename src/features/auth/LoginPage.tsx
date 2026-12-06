@@ -1,25 +1,104 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
+import { api, unwrap } from '../../api/client';
 import type { LoginRedirectState } from '../../app/RequireAuth';
 import { usePageTitle } from '../../app/usePageTitle';
-import { useSession } from './session';
+import { Button } from '../../components/Button';
+import { Notice } from '../../components/Notice';
+import { PasswordField } from '../../components/PasswordField';
+import { TextField } from '../../components/TextField';
+import { errorMessage } from './errors';
+import { startSession, useSession } from './session';
+import { looksLikeEmail } from './validation';
+import './auth.css';
 
-// El formulario de inicio de sesión llega en T013.
+interface FieldErrors {
+  email?: string;
+  password?: string;
+}
+
 export function LoginPage() {
   const { t } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const session = useSession();
   usePageTitle(t('auth.login.title'));
   const state = (location.state ?? {}) as LoginRedirectState;
+  const target = state.from ?? '/calendario';
 
-  if (session.data?.status === 'authenticated') {
-    return <Navigate to={state.from ?? '/calendario'} replace />;
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  const login = useMutation({
+    mutationFn: () => unwrap(api.POST('/auth/login', { body: { email: email.trim(), password } })),
+    onSuccess: async ({ user }) => {
+      await startSession(queryClient, user);
+      await navigate(target, { replace: true });
+    },
+  });
+
+  if (session.data?.status === 'authenticated' && !login.isPending) {
+    return <Navigate to={target} replace />;
   }
+
+  const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const errors: FieldErrors = {};
+    if (!looksLikeEmail(email.trim())) errors.email = t('auth.errors.email');
+    if (password.length === 0) errors.password = t('auth.errors.passwordRequired');
+    setFieldErrors(errors);
+    if (errors.email || errors.password) return;
+    login.mutate();
+  };
+
   return (
-    <>
+    <div className="auth-page">
       <h1>{t('auth.login.title')}</h1>
-      {state.expired && <p role="alert">{t('auth.sessionExpired')}</p>}
-      <p>{t('common.comingSoon')}</p>
-    </>
+      {state.expired && !login.isError && (
+        <Notice tone="warning" live="polite">
+          {t('auth.sessionExpired')}
+        </Notice>
+      )}
+      {login.isError && (
+        <Notice tone="error" live="assertive">
+          {errorMessage(t, login.error)}
+        </Notice>
+      )}
+      <form noValidate onSubmit={onSubmit}>
+        <TextField
+          label={t('auth.fields.email')}
+          hint={t('auth.login.emailHint')}
+          type="email"
+          name="email"
+          autoComplete="username"
+          inputMode="email"
+          required
+          value={email}
+          error={fieldErrors.email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+          }}
+        />
+        <PasswordField
+          label={t('auth.fields.password')}
+          name="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          error={fieldErrors.password}
+          onChange={(event) => {
+            setPassword(event.target.value);
+          }}
+        />
+        <Button type="submit" busy={login.isPending}>
+          {t('auth.login.submit')}
+        </Button>
+      </form>
+      <p>{t('auth.login.noAccount')}</p>
+    </div>
   );
 }

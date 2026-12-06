@@ -39,6 +39,17 @@ export function endSession(queryClient: QueryClient, expired: boolean): void {
   queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
 }
 
+/**
+ * Tras iniciar sesión o activar la cuenta: guarda a la persona y pide al backend sus cursos
+ * (la respuesta del login no los trae).
+ */
+export async function startSession(queryClient: QueryClient, user: User): Promise<void> {
+  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== SESSION_KEY[0] });
+  const next: SessionState = { status: 'authenticated', user, courses: [] };
+  queryClient.setQueryData(SESSION_KEY, next);
+  await queryClient.invalidateQueries({ queryKey: SESSION_KEY });
+}
+
 export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({

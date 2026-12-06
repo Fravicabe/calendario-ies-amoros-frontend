@@ -1,0 +1,285 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { ApiError, getCsrfToken } from '../../src/api/client';
+import { i18n } from '../../src/i18n';
+import { errorMessage } from '../../src/features/auth/errors';
+import { fakeCourse, fakeCsrfToken, fakeStudent, fakeTeacher } from '../mocks/data';
+import { server } from '../mocks/server';
+import { expectNoA11yViolations } from '../helpers/axe';
+import { renderApp, signInAs } from '../helpers/render-app';
+
+const TOKEN = 'a'.repeat(40) + '_-9';
+const GOOD_PASSWORD = 'una frase larga de prueba';
+
+function apiError(status: number, code: string) {
+  return HttpResponse.json({ error: { code, message: code } }, { status });
+}
+
+/** Devuelve las peticiones POST recibidas en una ruta, con su cuerpo. */
+function capturePosts(path: string, respond: () => Response) {
+  const bodies: unknown[] = [];
+  server.use(
+    http.post(`/api/v1${path}`, async ({ request }) => {
+      bodies.push(await request.json());
+      return respond();
+    }),
+  );
+  return bodies;
+}
+
+describe('inicio de sesión', () => {
+  it('entra con correo y contraseña y llega al calendario', async () => {
+    const user = userEvent.setup();
+    const bodies = capturePosts('/auth/login', () => {
+      signInAs(fakeStudent, [fakeCourse]);
+      return HttpResponse.json({ user: fakeStudent, csrfToken: fakeCsrfToken });
+    });
+    const { router } = renderApp('/entrar');
+    await screen.findByRole('heading', { name: 'Iniciar sesión' });
+
+    await user.type(screen.getByLabelText(/Correo del centro/), `  ${fakeStudent.email} `);
+    await user.type(screen.getByLabelText(/^Contraseña/), 'secreto');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    await screen.findByRole('heading', { level: 1, name: 'Calendario' });
+    expect(router.state.location.pathname).toBe('/calendario');
+    expect(bodies).toEqual([{ email: fakeStudent.email, password: 'secreto' }]);
+    expect(getCsrfToken()).toBe(fakeCsrfToken);
+    expect(screen.getByText('Sesión de Alumna de Prueba')).toBeInTheDocument();
+  });
+
+  it('vuelve a la página que se pidió antes de iniciar sesión', async () => {
+    const user = userEvent.setup();
+    capturePosts('/auth/login', () => {
+      signInAs(fakeTeacher);
+      return HttpResponse.json({ user: fakeTeacher, csrfToken: fakeCsrfToken });
+    });
+    const { router } = renderApp('/carga');
+    await screen.findByRole('heading', { name: 'Iniciar sesión' });
+
+    await user.type(screen.getByLabelText(/Correo del centro/), fakeTeacher.email);
+    await user.type(screen.getByLabelText(/^Contraseña/), 'secreto');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    await screen.findByRole('heading', { level: 1, name: 'Carga del curso' });
+    expect(router.state.location.pathname).toBe('/carga');
+  });
+
+  it('comprueba los campos antes de enviar nada', async () => {
+    const user = userEvent.setup();
+    const bodies = capturePosts('/auth/login', () => HttpResponse.json({}));
+    renderApp('/entrar');
+    await screen.findByRole('heading', { name: 'Iniciar sesión' });
+
+    await user.type(screen.getByLabelText(/Correo del centro/), 'no-es-un-correo');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(screen.getByLabelText(/Correo del centro/)).toHaveAccessibleDescription(
+      /Escribe un correo válido/,
+    );
+    expect(screen.getByLabelText(/^Contraseña/)).toHaveAccessibleDescription(
+      'Escribe la contraseña.',
+    );
+    expect(bodies).toEqual([]);
+  });
+
+  it.each([
+    ['INVALID_CREDENTIALS', 401, 'Correo o contraseña incorrectos.'],
+    ['TOO_MANY_ATTEMPTS', 429, 'Demasiados intentos. Espera unos minutos y vuelve a probar.'],
+  ])('explica el error %s del backend', async (code, status, message) => {
+    const user = userEvent.setup();
+    capturePosts('/auth/login', () => apiError(status, code));
+    const { container } = renderApp('/entrar');
+    await screen.findByRole('heading', { name: 'Iniciar sesión' });
+
+    await user.type(screen.getByLabelText(/Correo del centro/), fakeStudent.email);
+    await user.type(screen.getByLabelText(/^Contraseña/), 'mala');
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    await expectNoA11yViolations(container);
+  });
+
+  it('permite mostrar la contraseña escrita', async () => {
+    const user = userEvent.setup();
+    renderApp('/entrar');
+    await screen.findByRole('heading', { name: 'Iniciar sesión' });
+    const input = screen.getByLabelText(/^Contraseña/);
+    const toggle = screen.getByRole('button', { name: 'Mostrar contraseña' });
+
+    expect(input).toHaveAttribute('type', 'password');
+    await user.click(toggle);
+    expect(input).toHaveAttribute('type', 'text');
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('usa autocompletado para que funcionen los gestores de contraseñas', async () => {
+    renderApp('/entrar');
+    await screen.findByRole('heading', { name: 'Iniciar sesión' });
+
+    expect(screen.getByLabelText(/Correo del centro/)).toHaveAttribute('autocomplete', 'username');
+    expect(screen.getByLabelText(/^Contraseña/)).toHaveAttribute(
+      'autocomplete',
+      'current-password',
+    );
+  });
+});
+
+describe('activación de la cuenta', () => {
+  it('quita el token de la dirección, activa la cuenta y entra al calendario', async () => {
+    const user = userEvent.setup();
+    const bodies = capturePosts('/auth/activate', () => {
+      signInAs(fakeStudent, [fakeCourse]);
+      return HttpResponse.json({ user: fakeStudent, csrfToken: fakeCsrfToken });
+    });
+    const { router, container } = renderApp(`/activar#${TOKEN}`);
+    await screen.findByRole('heading', { name: 'Activar tu cuenta' });
+    await waitFor(() => {
+      expect(router.state.location.hash).toBe('');
+    });
+    await expectNoA11yViolations(container);
+
+    await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
+    await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
+
+    await screen.findByRole('heading', { level: 1, name: 'Calendario' });
+    expect(bodies).toEqual([{ token: TOKEN, password: GOOD_PASSWORD }]);
+  });
+
+  it.each(['', '#corto', `#${'a'.repeat(42)}$`])(
+    'con un enlace incorrecto (%s) explica que pida otro',
+    async (hash) => {
+      renderApp(`/activar${hash}`);
+
+      expect(
+        await screen.findByText(/El enlace de invitación no es válido o ha caducado/),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Activar cuenta' })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute(
+        'href',
+        '/entrar',
+      );
+    },
+  );
+
+  it('comprueba la longitud y que las dos contraseñas coincidan', async () => {
+    const user = userEvent.setup();
+    const bodies = capturePosts('/auth/activate', () => HttpResponse.json({}));
+    renderApp(`/activar#${TOKEN}`);
+    await screen.findByRole('heading', { name: 'Activar tu cuenta' });
+    const password = screen.getByLabelText(/^Contraseña nueva/);
+    const repeat = screen.getByLabelText(/^Repite la contraseña nueva/);
+    const submit = screen.getByRole('button', { name: 'Activar cuenta' });
+
+    await user.click(submit);
+    expect(password).toHaveAccessibleDescription(/Escribe la contraseña nueva\./);
+
+    await user.type(password, 'corta');
+    await user.click(submit);
+    expect(password).toHaveAccessibleDescription(/al menos 12 caracteres\./);
+
+    await user.clear(password);
+    await user.type(password, GOOD_PASSWORD);
+    await user.type(repeat, 'otra frase distinta');
+    await user.click(submit);
+    expect(repeat).toHaveAccessibleDescription('Las dos contraseñas no coinciden.');
+
+    await user.clear(password);
+    await user.type(password, 'x'.repeat(129));
+    await user.click(submit);
+    expect(password).toHaveAccessibleDescription(/más de 128 caracteres\./);
+    expect(bodies).toEqual([]);
+  });
+
+  it.each([
+    ['PASSWORD_PWNED', 'Esa contraseña aparece en filtraciones de datos conocidas. Elige otra.'],
+    ['INVALID_INVITATION', 'El enlace de invitación no es válido o ha caducado.'],
+  ])('explica el error %s del backend', async (code, message) => {
+    const user = userEvent.setup();
+    capturePosts('/auth/activate', () => apiError(400, code));
+    renderApp(`/activar#${TOKEN}`);
+    await screen.findByRole('heading', { name: 'Activar tu cuenta' });
+
+    await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
+    await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  });
+});
+
+describe('cambio de contraseña', () => {
+  async function openChangePassword() {
+    signInAs(fakeStudent);
+    const view = renderApp('/preferencias');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('link', { name: 'Cambiar la contraseña' }));
+    await screen.findByRole('heading', { level: 1, name: 'Cambiar la contraseña' });
+    return { ...view, user };
+  }
+
+  async function fill(user: ReturnType<typeof userEvent.setup>, current: string) {
+    if (current) await user.type(screen.getByLabelText(/^Contraseña actual/), current);
+    await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
+    await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
+  }
+
+  it('cambia la contraseña, avisa de que se cierran las otras sesiones y vacía el formulario', async () => {
+    const bodies = capturePosts('/auth/password', () =>
+      HttpResponse.json({ csrfToken: 'token-nuevo' }),
+    );
+    const { user, container } = await openChangePassword();
+
+    await fill(user, 'la-actual');
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Contraseña cambiada. Hemos cerrado tu sesión en los demás dispositivos.',
+    );
+    expect(bodies).toEqual([{ currentPassword: 'la-actual', newPassword: GOOD_PASSWORD }]);
+    expect(getCsrfToken()).toBe('token-nuevo');
+    expect(screen.getByLabelText(/^Contraseña actual/)).toHaveValue('');
+    await expectNoA11yViolations(container);
+  });
+
+  it('explica si la contraseña actual no es correcta', async () => {
+    capturePosts('/auth/password', () => apiError(400, 'WRONG_CURRENT_PASSWORD'));
+    const { user } = await openChangePassword();
+
+    await fill(user, 'equivocada');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'La contraseña actual no es correcta.',
+    );
+  });
+
+  it('pide la contraseña actual antes de enviar', async () => {
+    const bodies = capturePosts('/auth/password', () => HttpResponse.json({}));
+    const { user } = await openChangePassword();
+
+    await fill(user, '');
+
+    expect(screen.getByLabelText(/^Contraseña actual/)).toHaveAccessibleDescription(
+      'Escribe la contraseña.',
+    );
+    expect(bodies).toEqual([]);
+  });
+});
+
+describe('mensajes de error', () => {
+  it('usa un mensaje genérico para errores que la interfaz no conoce', () => {
+    const t = i18n.t.bind(i18n);
+    expect(errorMessage(t, new ApiError(500, 'INTERNAL', 'x'))).toBe(
+      'Algo ha fallado. Vuelve a intentarlo en un momento.',
+    );
+    expect(errorMessage(t, new Error('x'))).toBe(
+      'Algo ha fallado. Vuelve a intentarlo en un momento.',
+    );
+    expect(errorMessage(t, new ApiError(0, 'NETWORK_ERROR', 'x'))).toBe(
+      'No se puede conectar con el servidor. Comprueba tu conexión.',
+    );
+  });
+});
