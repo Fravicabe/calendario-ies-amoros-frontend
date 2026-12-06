@@ -51,4 +51,16 @@ export const adminRoutes: RouteObject[] = [
     path: 'limites',
     lazy: async () => ({ Component: (await import('./limits/LimitsPage')).LimitsPage }),
   },
+  {
+    path: 'calendario-escolar',
+    lazy: async () => ({
+      Component: (await import('./school-calendar/SchoolCalendarPage')).SchoolCalendarPage,
+    }),
+  },
+  {
+    path: 'calendario-escolar/nuevo',
+    lazy: async () => ({
+      Component: (await import('./school-calendar/AddNonLectiveDayPage')).AddNonLectiveDayPage,
+    }),
+  },
 ];

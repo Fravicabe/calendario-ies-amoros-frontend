@@ -115,6 +115,11 @@
     "VALIDATION_ERROR": "Hi ha alguna dada que no és vàlida. Revisa el formulari.",
     "NOT_ENROLLED": "El delegat i el subdelegat han d'estar matriculats en el curs.",
     "INVALID_SUBJECT": "Alguna assignatura ja no és d'este curs. Recarrega la pàgina.",
+    "OUT_OF_ACADEMIC_YEAR": "La data ha d’estar dins del curs acadèmic (de setembre a agost).",
+    "OFFICIAL_DAY": "Les dates oficials només les pot llevar l’administració.",
+    "DAY_NOT_FOUND": "Eixe dia ja no està en el calendari. Recarrega la pàgina.",
+    "OFFICIAL_CALENDAR_NOT_FOUND": "Encara no hi ha dates oficials per a eixe curs acadèmic.",
+    "SCHOOL_CALENDAR_NOT_FOUND": "Encara no hi ha calendari escolar per a eixe curs acadèmic.",
     "UNKNOWN": "Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment."
   },
   "theme": {
@@ -143,6 +148,10 @@
       "subjects": {
         "title": "Assignatures",
         "text": "Quines assignatures hi ha, en quins cursos es fan i qui les impartix."
+      },
+      "schoolCalendar": {
+        "title": "Calendari escolar",
+        "text": "Festius, vacances i dies de lliure disposició del curs."
       }
     },
     "courses": {
@@ -308,6 +317,64 @@
       "create": "Crear l'assignatura",
       "save": "Guardar els canvis",
       "cancel": "Tornar a les assignatures"
+    },
+    "schoolCalendar": {
+      "title": "Calendari escolar",
+      "intro": "Els dies que no hi ha classe. Les dates oficials vénen de la Conselleria i de l’Ajuntament de Villena; els dies de lliure disposició del centre els afegeixes tu.",
+      "added": "Dia «{{name}}» afegit.",
+      "removed": "Dia «{{name}}» llevat.",
+      "imported": "Dates oficials recarregades.",
+      "undone": "Canvi desfet.",
+      "none": "Encara no hi ha calendari escolar per a {{year}}. Les dates oficials es publiquen en primavera.",
+      "classes": "Les classes comencen el {{start}} i acaben el {{end}}.",
+      "add": "Afegir un dia no lectiu",
+      "reimport": "Recarregar les dates oficials",
+      "daysTitle_one": "{{count}} dia no lectiu",
+      "daysTitle_other": "{{count}} dies no lectius",
+      "daysLabel": "Dies no lectius de {{year}}",
+      "scopes": {
+        "school": "Lliure disposició del centre",
+        "local": "Festiu local (Villena)",
+        "regional": "Festiu de la Comunitat Valenciana",
+        "national": "Festiu nacional"
+      },
+      "sources": {
+        "official": "Data oficial",
+        "manual": "Afegit a mà"
+      },
+      "remove": "Llevar",
+      "confirmRemove": "Vols llevar «{{name}}»?",
+      "confirmRemoveButton": "Sí, llevar-lo",
+      "confirmRemoveOfficial": "És una data oficial. Eixe dia tornarà a comptar com a dia de classe. El podràs desfer durant uns segons o recuperar-lo recarregant les dates oficials.",
+      "confirmRemoveText": "Eixe dia tornarà a comptar com a dia de classe. El podràs desfer durant uns segons.",
+      "confirmImport": "Vols recarregar les dates oficials?",
+      "confirmImportButton": "Sí, recarregar-les",
+      "confirmImportText": "Es tornen a posar els festius oficials tal com els va publicar la Conselleria. Els dies que has afegit a mà no es toquen."
+    },
+    "newDay": {
+      "title": "Afegir un dia no lectiu",
+      "intro": "Per al curs {{year}}. Si són diversos dies seguits, indica també l’últim.",
+      "fields": {
+        "nameEs": "Nom en castellà",
+        "nameCa": "Nom en valencià",
+        "nameEn": "Nom en anglés",
+        "from": "Primer dia",
+        "to": "Últim dia",
+        "scope": "Tipus de dia"
+      },
+      "hints": {
+        "nameEs": "Com es veurà en el calendari. Per exemple: Día de libre disposición",
+        "optional": "Opcional. Si el deixes buit, es mostra el nom en castellà.",
+        "to": "Deixa’l buit si és un sol dia."
+      },
+      "errors": {
+        "name": "Escriu el nom en castellà.",
+        "from": "Tria el primer dia.",
+        "outside": "La data ha d’estar dins del curs {{year}} (de setembre a agost).",
+        "order": "L’últim dia no pot anar abans del primer."
+      },
+      "submit": "Afegir el dia",
+      "cancel": "Cancel·lar i tornar al calendari escolar"
     }
   },
   "invitation": {

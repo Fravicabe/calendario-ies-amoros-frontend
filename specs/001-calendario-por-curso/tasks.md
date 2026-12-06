@@ -39,8 +39,8 @@ description: "Tareas del frontend para la especificación 001"
 - [x] T016 🅾 [P7] `src/features/admin/`: panel con una tarea por pantalla, botones de al menos 48 px, texto de 18 px, asistentes con "Paso 2 de 3" y botón "Deshacer" durante 10 segundos.
 - [x] T017 🆂 [P4] `src/features/course-admin/`: alumnos del curso, invitaciones y delegados.
 - [ ] T018 🆂 [P7] Prueba de uso con una persona de jefatura y ajustes. **Requiere al usuario.**
-- [ ] T034 [P] 🆂 [P8] Tests E2E del calendario escolar en el panel: revisar festivos, añadir un día de libre disposición y deshacerlo.
-- [ ] T035 🆂 [P8] `src/features/admin/school-calendar`: pantalla "Calendario escolar" con la lista de días no lectivos, sus nombres en los tres idiomas y botón "Deshacer".
+- [x] T034 [P] 🆂 [P8] Tests E2E del calendario escolar en el panel: revisar festivos, añadir un día de libre disposición y deshacerlo.
+- [x] T035 🆂 [P8] `src/features/admin/school-calendar`: pantalla "Calendario escolar" con la lista de días no lectivos, sus nombres en los tres idiomas y botón "Deshacer".
 
 ## Fase 4: P1 y P2, calendario 🎯 MVP
 

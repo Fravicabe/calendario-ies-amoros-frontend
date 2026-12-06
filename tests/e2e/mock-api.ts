@@ -85,6 +85,36 @@ export async function mockApi(
         }
       : null,
   });
+  // Calendario escolar del año en curso, con dos días oficiales inventados.
+  const now = new Date();
+  const start = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+  const schoolYear = `${String(start)}-${String(start + 1)}`;
+  let nonLectiveDays: Record<string, unknown>[] = [
+    {
+      id: '665f00000000000000000d01',
+      from: `${String(start)}-10-09`,
+      to: `${String(start)}-10-09`,
+      name: { es: 'Día de la Comunitat Valenciana', ca: 'Dia de la Comunitat Valenciana' },
+      scope: 'regional',
+      source: 'official',
+    },
+    {
+      id: '665f00000000000000000d02',
+      from: `${String(start)}-12-23`,
+      to: `${String(start + 1)}-01-06`,
+      name: { es: 'Vacaciones de Navidad', ca: 'Vacances de Nadal' },
+      scope: 'regional',
+      source: 'official',
+    },
+  ];
+  const daysHistory: (typeof nonLectiveDays)[] = [];
+  const schoolCalendar = () => ({
+    academicYear: schoolYear,
+    startDate: `${String(start)}-09-08`,
+    endDate: `${String(start + 1)}-06-18`,
+    nonLectiveDays,
+    canUndo: daysHistory.length > 0,
+  });
   const requests: { method: string; path: string; body: unknown; csrf: string | null }[] = [];
 
   await page.route('**/api/v1/**', async (route) => {
@@ -227,6 +257,26 @@ export async function mockApi(
     if (path === '/settings/undo') {
       limits = limitsHistory.pop() ?? limits;
       return json(route, 200, settings());
+    }
+    if (path === '/school-calendar') {
+      const asked = new URL(request.url()).searchParams.get('academicYear');
+      if (asked !== schoolYear) {
+        return json(route, 404, { error: { code: 'SCHOOL_CALENDAR_NOT_FOUND', message: '' } });
+      }
+      return json(route, 200, schoolCalendar());
+    }
+    if (path === `/school-calendar/${schoolYear}/days` && request.method() === 'POST') {
+      const day = body as { from: string; to?: string };
+      daysHistory.push(nonLectiveDays);
+      nonLectiveDays = [
+        ...nonLectiveDays,
+        { ...day, to: day.to ?? day.from, id: '665f00000000000000000d99', source: 'manual' },
+      ];
+      return json(route, 201, schoolCalendar());
+    }
+    if (path === `/school-calendar/${schoolYear}/undo`) {
+      nonLectiveDays = daysHistory.pop() ?? nonLectiveDays;
+      return json(route, 200, schoolCalendar());
     }
     if (path === '/auth/logout') {
       signedIn = false;
