@@ -210,10 +210,6 @@
   margin-bottom: 0;
 }
 
-.password-field__toggle {
-  padding-left: 0;
-}
-
 .link-button {
   min-height: var(--target-min);
   padding: 0 var(--space-2);
@@ -222,4 +218,8 @@
   color: var(--color-primary);
   text-decoration: underline;
   cursor: pointer;
+}
+
+.password-field__toggle.link-button {
+  padding-left: 0;
 }
