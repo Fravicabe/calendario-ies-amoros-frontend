@@ -758,6 +758,12 @@
         "course": "Todo el curso y el profesorado",
         "teachers": "Solo el profesorado del curso"
       }
+    },
+    "upcoming": {
+      "title": "Próximos 7 días",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "empty": "Nada en los próximos 7 días."
     }
   }
 }

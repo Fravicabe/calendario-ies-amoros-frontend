@@ -758,6 +758,12 @@
         "course": "The whole class and teachers",
         "teachers": "Only the class teachers"
       }
+    },
+    "upcoming": {
+      "title": "Next 7 days",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "empty": "Nothing in the next 7 days."
     }
   }
 }
