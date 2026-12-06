@@ -599,5 +599,139 @@
       "continue": "Choose my password",
       "lost": "If you close this page without choosing it, come back to this address and create the account again with the same email: you will get a new link and the old one will stop working."
     }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "views": {
+      "label": "View",
+      "month": "Month",
+      "week": "Week",
+      "list": "List"
+    },
+    "nav": {
+      "label": "Change dates",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "today": "Today"
+    },
+    "filters": {
+      "course": "Course",
+      "allCourses": "All my courses",
+      "type": "Show",
+      "allTypes": "Everything"
+    },
+    "types": {
+      "exam": "Exam",
+      "assignment": "Assignment",
+      "event": "Event",
+      "group_note": "Group note",
+      "personal_note": "Personal note"
+    },
+    "typesPlural": {
+      "exam": "Exams",
+      "assignment": "Assignments",
+      "event": "Events",
+      "group_note": "Group notes",
+      "personal_note": "Personal notes"
+    },
+    "legend": "Key",
+    "monthCaption": "Calendar for {{month}}",
+    "weekRange": "Week of {{range}}",
+    "today": "Today",
+    "noClasses": "No classes",
+    "nothingThisDay": "Nothing on this day",
+    "emptyMonth": "Nothing in {{month}}.",
+    "emptyWeek": "Nothing this week.",
+    "noCourses": "You are not in any course yet. Once your teachers admit you, their exams and assignments will show up here.",
+    "error": "The calendar could not be loaded.",
+    "retry": "Try again",
+    "multiDay": "From {{from}} to {{to}}",
+    "at": "at {{time}}",
+    "more_one": "{{count}} more",
+    "more_other": "{{count}} more",
+    "itemsOnDay_one": "{{count}} item",
+    "itemsOnDay_other": "{{count}} items",
+    "new": "New",
+    "detail": {
+      "subject": "Subject",
+      "course": "Course",
+      "date": "Date",
+      "time": "Time",
+      "description": "Description",
+      "teachersOnly": "Only the course's teachers can see it.",
+      "private": "Only you can see it.",
+      "hidden": "Hidden from students.",
+      "close": "Close",
+      "edit": "Edit",
+      "delete": "Delete",
+      "showHistory": "Show change history",
+      "hideHistory": "Hide history",
+      "historyTitle": "Change history",
+      "historyEmpty": "No changes.",
+      "deleteTitle": "Delete “{{title}}”?",
+      "deleteBody": "It will disappear from the course calendar. The history is kept.",
+      "deleteConfirm": "Delete",
+      "deleted": "“{{title}}” deleted."
+    },
+    "history": {
+      "create": "{{name}} created it",
+      "update": "{{name}} changed it",
+      "delete": "{{name}} deleted it",
+      "hide": "{{name}} hid it",
+      "unhide": "{{name}} showed it again",
+      "change": "{{field}}: {{from}} → {{to}}",
+      "empty": "(empty)",
+      "fields": {
+        "title": "Title",
+        "description": "Description",
+        "date": "Date",
+        "endDate": "Last day",
+        "time": "Time",
+        "visibility": "Visibility"
+      }
+    },
+    "form": {
+      "newTitle": "New entry",
+      "editTitle": "Edit “{{title}}”",
+      "type": "Type",
+      "course": "Course",
+      "subject": "Subject",
+      "subjectOptional": "Subject (optional)",
+      "chooseSubject": "Choose a subject",
+      "noSubject": "None",
+      "noSubjects": "You don't teach any subject in this course.",
+      "title": "Title",
+      "titleHint": "For example: Unit 3 exam",
+      "date": "Date",
+      "endDate": "Last day (if it lasts several days)",
+      "time": "Time (optional)",
+      "description": "Description (optional)",
+      "save": "Save",
+      "create": "Publish",
+      "saved": "“{{title}}” saved.",
+      "created": "“{{title}}” published.",
+      "errors": {
+        "title": "Write a title.",
+        "titleTooLong": "The title can't be longer than 120 characters.",
+        "date": "Choose a date.",
+        "endDate": "The last day can't be before the date.",
+        "subject": "Choose the subject.",
+        "course": "Choose the course.",
+        "descriptionTooLong": "The description can't be longer than 2000 characters."
+      },
+      "warning": {
+        "title": "Before saving",
+        "weekend": "{{date}} is a weekend.",
+        "holiday": "There are no classes on {{date}}: {{name}}.",
+        "no_classes": "There are no classes on {{date}}.",
+        "maxExamsPerWeek": "That week the course would have {{count}} exams and the limit is {{max}}.",
+        "maxExamsPerDay": "That day the course would have {{count}} exams and the limit is {{max}}.",
+        "maxItemsPerDay": "That day the course would have {{count}} exams and assignments and the limit is {{max}}.",
+        "saveAnyway": "Save anyway",
+        "chooseAnother": "Choose another date"
+      }
+    }
   }
 }

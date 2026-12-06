@@ -1,0 +1,175 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, ApiError, unwrap, type Schemas } from '../../api/client';
+
+export type Entry = Schemas['Entry'];
+export type EntryType = Entry['type'];
+export type CalendarData = Schemas['Calendar'];
+export type EntryChange = Schemas['EntryChange'];
+export type CreateEntry = Schemas['CreateEntryRequest'];
+export type UpdateEntry = Schemas['UpdateEntryRequest'];
+export type SchoolCalendar = Schemas['SchoolCalendar'];
+
+export const ENTRY_TYPES = [
+  'exam',
+  'assignment',
+  'event',
+  'group_note',
+  'personal_note',
+] as const satisfies readonly EntryType[];
+
+export function isEntryType(value: string | null): value is EntryType {
+  return ENTRY_TYPES.some((type) => type === value);
+}
+
+export interface CalendarFilters {
+  from: string;
+  to: string;
+  courseId?: string | undefined;
+  type?: EntryType | undefined;
+}
+
+export const calendarKeys = {
+  all: ['calendar'] as const,
+  range: (filters: CalendarFilters) => ['calendar', 'range', filters] as const,
+  history: (id: string) => ['calendar', 'history', id] as const,
+  schoolCalendar: (year: string) => ['calendar', 'school-calendar', year] as const,
+};
+
+export function useCalendar(filters: CalendarFilters) {
+  return useQuery({
+    queryKey: calendarKeys.range(filters),
+    queryFn: () =>
+      unwrap(
+        api.GET('/calendar', {
+          params: {
+            query: {
+              from: filters.from,
+              to: filters.to,
+              ...(filters.courseId ? { courseId: filters.courseId } : {}),
+              ...(filters.type ? { type: filters.type } : {}),
+            },
+          },
+        }),
+      ),
+    // Al cambiar de mes se sigue viendo el anterior hasta que llega el nuevo.
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Calendario escolar (festivos y vacaciones); `null` si aún no hay para ese curso. */
+export function useSchoolCalendar(academicYear: string) {
+  return useQuery({
+    queryKey: calendarKeys.schoolCalendar(academicYear),
+    queryFn: async () => {
+      try {
+        return await unwrap(api.GET('/school-calendar', { params: { query: { academicYear } } }));
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
+    },
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useEntryHistory(id: string, enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: calendarKeys.history(id),
+    queryFn: () =>
+      unwrap(api.GET('/entries/{id}/history', { params: { path: { id }, query: { limit: 50 } } })),
+  });
+}
+
+/** Asignaturas que imparte el profesor en un curso (para crear exámenes y entregas). */
+export function useMySubjects(courseId: string, teacherId: string) {
+  return useQuery({
+    enabled: courseId !== '',
+    queryKey: ['calendar', 'subjects', courseId] as const,
+    queryFn: async () => {
+      const page = await unwrap(
+        api.GET('/subjects', { params: { query: { courseId, limit: 100 } } }),
+      );
+      return page.items;
+    },
+    select: (subjects) =>
+      subjects
+        .filter((subject) => subject.teacherIds.includes(teacherId))
+        .sort((a, b) => a.name.localeCompare(b.name, 'es', { numeric: true })),
+  });
+}
+
+function useInvalidateCalendar() {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: calendarKeys.all }),
+      // La carga del curso y el resumen de administración dependen de las entradas.
+      queryClient.invalidateQueries({ queryKey: ['workload'] }),
+      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] }),
+    ]);
+}
+
+export function useCreateEntry() {
+  const invalidate = useInvalidateCalendar();
+  return useMutation({
+    mutationFn: (body: CreateEntry) => unwrap(api.POST('/entries', { body })),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdateEntry() {
+  const invalidate = useInvalidateCalendar();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdateEntry }) =>
+      unwrap(api.PATCH('/entries/{id}', { params: { path: { id } }, body })),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteEntry() {
+  const invalidate = useInvalidateCalendar();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE('/entries/{id}', { params: { path: { id } } })),
+    onSuccess: invalidate,
+  });
+}
+
+/** Avisos del backend que se pueden saltar confirmando (409). */
+export type SaveWarning =
+  | {
+      code: 'NON_LECTIVE_DAY';
+      date: string;
+      reason: 'weekend' | 'holiday' | 'no_classes';
+      name?: string;
+    }
+  | {
+      code: 'WORKLOAD_LIMIT_EXCEEDED';
+      overloads: {
+        limit: 'maxExamsPerWeek' | 'maxExamsPerDay' | 'maxItemsPerDay';
+        max: number;
+        count: number;
+        period: string;
+      }[];
+    };
+
+export function saveWarning(error: unknown): SaveWarning | null {
+  if (!(error instanceof ApiError) || error.status !== 409) return null;
+  const details = error.details as Record<string, unknown> | undefined;
+  if (error.code === 'NON_LECTIVE_DAY' && details && typeof details.date === 'string') {
+    return {
+      code: 'NON_LECTIVE_DAY',
+      ...(details as Omit<Extract<SaveWarning, { code: 'NON_LECTIVE_DAY' }>, 'code'>),
+    };
+  }
+  if (error.code === 'WORKLOAD_LIMIT_EXCEEDED' && details && Array.isArray(details.overloads)) {
+    return {
+      code: 'WORKLOAD_LIMIT_EXCEEDED',
+      overloads: details.overloads as Extract<
+        SaveWarning,
+        { code: 'WORKLOAD_LIMIT_EXCEEDED' }
+      >['overloads'],
+    };
+  }
+  return null;
+}

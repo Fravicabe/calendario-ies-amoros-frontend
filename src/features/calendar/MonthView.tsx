@@ -1,0 +1,85 @@
+import { useTranslation } from 'react-i18next';
+import type { Entry } from './api';
+import { monthWeeks } from './dates';
+import { EntryChip } from './EntryItem';
+import { useDateFormat } from './format';
+import type { DayInfo } from './model';
+
+interface Props {
+  anchor: string;
+  today: string;
+  byDay: Map<string, Entry[]>;
+  dayInfo: (day: string) => DayInfo;
+  subjectName: (entry: Entry) => string | undefined;
+  onOpen: (entry: Entry) => void;
+}
+
+/**
+ * Mes en una tabla de verdad: el lector de pantalla anuncia el día de la semana (cabecera de
+ * columna) y la fecha completa de cada celda. Los días de otro mes se ven atenuados.
+ */
+export function MonthView({ anchor, today, byDay, dayInfo, subjectName, onOpen }: Props) {
+  const { t } = useTranslation();
+  const format = useDateFormat();
+  const weeks = monthWeeks(anchor);
+  const month = anchor.slice(0, 7);
+  return (
+    <table className="month">
+      <caption className="visually-hidden">
+        {t('calendar.monthCaption', { month: format.month(anchor) })}
+      </caption>
+      <thead>
+        <tr>
+          {(weeks[0] ?? []).map((day) => (
+            <th key={day} scope="col">
+              <abbr title={format.weekdayLong(day)}>{format.weekdayNarrow(day)}</abbr>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {weeks.map((week) => (
+          <tr key={week[0]}>
+            {week.map((day) => {
+              const entries = byDay.get(day) ?? [];
+              const info = dayInfo(day);
+              const classes = [
+                'month__day',
+                day.slice(0, 7) === month ? '' : 'month__day--other',
+                info.lective ? '' : 'month__day--off',
+                day === today ? 'month__day--today' : '',
+              ]
+                .filter(Boolean)
+                .join(' ');
+              return (
+                <td key={day} className={classes} aria-current={day === today ? 'date' : undefined}>
+                  <div className="month__head">
+                    <span className="month__number" aria-hidden="true">
+                      {format.dayNumber(day)}
+                    </span>
+                    <span className="visually-hidden">{format.full(day)}</span>
+                    {day === today && <span className="month__today">{t('calendar.today')}</span>}
+                  </div>
+                  {!info.lective && info.name && <p className="month__off-name">{info.name}</p>}
+                  {entries.length > 0 && (
+                    <ul className="month__entries">
+                      {entries.map((entry) => (
+                        <li key={entry.id}>
+                          <EntryChip
+                            entry={entry}
+                            subjectName={subjectName(entry)}
+                            onOpen={onOpen}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

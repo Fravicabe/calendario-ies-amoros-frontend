@@ -599,5 +599,139 @@
       "continue": "Elegir mi contraseña",
       "lost": "Si cierras esta página sin elegirla, vuelve a esta dirección y crea la cuenta otra vez con el mismo correo: recibirás un enlace nuevo y el anterior dejará de valer."
     }
+  },
+  "calendar": {
+    "title": "Calendario",
+    "views": {
+      "label": "Vista",
+      "month": "Mes",
+      "week": "Semana",
+      "list": "Lista"
+    },
+    "nav": {
+      "label": "Cambiar de fechas",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "previousWeek": "Semana anterior",
+      "nextWeek": "Semana siguiente",
+      "today": "Hoy"
+    },
+    "filters": {
+      "course": "Curso",
+      "allCourses": "Todos mis cursos",
+      "type": "Qué mostrar",
+      "allTypes": "Todo"
+    },
+    "types": {
+      "exam": "Examen",
+      "assignment": "Entrega",
+      "event": "Evento",
+      "group_note": "Nota del grupo",
+      "personal_note": "Nota personal"
+    },
+    "typesPlural": {
+      "exam": "Exámenes",
+      "assignment": "Entregas",
+      "event": "Eventos",
+      "group_note": "Notas del grupo",
+      "personal_note": "Notas personales"
+    },
+    "legend": "Leyenda",
+    "monthCaption": "Calendario de {{month}}",
+    "weekRange": "Semana del {{range}}",
+    "today": "Hoy",
+    "noClasses": "Sin clase",
+    "nothingThisDay": "Nada este día",
+    "emptyMonth": "No hay nada en {{month}}.",
+    "emptyWeek": "No hay nada esta semana.",
+    "noCourses": "Aún no estás en ningún curso. Cuando tu profesorado te admita, verás aquí sus exámenes y entregas.",
+    "error": "No se ha podido cargar el calendario.",
+    "retry": "Reintentar",
+    "multiDay": "Del {{from}} al {{to}}",
+    "at": "a las {{time}}",
+    "more_one": "{{count}} más",
+    "more_other": "{{count}} más",
+    "itemsOnDay_one": "{{count}} elemento",
+    "itemsOnDay_other": "{{count}} elementos",
+    "new": "Nuevo",
+    "detail": {
+      "subject": "Asignatura",
+      "course": "Curso",
+      "date": "Fecha",
+      "time": "Hora",
+      "description": "Descripción",
+      "teachersOnly": "Solo lo ve el profesorado del curso.",
+      "private": "Solo la ves tú.",
+      "hidden": "Oculta para el alumnado.",
+      "close": "Cerrar",
+      "edit": "Editar",
+      "delete": "Borrar",
+      "showHistory": "Ver historial de cambios",
+      "hideHistory": "Ocultar historial",
+      "historyTitle": "Historial de cambios",
+      "historyEmpty": "Sin cambios.",
+      "deleteTitle": "¿Borrar «{{title}}»?",
+      "deleteBody": "Desaparecerá del calendario del curso. El historial se conserva.",
+      "deleteConfirm": "Borrar",
+      "deleted": "«{{title}}» borrado."
+    },
+    "history": {
+      "create": "{{name}} lo creó",
+      "update": "{{name}} lo cambió",
+      "delete": "{{name}} lo borró",
+      "hide": "{{name}} lo ocultó",
+      "unhide": "{{name}} lo volvió a mostrar",
+      "change": "{{field}}: {{from}} → {{to}}",
+      "empty": "(vacío)",
+      "fields": {
+        "title": "Título",
+        "description": "Descripción",
+        "date": "Fecha",
+        "endDate": "Último día",
+        "time": "Hora",
+        "visibility": "Visibilidad"
+      }
+    },
+    "form": {
+      "newTitle": "Nueva entrada",
+      "editTitle": "Editar «{{title}}»",
+      "type": "Tipo",
+      "course": "Curso",
+      "subject": "Asignatura",
+      "subjectOptional": "Asignatura (opcional)",
+      "chooseSubject": "Elige una asignatura",
+      "noSubject": "Ninguna",
+      "noSubjects": "No impartes ninguna asignatura en este curso.",
+      "title": "Título",
+      "titleHint": "Por ejemplo: Examen del tema 3",
+      "date": "Fecha",
+      "endDate": "Último día (si dura varios días)",
+      "time": "Hora (opcional)",
+      "description": "Descripción (opcional)",
+      "save": "Guardar",
+      "create": "Publicar",
+      "saved": "«{{title}}» guardado.",
+      "created": "«{{title}}» publicado.",
+      "errors": {
+        "title": "Escribe un título.",
+        "titleTooLong": "El título no puede tener más de 120 caracteres.",
+        "date": "Elige una fecha.",
+        "endDate": "El último día no puede ser anterior a la fecha.",
+        "subject": "Elige la asignatura.",
+        "course": "Elige el curso.",
+        "descriptionTooLong": "La descripción no puede tener más de 2000 caracteres."
+      },
+      "warning": {
+        "title": "Antes de guardar",
+        "weekend": "El {{date}} es fin de semana.",
+        "holiday": "El {{date}} no hay clase: {{name}}.",
+        "no_classes": "El {{date}} no hay clase.",
+        "maxExamsPerWeek": "Esa semana el curso tendría {{count}} exámenes y el límite es {{max}}.",
+        "maxExamsPerDay": "Ese día el curso tendría {{count}} exámenes y el límite es {{max}}.",
+        "maxItemsPerDay": "Ese día el curso tendría {{count}} exámenes y entregas y el límite es {{max}}.",
+        "saveAnyway": "Guardar igualmente",
+        "chooseAnother": "Elegir otra fecha"
+      }
+    }
   }
 }

@@ -155,7 +155,7 @@
         "properties": {
           "token": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "pattern": "^(?:[0-9a-f]{64}|[A-Za-z0-9_-]{43})$",
             "description": "Token del enlace de invitación (lo que va tras `#`)."
           },
           "password": {
@@ -1466,12 +1466,32 @@
             "items": {
               "$ref": "#/components/schemas/Entry"
             }
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            },
+            "description": "Nombres de las asignaturas de `items`: el alumnado no puede pedir la lista de asignaturas."
           }
         },
         "required": [
           "from",
           "to",
-          "items"
+          "items",
+          "subjects"
         ]
       },
       "Entry": {
@@ -2360,7 +2380,7 @@
           "url": {
             "type": "string",
             "description": "Enlace secreto para suscribirse desde Google Calendar, Outlook o el móvil. Solo se muestra una vez: tratarlo como una contraseña.",
-            "example": "https://calendario.example.test/api/v1/ical/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCd.ics"
+            "example": "https://calendario.example.test/api/v1/ical/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.ics"
           }
         },
         "required": [

@@ -130,7 +130,8 @@ describe('expulsión al caducar la sesión', () => {
     );
     await api.GET('/calendar', { params: { query: { from: '2027-01-01', to: '2027-01-31' } } });
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Tu sesión ha caducado');
+    const notice = await screen.findByText(/Tu sesión ha caducado/);
+    expect(notice.closest('[role="status"]')).not.toBeNull();
     expect(router.state.location.pathname).toBe('/entrar');
     expect(screen.queryByText(/Sesión de/)).not.toBeInTheDocument();
   });

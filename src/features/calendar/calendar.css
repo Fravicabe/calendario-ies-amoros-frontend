@@ -1,0 +1,556 @@
+/* Calendario (P1/P2). Colores por tipo de entrada con valor en claro y oscuro (tokens.css);
+   el tipo siempre va además con icono y texto. */
+
+.entry--exam {
+  --entry-fg: var(--color-exam);
+  --entry-bg: var(--color-exam-bg);
+  --entry-dot: var(--color-exam-dot);
+}
+
+.entry--assignment {
+  --entry-fg: var(--color-delivery);
+  --entry-bg: var(--color-delivery-bg);
+  --entry-dot: var(--color-delivery-dot);
+}
+
+.entry--event {
+  --entry-fg: var(--color-event);
+  --entry-bg: var(--color-event-bg);
+  --entry-dot: var(--color-event-dot);
+}
+
+.entry--group_note {
+  --entry-fg: var(--color-course);
+  --entry-bg: var(--color-course-bg);
+  --entry-dot: var(--color-course);
+}
+
+.entry--personal_note {
+  --entry-fg: var(--color-text);
+  --entry-bg: var(--color-surface-alt);
+  --entry-dot: var(--color-text-muted);
+}
+
+/* Cabecera y barra de herramientas */
+.calendar-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.calendar-page__header h1 {
+  margin: 0;
+}
+
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.calendar-views {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.calendar-views__button {
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-4);
+  border: 0;
+  border-radius: calc(var(--radius) - 3px);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar-views__button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.calendar-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.calendar-filter {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.calendar-filter__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.calendar-filter .field__input {
+  min-width: 11rem;
+}
+
+.calendar-nav {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.calendar-nav__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.calendar-nav__period {
+  flex: 1;
+  margin: 0;
+  font-size: 1.375rem;
+  text-align: center;
+}
+
+.calendar-nav__period::first-letter {
+  text-transform: uppercase;
+}
+
+.calendar-page__status:empty {
+  display: none;
+}
+
+.calendar-page__status {
+  margin: 0 0 var(--space-3);
+  font-weight: 600;
+}
+
+.calendar-body[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* Vista de mes */
+.month {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.month th {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.month abbr {
+  text-decoration: none;
+}
+
+.month__day {
+  position: relative;
+  height: 7rem;
+  padding: var(--space-1);
+  overflow: hidden;
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.month tr > .month__day:last-child {
+  border-right: 0;
+}
+
+.month tbody tr:last-child .month__day {
+  border-bottom: 0;
+}
+
+.month__day--off {
+  background: var(--color-surface-alt);
+}
+
+.month__day--other .month__number {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.month__head {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: 1.75rem;
+}
+
+.month__number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.month__day--today .month__number {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.month__today {
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.month__off-name {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.month__entries {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry-chip {
+  /* relative: el texto oculto se queda dentro del botón y no ensancha la página. */
+  position: relative;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  min-height: 1.75rem;
+  padding: 2px 6px;
+  border: 0;
+  border-left: 3px solid var(--entry-dot);
+  border-radius: 4px;
+  background: var(--entry-bg);
+  color: var(--entry-fg);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entry-chip svg {
+  flex-shrink: 0;
+}
+
+.entry-chip__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* En móvil el mes solo muestra el icono de cada entrada (el nombre accesible lo dice todo). */
+@media (width < 40rem) {
+  .month__day {
+    height: 4.5rem;
+    padding: 2px;
+  }
+
+  .month__off-name,
+  .month__today {
+    display: none;
+  }
+
+  .month__entries {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .entry-chip {
+    justify-content: center;
+    width: auto;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    padding: 2px;
+    border-left: 0;
+  }
+
+  /* Oculto a la vista, pero sigue en el nombre accesible del botón. */
+  .entry-chip__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Vistas de semana y lista */
+.agenda {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agenda__day {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.agenda__day--off {
+  background: var(--color-surface-alt);
+}
+
+.agenda__day[aria-current='date'] {
+  border-color: var(--color-primary);
+  box-shadow:
+    inset 4px 0 0 var(--color-primary),
+    var(--shadow-card);
+}
+
+.agenda__heading {
+  margin: 0 0 var(--space-2);
+  font-size: 1.0625rem;
+}
+
+.agenda__heading::first-letter {
+  text-transform: uppercase;
+}
+
+.agenda__today,
+.agenda__off {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.agenda__today {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.agenda__off {
+  background: var(--color-holiday-bg);
+  color: var(--color-holiday);
+}
+
+.agenda__nothing,
+.agenda__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.agenda__entries {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry-card {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-left: 4px solid var(--entry-dot);
+  border-radius: var(--radius);
+  background: var(--entry-bg);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entry-card__icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--entry-fg);
+}
+
+.entry-card__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.entry-card__type {
+  color: var(--entry-fg);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.entry-card__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.entry-card__meta {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+/* Detalle */
+.entry-badge {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0 0 var(--space-3);
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  background: var(--entry-bg);
+  color: var(--entry-fg);
+  font-weight: 700;
+}
+
+.entry-detail {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.entry-detail div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: var(--space-3);
+}
+
+.entry-detail dt {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.entry-detail dd {
+  margin: 0;
+}
+
+.entry-detail__description {
+  white-space: pre-wrap;
+}
+
+.entry-history ol {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+}
+
+.entry-history p {
+  margin: 0;
+}
+
+/* Formulario */
+.entry-form__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.entry-form__types legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.entry-form__type {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.entry-form__type:has(input:checked) {
+  border-color: var(--entry-dot);
+  background: var(--entry-bg);
+  color: var(--entry-fg);
+}
+
+.entry-form__type input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--entry-dot);
+}
+
+.entry-form__dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.entry-form__description {
+  resize: vertical;
+}
+
+.entry-form__warning-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+@media (width < 40rem) {
+  .entry-form__dates {
+    grid-template-columns: 1fr;
+  }
+
+  .entry-detail div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .calendar-filter .field__input {
+    min-width: 0;
+  }
+
+  .calendar-toolbar {
+    align-items: stretch;
+  }
+}

@@ -1,0 +1,243 @@
+import type { MyCourse } from '../../src/api/client';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { expectNoA11yViolations } from '../helpers/axe';
+import { renderApp, signInAs } from '../helpers/render-app';
+import { mockCalendarApi, TODAY } from '../mocks/calendar-api';
+import { fakeCourse, fakeStudent, fakeTeacher } from '../mocks/data';
+
+const teacherCourse = { ...fakeCourse, roles: ['teacher', 'tutor'] as MyCourse['roles'] };
+
+beforeEach(() => {
+  // Solo se finge la fecha: los temporizadores siguen siendo reales para user-event.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(`${TODAY}T10:00:00`));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('calendario del alumnado', () => {
+  it('muestra el mes con hoy, los festivos y cada entrada con su tipo y asignatura', async () => {
+    mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/calendario');
+
+    await screen.findByRole('heading', { level: 1, name: 'Calendario' });
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('diciembre de 2026');
+    const table = await screen.findByRole('table', { name: 'Calendario de diciembre de 2026' });
+    const today = within(table).getByText('miércoles, 9 de diciembre de 2026').closest('td');
+    expect(today).toHaveAttribute('aria-current', 'date');
+    expect(
+      within(today as HTMLElement).getByRole('button', {
+        name: 'Examen Examen tema 3 · Programación',
+      }),
+    ).toBeInTheDocument();
+    // Un evento de dos días sale en los dos.
+    expect(within(table).getAllByRole('button', { name: /Charla de ciberseguridad/ })).toHaveLength(
+      2,
+    );
+    expect(within(table).getAllByText('Vacaciones de Navidad').length).toBeGreaterThan(1);
+    // Sin permiso para publicar.
+    expect(screen.queryByRole('button', { name: 'Nuevo' })).not.toBeInTheDocument();
+    await expectNoA11yViolations(container);
+  });
+
+  it('abre el detalle de una entrada, sin editar ni historial', async () => {
+    const user = userEvent.setup();
+    mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/calendario');
+
+    await user.click(await screen.findByRole('button', { name: /^Examen Examen tema 3/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Examen tema 3' });
+    expect(dialog).toHaveTextContent('miércoles, 9 de diciembre de 2026');
+    expect(dialog).toHaveTextContent('09:30');
+    expect(dialog).toHaveTextContent('Programación');
+    expect(dialog).toHaveTextContent('Entra todo el tema 3.');
+    expect(within(dialog).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: /historial/ })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('cambia de vista y de semana, y lo guarda en la dirección', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    const { router } = renderApp('/calendario');
+    await screen.findByRole('table');
+
+    await user.click(screen.getByRole('button', { name: 'Semana' }));
+    expect(screen.getByRole('button', { name: 'Semana' })).toHaveAttribute('aria-pressed', 'true');
+    expect(router.state.location.search).toBe('?vista=semana');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Semana del 7–13 dic 2026');
+    expect(
+      await screen.findByRole('heading', { level: 3, name: /^miércoles, 9 de diciembre Hoy/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: /sábado, 12 de diciembre Sin clase/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Examen Examen tema 3 Programación · a las 09:30/ }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Semana siguiente' }));
+    expect(router.state.location.search).toBe('?vista=semana&fecha=2026-12-14');
+    expect(await screen.findAllByText('Nada este día')).toHaveLength(7);
+    expect(api.requests.at(-1)?.query).toBe('?from=2026-12-14&to=2026-12-20');
+
+    await user.click(screen.getByRole('button', { name: 'Hoy' }));
+    expect(router.state.location.search).toBe('?vista=semana');
+  });
+
+  it('la lista solo enseña los días con algo y filtra por tipo', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/calendario?vista=lista');
+
+    expect(await screen.findAllByRole('heading', { level: 3 })).toHaveLength(3);
+    await user.selectOptions(screen.getByLabelText('Qué mostrar'), 'Exámenes');
+    await waitFor(() => {
+      expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
+    });
+    expect(api.requests.at(-1)?.query).toBe('?from=2026-12-01&to=2026-12-31&type=exam');
+
+    await user.click(screen.getByRole('button', { name: 'Mes siguiente' }));
+    expect(await screen.findByText('No hay nada en enero de 2027.')).toBeInTheDocument();
+  });
+
+  it('sin cursos, explica que aún no hay nada', async () => {
+    signInAs(fakeStudent, []);
+    renderApp('/calendario');
+    expect(await screen.findByText(/Aún no estás en ningún curso/)).toBeInTheDocument();
+  });
+});
+
+describe('calendario del profesorado', () => {
+  async function openNew(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(await screen.findByRole('button', { name: 'Nuevo' }));
+    return screen.getByRole('dialog', { name: 'Nueva entrada' });
+  }
+
+  it('publica un examen: comprueba los campos y solo ofrece sus asignaturas', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi({ canEdit: true });
+    signInAs(fakeTeacher, [teacherCourse]);
+    const { container } = renderApp('/calendario');
+    const dialog = await openNew(user);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+    expect(within(dialog).getByLabelText(/^Título/)).toHaveAccessibleDescription(
+      /Escribe un título\./,
+    );
+    expect(within(dialog).getByLabelText('Asignatura')).toHaveAccessibleDescription(
+      'Elige la asignatura.',
+    );
+    const subject = within(dialog).getByLabelText('Asignatura');
+    expect(
+      within(subject)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Elige una asignatura', 'Programación']);
+    await expectNoA11yViolations(container);
+
+    await user.selectOptions(subject, 'Programación');
+    await user.type(within(dialog).getByLabelText(/^Título/), 'Examen tema 4');
+    await user.clear(within(dialog).getByLabelText(/^Fecha/));
+    await user.type(within(dialog).getByLabelText(/^Fecha/), '2026-12-15');
+    await user.type(within(dialog).getByLabelText('Hora (opcional)'), '10:00');
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+
+    await screen.findByText('«Examen tema 4» publicado.');
+    expect(api.requests.find((r) => r.method === 'POST')?.body).toEqual({
+      type: 'exam',
+      title: 'Examen tema 4',
+      date: '2026-12-15',
+      courseId: fakeCourse.id,
+      subjectId: '665f0000000000000000b001',
+      time: '10:00',
+    });
+    expect(
+      await screen.findByRole('button', { name: /^Examen Examen tema 4/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('avisa de un día sin clase y de la sobrecarga, y deja guardar igualmente', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi({ canEdit: true });
+    signInAs(fakeTeacher, [teacherCourse]);
+    renderApp('/calendario');
+    const dialog = await openNew(user);
+
+    await user.selectOptions(within(dialog).getByLabelText('Asignatura'), 'Programación');
+    await user.type(within(dialog).getByLabelText(/^Título/), 'Recuperación');
+    await user.clear(within(dialog).getByLabelText(/^Fecha/));
+    await user.type(within(dialog).getByLabelText(/^Fecha/), '2026-12-12');
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent('El sábado, 12 de diciembre de 2026 es fin de semana.');
+    // Elegir otra fecha devuelve el foco a la fecha.
+    await user.click(within(alert).getByRole('button', { name: 'Elegir otra fecha' }));
+    expect(within(dialog).getByLabelText(/^Fecha/)).toHaveFocus();
+
+    await user.clear(within(dialog).getByLabelText(/^Fecha/));
+    await user.type(within(dialog).getByLabelText(/^Fecha/), TODAY);
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+    const overload = await within(dialog).findByRole('alert');
+    expect(overload).toHaveTextContent('Ese día el curso tendría 2 exámenes y el límite es 1.');
+    await user.click(within(overload).getByRole('button', { name: 'Guardar igualmente' }));
+
+    await screen.findByText('«Recuperación» publicado.');
+    const posts = api.requests.filter((r) => r.method === 'POST');
+    expect(posts.at(-1)?.body).toMatchObject({ date: TODAY, confirmOverload: true });
+    expect(posts.at(-1)?.body).not.toHaveProperty('confirmNonLective');
+  });
+
+  it('edita la fecha de un examen, ve el historial y lo borra', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi({ canEdit: true });
+    signInAs(fakeTeacher, [teacherCourse]);
+    renderApp('/calendario?vista=lista');
+
+    await user.click(await screen.findByRole('button', { name: /^Examen Examen tema 3/ }));
+    let dialog = screen.getByRole('dialog', { name: 'Examen tema 3' });
+    await user.click(within(dialog).getByRole('button', { name: 'Ver historial de cambios' }));
+    expect(await within(dialog).findByText('Profesor de Prueba lo cambió')).toBeInTheDocument();
+    expect(dialog).toHaveTextContent('Fecha: 2026-12-02 → 2026-12-09');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Editar' }));
+    dialog = screen.getByRole('dialog', { name: 'Editar «Examen tema 3»' });
+    expect(within(dialog).queryByRole('group', { name: 'Tipo' })).not.toBeInTheDocument();
+    await user.clear(within(dialog).getByLabelText(/^Fecha/));
+    await user.type(within(dialog).getByLabelText(/^Fecha/), '2026-12-16');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    await screen.findByText('«Examen tema 3» guardado.');
+    expect(api.requests.find((r) => r.method === 'PATCH')?.body).toEqual({
+      title: 'Examen tema 3',
+      date: '2026-12-16',
+      endDate: null,
+      time: '09:30',
+      description: 'Entra todo el tema 3.',
+    });
+
+    await user.click(await screen.findByRole('button', { name: /^Examen Examen tema 3/ }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Examen tema 3' })).getByRole('button', {
+        name: 'Borrar',
+      }),
+    );
+    const confirm = screen.getByRole('dialog', { name: '¿Borrar «Examen tema 3»?' });
+    await user.click(within(confirm).getByRole('button', { name: 'Borrar' }));
+    await screen.findByText('«Examen tema 3» borrado.');
+    expect(api.requests.some((r) => r.method === 'DELETE')).toBe(true);
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: /^Examen Examen tema 3/ }),
+      ).not.toBeInTheDocument();
+    });
+  });
+});
