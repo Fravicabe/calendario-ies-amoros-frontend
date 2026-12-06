@@ -790,6 +790,16 @@
       "level2": "Varios",
       "level3": "Día cargado",
       "none": "Sin clase"
+    },
+    "student": {
+      "intro": "Las semanas que vienen con más exámenes y entregas de tus asignaturas. Pulsa una semana para verla en el calendario.",
+      "noCourses": "Aún no estás en ningún curso.",
+      "busyTitle": "Semanas más cargadas",
+      "allTitle": "Todas las semanas",
+      "showAll_one": "Ver la semana",
+      "showAll_other": "Ver las {{count}} semanas",
+      "none": "En estas semanas no hay exámenes ni entregas.",
+      "loadedDays": "Días cargados: {{days}}"
     }
   }
 }

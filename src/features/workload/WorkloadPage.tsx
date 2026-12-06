@@ -18,6 +18,7 @@ import {
 } from '../calendar/dates';
 import { useDateFormat } from '../calendar/format';
 import { useWorkload, type WorkloadDay, type WorkloadWeek } from './api';
+import { StudentWeeks } from './StudentWeeks';
 import '../calendar/calendar.css';
 import './workload.css';
 
@@ -33,7 +34,8 @@ function heatLevel(day: WorkloadDay): number {
 
 /**
  * P3: carga de un curso por semanas y días, para elegir fecha sin saturar al grupo. Para
- * el profesorado de sus cursos y para la jefatura de estudios, de cualquiera.
+ * el profesorado de sus cursos y para la jefatura de estudios, de cualquiera. El alumnado
+ * (P3.5) ve qué semanas vienen más cargadas.
  */
 export function WorkloadPage() {
   const { t } = useTranslation();
@@ -51,9 +53,12 @@ export function WorkloadPage() {
   const myCourses = session.data?.status === 'authenticated' ? session.data.courses : [];
   const isHead = user?.headOfStudies === true;
   const allCourses = useAllCourses(academicYearOfIso(from), isHead);
+  const isStudent = user?.role === 'student';
   const courses = isHead
     ? (allCourses.data ?? [])
-    : myCourses.filter((c) => c.roles.some((r) => r === 'teacher' || r === 'tutor'));
+    : isStudent
+      ? myCourses
+      : myCourses.filter((c) => c.roles.some((r) => r === 'teacher' || r === 'tutor'));
   const courseParam = params.get('curso');
   const courseId = (courses.find((c) => c.id === courseParam) ?? courses[0])?.id;
   const workload = useWorkload(courseId, from, to);
@@ -143,7 +148,9 @@ export function WorkloadPage() {
       <div className="calendar-page__header">
         <h1>{t('nav.workload')}</h1>
       </div>
-      <p className="workload-page__intro">{t('workload.intro')}</p>
+      <p className="workload-page__intro">
+        {isStudent ? t('workload.student.intro') : t('workload.intro')}
+      </p>
 
       {courses.length > 1 && (
         <div className="calendar-filters">
@@ -201,7 +208,9 @@ export function WorkloadPage() {
       </nav>
 
       {courses.length === 0 && !(isHead && allCourses.isPending) ? (
-        <Notice tone="info">{t('workload.noCourses')}</Notice>
+        <Notice tone="info">
+          {isStudent ? t('workload.student.noCourses') : t('workload.noCourses')}
+        </Notice>
       ) : workload.isError && !data ? (
         <Notice tone="error">
           <p>{errorMessage(t, workload.error)}</p>
@@ -216,6 +225,8 @@ export function WorkloadPage() {
         </Notice>
       ) : !data ? (
         <p role="status">{t('common.loading')}</p>
+      ) : isStudent && courseId ? (
+        <StudentWeeks data={data} courseId={courseId} counts={counts} />
       ) : (
         <>
           <p className="workload-page__limits">

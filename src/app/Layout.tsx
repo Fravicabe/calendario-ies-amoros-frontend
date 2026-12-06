@@ -16,7 +16,7 @@ interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { to: '/calendario', labelKey: 'nav.calendar' },
-  { to: '/carga', labelKey: 'nav.workload', roles: ['teacher'] },
+  { to: '/carga', labelKey: 'nav.workload', roles: ['teacher', 'student'] },
   { to: '/mi-curso', labelKey: 'nav.myCourse', roles: ['teacher'] },
 ];
 

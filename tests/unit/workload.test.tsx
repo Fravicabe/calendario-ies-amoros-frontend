@@ -7,7 +7,7 @@ import { addDays, daysInRange, isWeekend } from '../../src/features/calendar/dat
 import { expectNoA11yViolations } from '../helpers/axe';
 import { renderApp, signInAs } from '../helpers/render-app';
 import { TODAY } from '../mocks/calendar-api';
-import { fakeCourse, fakeTeacher } from '../mocks/data';
+import { fakeCourse, fakeStudent, fakeTeacher } from '../mocks/data';
 import { server } from '../mocks/server';
 
 // Carga de un curso (P3). Datos inventados; hoy es el miércoles 9 de diciembre de 2026.
@@ -152,6 +152,33 @@ describe('vista de carga (P3)', () => {
     await user.selectOptions(select, '1º SMR');
     await screen.findByRole('table', { name: 'Carga de 1º SMR por semanas y días' });
     expect(requests.at(-1)).toMatch(new RegExp(`^${otherCourse.id}`));
+  });
+
+  it('el alumnado ve solo sus semanas más cargadas y puede ver todas (P3.5)', async () => {
+    const user = userEvent.setup();
+    const requests = mockWorkload();
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/carga');
+
+    const section = await screen.findByRole('region', { name: 'Semanas más cargadas' });
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(requests).toEqual([`${fakeCourse.id}?from=2026-12-07&to=2027-01-31`]);
+    // Solo hay carga la primera semana: es la única que sale.
+    const items = within(section).getAllByRole('listitem');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent('3 exámenes · 1 entrega');
+    expect(items[0]).toHaveTextContent('Más de 2 exámenes');
+    expect(items[0]).toHaveTextContent('Días cargados: jueves');
+    expect(within(section).getByRole('link', { name: /7.*13 dic/ })).toHaveAttribute(
+      'href',
+      `/calendario?vista=semana&fecha=2026-12-07&curso=${fakeCourse.id}`,
+    );
+    await expectNoA11yViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Ver las 8 semanas' }));
+    const all = screen.getByRole('region', { name: 'Todas las semanas' });
+    expect(within(all).getAllByRole('listitem')).toHaveLength(8);
+    expect(within(all).getAllByText('Nada')).toHaveLength(7);
   });
 
   it('sin cursos, lo explica', async () => {

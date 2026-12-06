@@ -790,6 +790,16 @@
       "level2": "Diversos",
       "level3": "Dia carregat",
       "none": "Sense classe"
+    },
+    "student": {
+      "intro": "Les setmanes que vénen amb més exàmens i entregues de les teues assignatures. Prem una setmana per a veure-la en el calendari.",
+      "noCourses": "Encara no estàs en cap curs.",
+      "busyTitle": "Setmanes més carregades",
+      "allTitle": "Totes les setmanes",
+      "showAll_one": "Veure la setmana",
+      "showAll_other": "Veure les {{count}} setmanes",
+      "none": "En aquestes setmanes no hi ha exàmens ni entregues.",
+      "loadedDays": "Dies carregats: {{days}}"
     }
   }
 }

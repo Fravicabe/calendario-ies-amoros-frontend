@@ -790,6 +790,16 @@
       "level2": "Several",
       "level3": "Busy day",
       "none": "No classes"
+    },
+    "student": {
+      "intro": "The coming weeks with the most exams and assignments in your subjects. Select a week to see it in the calendar.",
+      "noCourses": "You're not in any class yet.",
+      "busyTitle": "Busiest weeks",
+      "allTitle": "All weeks",
+      "showAll_one": "Show the week",
+      "showAll_other": "Show all {{count}} weeks",
+      "none": "There are no exams or assignments in these weeks.",
+      "loadedDays": "Busy days: {{days}}"
     }
   }
 }

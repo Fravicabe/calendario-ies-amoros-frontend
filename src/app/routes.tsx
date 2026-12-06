@@ -39,8 +39,8 @@ export const routes: RouteObject[] = [
       {
         path: 'carga',
         element: (
-          // La carga es del profesorado del curso y de la jefatura (también profesorado).
-          <RequireAuth roles={['teacher']}>
+          // Profesorado y jefatura ven la carga del curso; el alumnado, sus semanas cargadas.
+          <RequireAuth roles={['teacher', 'student']}>
             <WorkloadPage />
           </RequireAuth>
         ),

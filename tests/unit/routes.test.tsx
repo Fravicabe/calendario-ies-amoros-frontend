@@ -40,7 +40,7 @@ describe('rutas protegidas por rol', () => {
     // Ajustes y cerrar sesión están en el menú de la cuenta, no en la navegación.
     expect(nav).not.toHaveTextContent('Ajustes');
     expect(nav).not.toHaveTextContent('Administración');
-    expect(nav).not.toHaveTextContent('Carga del curso');
+    expect(nav).toHaveTextContent('Carga del curso');
     expect(screen.getByRole('link', { name: 'Calendario' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -49,7 +49,6 @@ describe('rutas protegidas por rol', () => {
 
   it.each([
     ['/admin', fakeStudent],
-    ['/carga', fakeStudent],
     // La administración no lee la carga: es del profesorado y de la jefatura.
     ['/carga', fakeAdmin],
     ['/mi-curso', fakeAdmin],
@@ -63,6 +62,7 @@ describe('rutas protegidas por rol', () => {
   it.each([
     ['/admin', fakeAdmin, 'Panel de administración'],
     ['/carga', fakeTeacher, 'Carga del curso'],
+    ['/carga', fakeStudent, 'Carga del curso'],
     ['/mi-curso', fakeTeacher, 'Mi curso'],
     ['/ajustes', fakeStudent, 'Ajustes'],
   ])('en %s, el rol con permiso entra', async (path, user, title) => {

@@ -121,3 +121,70 @@
 .workload-week--over {
   box-shadow: inset 0 0 0 3px var(--color-warning);
 }
+
+/* Alumnado (P3.5): semanas más cargadas */
+.student-weeks__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.student-weeks__head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.student-weeks__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-week {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.student-week--busy {
+  border-color: var(--color-warning);
+  box-shadow: inset 4px 0 0 var(--color-warning);
+}
+
+.student-week__range {
+  font-weight: 700;
+}
+
+.student-week__range::first-letter {
+  text-transform: uppercase;
+}
+
+.student-week__bar {
+  display: block;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-heat-0);
+  overflow: hidden;
+}
+
+.student-week__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-heat-3);
+}
+
+.student-week__flag {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-size: 0.875rem;
+}
