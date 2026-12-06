@@ -759,5 +759,37 @@
         "teachers": "Only the class teachers"
       }
     }
+  },
+  "workload": {
+    "intro": "The class's exams and assignments by day and week, so you can pick a date without overloading the group. Select a day to see it in the calendar.",
+    "limits": "Limits: {{week}} exams per week, {{day}} exams per day and {{items}} exams and assignments per day.",
+    "exams_one": "{{count}} exam",
+    "exams_other": "{{count}} exams",
+    "assignments_one": "{{count}} assignment",
+    "assignments_other": "{{count}} assignments",
+    "groupNotes_one": "{{count}} group note",
+    "groupNotes_other": "{{count}} group notes",
+    "nothing": "Nothing",
+    "noClasses": "No classes",
+    "loaded": "Busy day",
+    "overLimit": "More than {{max}} exams",
+    "week": "Week",
+    "weekTotal": "Week total",
+    "caption": "Workload of {{course}} by week and day",
+    "noCourses": "You don't teach any class yet.",
+    "nav": {
+      "label": "Weeks",
+      "previous_one": "Previous week",
+      "previous_other": "Previous {{count}} weeks",
+      "next_one": "Next week",
+      "next_other": "Next {{count}} weeks"
+    },
+    "legend": {
+      "label": "Legend",
+      "level1": "1 exam or assignment",
+      "level2": "Several",
+      "level3": "Busy day",
+      "none": "No classes"
+    }
   }
 }
