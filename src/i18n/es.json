@@ -88,7 +88,8 @@
   },
   "settings": {
     "security": "Seguridad",
-    "changePassword": "Cambiar la contraseña"
+    "changePassword": "Cambiar la contraseña",
+    "appearance": "Apariencia"
   },
   "apiErrors": {
     "INVALID_CREDENTIALS": "Correo o contraseña incorrectos.",
@@ -101,5 +102,11 @@
     "WRONG_CURRENT_PASSWORD": "La contraseña actual no es correcta.",
     "NETWORK_ERROR": "No se puede conectar con el servidor. Comprueba tu conexión.",
     "UNKNOWN": "Algo ha fallado. Vuelve a intentarlo en un momento."
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "Automático (como el dispositivo)",
+    "light": "Claro",
+    "dark": "Oscuro"
   }
 }

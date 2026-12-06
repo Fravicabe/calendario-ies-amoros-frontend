@@ -70,6 +70,8 @@ Aplicación de una sola página en React 19 con Vite y TypeScript estricto, desp
 
 Inspirada en la web oficial del [IES Hermanos Amorós](https://portal.edu.gva.es/ieshermanosamoros/) (colores, tipografía y tono). En la fase de arranque se extraen sus colores a variables CSS y se comprueba que todos los pares de texto y fondo cumplen un contraste de 4,5:1. No se usa el logotipo del centro sin permiso.
 
+La web del centro no tiene modo oscuro, pero la aplicación sí (T038): sigue la preferencia del dispositivo (`prefers-color-scheme`) y se puede fijar en Preferencias (Automático, Claro u Oscuro; se guarda en `localStorage`). Los colores oscuros redefinen las mismas variables CSS y pasan la misma comprobación de contraste. Para que no haya destello claro al cargar, `public/theme.js` fija el tema antes de pintar; es un archivo aparte porque la CSP no permite scripts en línea.
+
 ## Estructura del proyecto
 
 ```text

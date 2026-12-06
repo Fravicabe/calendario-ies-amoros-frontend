@@ -88,7 +88,8 @@
   },
   "settings": {
     "security": "Security",
-    "changePassword": "Change your password"
+    "changePassword": "Change your password",
+    "appearance": "Appearance"
   },
   "apiErrors": {
     "INVALID_CREDENTIALS": "Wrong email or password.",
@@ -101,5 +102,11 @@
     "WRONG_CURRENT_PASSWORD": "Your current password is not correct.",
     "NETWORK_ERROR": "Cannot reach the server. Check your connection.",
     "UNKNOWN": "Something went wrong. Try again in a moment."
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "Automatic (same as your device)",
+    "light": "Light",
+    "dark": "Dark"
   }
 }
