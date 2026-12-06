@@ -19,11 +19,11 @@ description: "Tareas del frontend para la especificación 001"
 - [x] T005 🅾 `vercel.json`: rewrite de `/api/*` al backend y cabeceras de seguridad (CSP `script-src 'self'`, HSTS, `frame-ancestors 'none'`, `Referrer-Policy`).
 - [x] T006 🆂 `src/i18n/`: i18next con `es`, `ca-valencia` y `en`, selector de idioma y una regla de lint que prohíbe texto literal en componentes.
 - [x] T007 [P] 🆂 `src/styles/`: variables CSS de la identidad visual sacadas de la web del IES Hermanos Amorós y comprobación automática de contraste 4,5:1.
-- [ ] T008 🆂 Desplegar a Vercel (proyecto del usuario). **Requiere acciones del usuario.**
+- [x] T008 🆂 Desplegar a Vercel (proyecto del usuario). **Requiere acciones del usuario.**
 
 ## Fase 2: Base común
 
-- [ ] T009 [P] 🆂 `src/api/`: tipos generados con `openapi-typescript` desde el `openapi.json` del backend y cliente `fetch` que añade el token CSRF.
+- [x] T009 [P] 🆂 `src/api/`: tipos generados con `openapi-typescript` desde el `openapi.json` del backend y cliente `fetch` que añade el token CSRF.
 - [ ] T010 [P] 🅾 Tests de `src/app/` para rutas protegidas por rol y expulsión al caducar la sesión.
 - [ ] T011 🆂 `src/app/`: React Router, proveedor de TanStack Query, layout accesible con navegación por teclado y enlace "saltar al contenido".
 - [ ] T012 🆂 `src/components/`: botón, campo de formulario, diálogo, aviso y confirmación con "Deshacer", todos con pruebas de accesibilidad.
