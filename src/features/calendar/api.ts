@@ -176,6 +176,23 @@ export function useUpdateEntry() {
   });
 }
 
+/**
+ * «Hecha» es una marca privada de cada persona sobre una entrega: no cambia la entrada, así
+ * que solo se refresca el calendario (no la carga ni las estadísticas).
+ */
+export function useSetDone() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, done }: { id: string; done: boolean }) =>
+      unwrap(
+        done
+          ? api.PUT('/entries/{id}/done', { params: { path: { id } } })
+          : api.DELETE('/entries/{id}/done', { params: { path: { id } } }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: calendarKeys.all }),
+  });
+}
+
 export function useDeleteEntry() {
   const invalidate = useInvalidateCalendar();
   return useMutation({

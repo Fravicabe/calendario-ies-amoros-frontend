@@ -702,3 +702,20 @@
   font-weight: 600;
   text-align: right;
 }
+
+/* Entrega hecha: tachada y con la palabra, no solo con color */
+.entry--done .entry-chip__title,
+.entry--done .entry-card__title,
+.entry--done .upcoming__link {
+  text-decoration: line-through;
+}
+
+.entry-card__done,
+.upcoming__done {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}

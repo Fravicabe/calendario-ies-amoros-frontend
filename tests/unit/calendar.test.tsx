@@ -451,6 +451,7 @@ describe('notas del grupo (P6)', () => {
       hidden: false,
       canEdit: false,
       canHide: true,
+      done: false,
     } as const;
     const api = mockCalendarApi({ extra: [note] });
     signInAs(fakeTeacher, [teacherCourse]);

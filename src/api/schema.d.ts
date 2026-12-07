@@ -2895,6 +2895,123 @@ export interface paths {
         };
         trace?: never;
     };
+    "/entries/{id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marca una entrega como hecha (privado)
+         * @description Marca personal: solo la ve quien la pone y no aparece en estadísticas ni en el iCal. Solo entregas que la persona puede ver (si no, 404); otros tipos: 400. Repetirla no cambia nada.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Entrega con `done: true`. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Entry"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Quita la marca de «hecha» */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Entrega con `done: false`. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Entry"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/entries/{id}/history": {
         parameters: {
             query?: never;
@@ -3825,6 +3942,8 @@ export interface components {
             canEdit: boolean;
             /** @description Si quien pregunta puede ocultarla o mostrarla (notas del grupo). */
             canHide: boolean;
+            /** @description Si quien pregunta marcó la entrega como hecha. Es privado: nadie más lo ve. Siempre `false` en el resto de tipos. */
+            done: boolean;
         };
         EntrySearch: {
             items: components["schemas"]["Entry"][];

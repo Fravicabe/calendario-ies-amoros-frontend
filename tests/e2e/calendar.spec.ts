@@ -66,6 +66,26 @@ test('busca por título sin tildes, abre el resultado y no desborda en móvil', 
   await expect(page).toHaveURL(/fecha=2026-12-/);
 });
 
+test('el alumnado marca una entrega como hecha y se ve tachada', async ({ page }) => {
+  await mockApi(page, { signedIn: true, as: student, calendar: { today } });
+  await page.goto('/calendario?vista=lista');
+
+  await page
+    .getByRole('button', { name: /^Entrega Práctica de formularios/ })
+    .first()
+    .click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Marcar como hecha' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'marcada como hecha' })).toBeVisible();
+  const done = page.getByRole('button', { name: /^Entrega Hecha Práctica de formularios/ }).first();
+  await expect(done).toBeVisible();
+  await expect(done.locator('.entry-card__title')).toHaveCSS(
+    'text-decoration-line',
+    'line-through',
+  );
+  await expectAccessible(page);
+  await noHorizontalOverflow(page);
+});
+
 test('el profesorado publica un examen en sábado tras el aviso, lo edita y lo borra', async ({
   page,
 }) => {

@@ -346,6 +346,7 @@ export async function mockApi(
         hidden: false,
         canEdit: true,
         canHide: false,
+        done: false,
         ...Object.fromEntries(Object.entries(input).filter(([k]) => !k.startsWith('confirm'))),
       };
       entries = [...entries, created];
@@ -364,6 +365,16 @@ export async function mockApi(
         ],
         nextCursor: null,
       });
+    }
+    if (path.startsWith('/entries/') && path.endsWith('/done')) {
+      const id = path.split('/')[2];
+      const done = request.method() === 'PUT';
+      entries = entries.map((e) => (e.id === id ? { ...e, done } : e));
+      return json(
+        route,
+        200,
+        entries.find((e) => e.id === id),
+      );
     }
     if (path.startsWith('/entries/') && request.method() === 'PATCH') {
       const id = path.split('/')[2];
@@ -536,6 +547,7 @@ function calendarEntries(role: string, today: string): Record<string, unknown>[]
     visibility: 'course',
     hidden: false,
     canHide: false,
+    done: false,
     canEdit: role === 'teacher',
   };
   return [

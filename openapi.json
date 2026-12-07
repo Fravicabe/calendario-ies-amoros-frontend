@@ -1604,6 +1604,10 @@
           "canHide": {
             "type": "boolean",
             "description": "Si quien pregunta puede ocultarla o mostrarla (notas del grupo)."
+          },
+          "done": {
+            "type": "boolean",
+            "description": "Si quien pregunta marcó la entrega como hecha. Es privado: nadie más lo ve. Siempre `false` en el resto de tipos."
           }
         },
         "required": [
@@ -1616,7 +1620,8 @@
           "visibility",
           "hidden",
           "canEdit",
-          "canHide"
+          "canHide",
+          "done"
         ]
       },
       "EntrySearch": {
@@ -5661,6 +5666,139 @@
         "responses": {
           "204": {
             "description": "Borrada."
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/entries/{id}/done": {
+      "put": {
+        "tags": [
+          "Calendario"
+        ],
+        "summary": "Marca una entrega como hecha (privado)",
+        "description": "Marca personal: solo la ve quien la pone y no aparece en estadísticas ni en el iCal. Solo entregas que la persona puede ver (si no, 404); otros tipos: 400. Repetirla no cambia nada.",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entrega con `done: true`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Calendario"
+        ],
+        "summary": "Quita la marca de «hecha»",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entrega con `done: false`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "401": {
             "description": "Sin sesión o credenciales incorrectas.",

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { SuccessIcon } from '../../components/icons';
 import type { Entry } from './api';
 import { useDateFormat } from './format';
 import { ENTRY_ICONS } from './model';
@@ -20,13 +21,18 @@ export function EntryChip({ entry, subjectName, onOpen }: Props) {
   return (
     <button
       type="button"
-      className={`entry-chip entry--${entry.type}`}
+      className={`entry-chip entry--${entry.type}${entry.done ? ' entry--done' : ''}`}
       onClick={() => {
         onOpen(entry);
       }}
     >
       <Icon size={14} />
       <span className="visually-hidden">{t(`calendar.types.${entry.type}`)}</span>{' '}
+      {entry.done && (
+        <>
+          <span className="visually-hidden">{t('calendar.done.label')}</span>{' '}
+        </>
+      )}
       <span className="entry-chip__title">{entry.title}</span>
       {subjectName && (
         <>
@@ -54,7 +60,7 @@ export function EntryCard({ entry, subjectName, courseName, onOpen }: Props) {
   return (
     <button
       type="button"
-      className={`entry-card entry--${entry.type}`}
+      className={`entry-card entry--${entry.type}${entry.done ? ' entry--done' : ''}`}
       onClick={() => {
         onOpen(entry);
       }}
@@ -65,6 +71,14 @@ export function EntryCard({ entry, subjectName, courseName, onOpen }: Props) {
       <span className="entry-card__body">
         {/* Los espacios separan las partes en el nombre accesible; en la rejilla no se ven. */}
         <span className="entry-card__type">{t(`calendar.types.${entry.type}`)}</span>{' '}
+        {entry.done && (
+          <>
+            <span className="entry-card__done">
+              <SuccessIcon size={14} />
+              {t('calendar.done.label')}
+            </span>{' '}
+          </>
+        )}
         <span className="entry-card__title">{entry.title}</span>{' '}
         {meta.length > 0 && <span className="entry-card__meta">{meta.join(' · ')}</span>}
       </span>
