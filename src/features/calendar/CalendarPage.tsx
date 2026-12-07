@@ -24,6 +24,7 @@ import { EntryFormDialog } from './EntryFormDialog';
 import { useDateFormat } from './format';
 import { dayInfo, entriesByDay, isView, shiftAnchor, viewRange, type CalendarView } from './model';
 import { MonthView } from './MonthView';
+import { UpcomingPanel } from './UpcomingPanel';
 import './calendar.css';
 
 interface CourseOption {
@@ -154,6 +155,8 @@ export function CalendarPage() {
           </Button>
         )}
       </div>
+
+      {user && <UpcomingPanel today={today} courseId={courseId} />}
 
       <div className="calendar-toolbar">
         <div className="calendar-views" role="group" aria-label={t('calendar.views.label')}>

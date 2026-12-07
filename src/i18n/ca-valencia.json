@@ -784,6 +784,12 @@
         "course": "Tot el curs i el professorat",
         "teachers": "Només el professorat del curs"
       }
+    },
+    "upcoming": {
+      "title": "Pròxims 7 dies",
+      "today": "Hui",
+      "tomorrow": "Demà",
+      "empty": "Res en els pròxims 7 dies."
     }
   },
   "workload": {
