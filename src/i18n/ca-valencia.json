@@ -720,7 +720,8 @@
       "shownDone": "«{{title}}» torna a veure’s en el curs.",
       "deleteBodyPersonal": "Desapareixerà del teu calendari.",
       "link": "Enllaç",
-      "newTab": "(s'obri en una altra pestanya)"
+      "newTab": "(s'obri en una altra pestanya)",
+      "duplicate": "Duplicar en un altre curs"
     },
     "history": {
       "create": "{{name}} ho va crear",
@@ -789,7 +790,8 @@
         "teachers": "Només el professorat del curs"
       },
       "link": "Enllaç (opcional)",
-      "linkHint": "A Aules, Moodle o un document. Comença per https://"
+      "linkHint": "A Aules, Moodle o un document. Comença per https://",
+      "duplicateTitle": "Duplicar «{{title}}» en un altre curs"
     },
     "upcoming": {
       "title": "Pròxims 7 dies",

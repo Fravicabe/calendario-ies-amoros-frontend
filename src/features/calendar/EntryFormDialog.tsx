@@ -48,6 +48,8 @@ type Props = {
       /** Cursos en los que es delegado o subdelegado: puede escribir notas del grupo. */
       groupCourses: CourseOption[];
       date: string;
+      /** Duplicar: copia de esta entrada en otro curso. Solo cambia el curso (y la asignatura). */
+      template?: Entry | undefined;
     }
   | { mode: 'edit'; entry: Entry }
 );
@@ -86,7 +88,9 @@ export function EntryFormDialog(props: Props) {
   const format = useDateFormat();
   const ids = { course: useId(), subject: useId(), description: useId() };
   const dateRef = useRef<HTMLDivElement>(null);
-  const types = props.mode === 'create' ? creatableTypes(props) : [];
+  const template = props.mode === 'create' ? props.template : undefined;
+  const types: CreatableType[] =
+    props.mode !== 'create' ? [] : template ? [template.type] : creatableTypes(props);
   // Cursos que se ofrecen para cada tipo: la nota personal no va en ningún curso.
   const coursesFor = (type: CreatableType): CourseOption[] => {
     if (props.mode !== 'create' || type === 'personal_note') return [];
@@ -96,6 +100,12 @@ export function EntryFormDialog(props: Props) {
     if (props.mode === 'edit') return draftFromEntry(props.entry);
     const type = types[0] ?? 'personal_note';
     const options = coursesFor(type);
+    if (template) {
+      return {
+        ...draftFromEntry(template),
+        courseId: options.length === 1 ? (options[0]?.id ?? '') : '',
+      };
+    }
     return emptyDraft(props.date, options.length === 1 ? (options[0]?.id ?? '') : '', type);
   });
   const [errors, setErrors] = useState<Partial<Record<keyof EntryDraft, string>>>({});
@@ -117,6 +127,8 @@ export function EntryFormDialog(props: Props) {
   const noSubjects = delegateSubjects
     ? subjectOptions.length === 0
     : subjects.isSuccess && subjects.data.length === 0;
+  // Si la asignatura de la copia no se imparte en el curso elegido, no queda elegida.
+  const subjectValue = subjectOptions.some((s) => s.id === draft.subjectId) ? draft.subjectId : '';
   const courseOptions = coursesFor(draft.type);
   const isNote = draft.type === 'personal_note' || draft.type === 'group_note';
 
@@ -199,7 +211,12 @@ export function EntryFormDialog(props: Props) {
 
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const next = validateDraft(draft, props.mode);
+    const next = validateDraft(
+      template && usesSubject && subjectValue !== draft.subjectId
+        ? { ...draft, subjectId: '' }
+        : draft,
+      props.mode,
+    );
     setErrors(
       Object.fromEntries(Object.entries(next).map(([k, v]) => [k, t(`calendar.form.errors.${v}`)])),
     );
@@ -232,7 +249,9 @@ export function EntryFormDialog(props: Props) {
       onClose={props.onClose}
       title={
         props.mode === 'create'
-          ? t('calendar.form.newTitle')
+          ? template
+            ? t('calendar.form.duplicateTitle', { title: template.title })
+            : t('calendar.form.newTitle')
           : t('calendar.form.editTitle', { title: props.entry.title })
       }
       actions={
@@ -273,7 +292,7 @@ export function EntryFormDialog(props: Props) {
             {draft.type === 'personal_note' && (
               <p className="field__hint">{t('calendar.form.personalHint')}</p>
             )}
-            {courseOptions.length > 1 && (
+            {(courseOptions.length > 1 || (template && courseOptions.length > 0)) && (
               <div
                 className={['field', errors.courseId ? 'field--invalid' : '']
                   .filter(Boolean)
@@ -289,7 +308,8 @@ export function EntryFormDialog(props: Props) {
                   aria-invalid={errors.courseId ? true : undefined}
                   aria-describedby={errors.courseId ? `${ids.course}-error` : undefined}
                   onChange={(event) => {
-                    change({ courseId: event.target.value, subjectId: '' });
+                    // Al duplicar se propone la misma asignatura (p. ej. IPE, que está en varios cursos).
+                    change({ courseId: event.target.value, subjectId: template?.subjectId ?? '' });
                   }}
                 >
                   <option value="">{t('calendar.form.course')}</option>
@@ -318,7 +338,7 @@ export function EntryFormDialog(props: Props) {
                 <select
                   id={ids.subject}
                   className="field__input"
-                  value={draft.subjectId}
+                  value={subjectValue}
                   aria-invalid={errors.subjectId ? true : undefined}
                   aria-describedby={errors.subjectId ? `${ids.subject}-error` : undefined}
                   onChange={(event) => {

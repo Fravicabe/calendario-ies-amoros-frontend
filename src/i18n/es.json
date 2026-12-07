@@ -720,7 +720,8 @@
       "shownDone": "«{{title}}» vuelve a verse en el curso.",
       "deleteBodyPersonal": "Desaparecerá de tu calendario.",
       "link": "Enlace",
-      "newTab": "(se abre en otra pestaña)"
+      "newTab": "(se abre en otra pestaña)",
+      "duplicate": "Duplicar en otro curso"
     },
     "history": {
       "create": "{{name}} lo creó",
@@ -789,7 +790,8 @@
         "teachers": "Solo el profesorado del curso"
       },
       "link": "Enlace (opcional)",
-      "linkHint": "A Aules, Moodle o un documento. Empieza por https://"
+      "linkHint": "A Aules, Moodle o un documento. Empieza por https://",
+      "duplicateTitle": "Duplicar «{{title}}» en otro curso"
     },
     "upcoming": {
       "title": "Próximos 7 días",
