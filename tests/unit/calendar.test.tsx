@@ -7,6 +7,12 @@ import { renderApp, signInAs } from '../helpers/render-app';
 import { mockCalendarApi, SUBJECT, TODAY } from '../mocks/calendar-api';
 import { fakeCourse, fakeStudent, fakeTeacher } from '../mocks/data';
 
+/** El título del periodo (mes o semana), dentro de la navegación del calendario. */
+const periodHeading = () =>
+  within(screen.getByRole('navigation', { name: 'Cambiar de fechas' })).getByRole('heading', {
+    level: 2,
+  });
+
 const teacherCourse = { ...fakeCourse, roles: ['teacher', 'tutor'] as MyCourse['roles'] };
 
 beforeEach(() => {
@@ -25,7 +31,7 @@ describe('calendario del alumnado', () => {
     const { container } = renderApp('/calendario');
 
     await screen.findByRole('heading', { level: 1, name: 'Calendario' });
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('diciembre de 2026');
+    expect(periodHeading()).toHaveTextContent('diciembre de 2026');
     const table = await screen.findByRole('table', { name: 'Calendario de diciembre de 2026' });
     const today = within(table).getByText('miércoles, 9 de diciembre de 2026').closest('td');
     expect(today).toHaveAttribute('aria-current', 'date');
@@ -72,6 +78,25 @@ describe('calendario del alumnado', () => {
     expect(await screen.findByText('Desaparecerá de tu calendario.')).toBeInTheDocument();
   });
 
+  it('«Próximos 7 días» resume lo que viene, por orden y con enlace a su semana', async () => {
+    const api = mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/calendario');
+
+    const panel = await screen.findByRole('region', { name: 'Próximos 7 días' });
+    const items = await within(panel).findAllByRole('listitem');
+    expect(items.map((li) => li.textContent)).toEqual([
+      'Hoy · 09:30ExamenExamen tema 3Programación',
+      'MañanaEntregaPráctica de formulariosProgramación',
+      'MañanaEventoCharla de ciberseguridad',
+    ]);
+    expect(within(panel).getByRole('link', { name: 'Examen tema 3' })).toHaveAttribute(
+      'href',
+      '/calendario?vista=semana&fecha=2026-12-09',
+    );
+    expect(api.requests.some((r) => r.query === '?from=2026-12-09&to=2026-12-15')).toBe(true);
+  });
+
   it('abre el detalle de una entrada, sin editar ni historial', async () => {
     const user = userEvent.setup();
     mockCalendarApi();
@@ -100,7 +125,7 @@ describe('calendario del alumnado', () => {
     await user.click(screen.getByRole('button', { name: 'Semana' }));
     expect(screen.getByRole('button', { name: 'Semana' })).toHaveAttribute('aria-pressed', 'true');
     expect(router.state.location.search).toBe('?vista=semana');
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Semana del 7–13 dic 2026');
+    expect(periodHeading()).toHaveTextContent('Semana del 7–13 dic 2026');
     expect(
       await screen.findByRole('heading', { level: 3, name: /^miércoles, 9 de diciembre Hoy/ }),
     ).toBeInTheDocument();
@@ -193,6 +218,44 @@ describe('calendario del profesorado', () => {
     ).toBeInTheDocument();
   });
 
+  it('añade un enlace https a Aules y se abre en otra pestaña desde el detalle', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi({ canEdit: true });
+    signInAs(fakeTeacher, [teacherCourse]);
+    renderApp('/calendario?vista=lista');
+    const dialog = await openNew(user);
+
+    await user.selectOptions(within(dialog).getByLabelText('Asignatura'), 'Programación');
+    await user.type(within(dialog).getByLabelText(/^Título/), 'Práctica 5');
+    await user.clear(within(dialog).getByLabelText(/^Fecha/));
+    await user.type(within(dialog).getByLabelText(/^Fecha/), '2026-12-15');
+    const link = within(dialog).getByLabelText('Enlace (opcional)');
+    await user.type(link, 'javascript:alert(1)');
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+    expect(link).toHaveAccessibleDescription(/Escribe un enlace que empiece por https/);
+    expect(api.requests.some((r) => r.method === 'POST')).toBe(false);
+
+    await user.clear(link);
+    await user.type(link, 'https://aules.edu.gva.es/fp/mod/assign/view.php?id=123');
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+    await screen.findByText('«Práctica 5» publicado.');
+    expect(api.requests.find((r) => r.method === 'POST')?.body).toMatchObject({
+      link: 'https://aules.edu.gva.es/fp/mod/assign/view.php?id=123',
+    });
+
+    await user.click(await screen.findByRole('button', { name: /^Examen Práctica 5/ }));
+    const detail = await screen.findByRole('dialog', { name: 'Práctica 5' });
+    const anchor = within(detail).getByRole('link', {
+      name: 'aules.edu.gva.es (se abre en otra pestaña)',
+    });
+    expect(anchor).toHaveAttribute(
+      'href',
+      'https://aules.edu.gva.es/fp/mod/assign/view.php?id=123',
+    );
+    expect(anchor).toHaveAttribute('target', '_blank');
+    expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
   it('avisa de un día sin clase y de la sobrecarga, y deja guardar igualmente', async () => {
     const user = userEvent.setup();
     const api = mockCalendarApi({ canEdit: true });
@@ -250,6 +313,7 @@ describe('calendario del profesorado', () => {
       endDate: null,
       time: '09:30',
       description: 'Entra todo el tema 3.',
+      link: null,
     });
 
     await user.click(await screen.findByRole('button', { name: /^Examen Examen tema 3/ }));
@@ -387,6 +451,7 @@ describe('notas del grupo (P6)', () => {
       hidden: false,
       canEdit: false,
       canHide: true,
+      done: false,
     } as const;
     const api = mockCalendarApi({ extra: [note] });
     signInAs(fakeTeacher, [teacherCourse]);

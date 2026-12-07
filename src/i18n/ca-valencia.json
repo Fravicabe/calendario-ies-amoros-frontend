@@ -94,7 +94,33 @@
   "settings": {
     "security": "Seguretat",
     "changePassword": "Canvia la contrasenya",
-    "appearance": "Aparença"
+    "appearance": "Aparença",
+    "ical": {
+      "title": "Afegir al meu calendari",
+      "intro": "Crea un enllaç per a veure els teus exàmens, entregues i esdeveniments en Google Calendar, Outlook o el calendari del mòbil. S'actualitza a soles.",
+      "privacy": "Tracta'l com una contrasenya: qui el tinga veu el teu calendari. Mai inclou les teues notes personals.",
+      "create": "Crear el meu enllaç",
+      "linkLabel": "El teu enllaç",
+      "onlyOnce": "Copia'l ara: per seguretat no es pot tornar a veure. Si el perds, crea'n un de nou.",
+      "copy": "Copiar l'enllaç",
+      "copied": "Enllaç copiat.",
+      "copyManually": "No s'ha pogut copiar: l'enllaç està seleccionat per a copiar-lo a mà.",
+      "open": "Obrir en el meu calendari",
+      "howTo": "Com afegir-lo",
+      "google": "Google Calendar (en l'ordinador): Altres calendaris → + → Des d'URL, i apega l'enllaç.",
+      "apple": "iPhone o iPad: prem «Obrir en el meu calendari» i confirma la subscripció.",
+      "outlook": "Outlook: Afegir calendari → Subscriure's des del web, i apega l'enllaç.",
+      "activeNoUrl": "Ja tens un enllaç actiu. Per seguretat no es pot tornar a veure; si l'has perdut, crea'n un de nou.",
+      "renew": "Crear un enllaç nou",
+      "renewTitle": "Crear un enllaç nou?",
+      "renewBody": "L'enllaç anterior deixarà de funcionar i hauràs d'afegir el nou en els teus calendaris.",
+      "renewConfirm": "Crear enllaç nou",
+      "revoke": "Desactivar l'enllaç",
+      "revokeTitle": "Desactivar l'enllaç?",
+      "revokeBody": "Els teus calendaris deixaran de rebre canvis. Podràs crear-ne un altre quan vulgues.",
+      "revokeConfirm": "Desactivar",
+      "revoked": "Enllaç desactivat."
+    }
   },
   "apiErrors": {
     "INVALID_CREDENTIALS": "Correu o contrasenya incorrectes.",
@@ -692,7 +718,9 @@
       "show": "Tornar a mostrar",
       "hiddenDone": "«{{title}}» ja no el veu l'alumnat.",
       "shownDone": "«{{title}}» torna a veure’s en el curs.",
-      "deleteBodyPersonal": "Desapareixerà del teu calendari."
+      "deleteBodyPersonal": "Desapareixerà del teu calendari.",
+      "link": "Enllaç",
+      "newTab": "(s'obri en una altra pestanya)"
     },
     "history": {
       "create": "{{name}} ho va crear",
@@ -708,7 +736,8 @@
         "date": "Data",
         "endDate": "Últim dia",
         "time": "Hora",
-        "visibility": "Visibilitat"
+        "visibility": "Visibilitat",
+        "link": "Enllaç"
       }
     },
     "form": {
@@ -738,7 +767,8 @@
         "endDate": "L'últim dia no pot ser anterior a la data.",
         "subject": "Tria l'assignatura.",
         "course": "Tria el curs.",
-        "descriptionTooLong": "La descripció no pot tindre més de 2000 caràcters."
+        "descriptionTooLong": "La descripció no pot tindre més de 2000 caràcters.",
+        "link": "Escriu un enllaç que comence per https://"
       },
       "warning": {
         "title": "Abans de guardar",
@@ -757,10 +787,67 @@
         "legend": "Qui la veu?",
         "course": "Tot el curs i el professorat",
         "teachers": "Només el professorat del curs"
-      }
+      },
+      "link": "Enllaç (opcional)",
+      "linkHint": "A Aules, Moodle o un document. Comença per https://"
+    },
+    "upcoming": {
+      "title": "Pròxims 7 dies",
+      "today": "Hui",
+      "tomorrow": "Demà",
+      "empty": "Res en els pròxims 7 dies."
+    },
+    "search": {
+      "label": "Buscar pel títol",
+      "placeholder": "Per exemple: tema 3",
+      "hint": "Busca en este curs escolar, sense distingir majúscules ni accents. Escriu almenys 2 lletres.",
+      "none": "No hi ha res amb «{{query}}».",
+      "results_one": "{{count}} resultat.",
+      "results_other": "{{count}} resultats.",
+      "tooMany": "Es mostren els {{count}} primers. Escriu alguna cosa més concreta per a afinar.",
+      "resultsLabel": "Resultats de la cerca"
+    },
+    "done": {
+      "label": "Feta",
+      "mark": "Marcar com a feta",
+      "unmark": "Llevar de fetes",
+      "markedDone": "«{{title}}» marcada com a feta. Només la veus tu.",
+      "markedUndone": "«{{title}}» ja no està marcada com a feta."
     },
     "print": {
       "button": "Imprimeix o guarda PDF"
+    }
+  },
+  "workload": {
+    "intro": "Exàmens i entregues del curs per dia i per setmana, per a triar data sense saturar el grup. Prem un dia per a veure'l en el calendari.",
+    "limits": "Límits: {{week}} exàmens per setmana, {{day}} exàmens per dia i {{items}} exàmens i entregues per dia.",
+    "exams_one": "{{count}} examen",
+    "exams_other": "{{count}} exàmens",
+    "assignments_one": "{{count}} entrega",
+    "assignments_other": "{{count}} entregues",
+    "groupNotes_one": "{{count}} nota del grup",
+    "groupNotes_other": "{{count}} notes del grup",
+    "nothing": "Res",
+    "noClasses": "Sense classe",
+    "loaded": "Dia carregat",
+    "overLimit": "Més de {{max}} exàmens",
+    "week": "Setmana",
+    "weekTotal": "Total de la setmana",
+    "caption": "Càrrega de {{course}} per setmanes i dies",
+    "noCourses": "Encara no fas classe en cap curs.",
+    "nav": {
+      "label": "Setmanes",
+      "previous_one": "Setmana anterior",
+      "previous_other": "{{count}} setmanes anteriors",
+      "next_one": "Setmana següent",
+      "next_other": "{{count}} setmanes següents"
+    },
+    "legend": {
+      "label": "Llegenda",
+      "level1": "1 examen o entrega",
+      "level2": "Diversos",
+      "level3": "Dia carregat",
+      "none": "Sense classe"
     }
   }
 }

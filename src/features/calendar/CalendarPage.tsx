@@ -24,6 +24,8 @@ import { EntryFormDialog } from './EntryFormDialog';
 import { useDateFormat } from './format';
 import { dayInfo, entriesByDay, isView, shiftAnchor, viewRange, type CalendarView } from './model';
 import { MonthView } from './MonthView';
+import { SearchPanel } from './SearchPanel';
+import { UpcomingPanel } from './UpcomingPanel';
 import './calendar.css';
 
 interface CourseOption {
@@ -39,7 +41,10 @@ function defaultView(): CalendarView {
 }
 
 type Open =
-  { kind: 'detail'; entry: Entry } | { kind: 'edit'; entry: Entry } | { kind: 'create' } | null;
+  | { kind: 'detail'; entry: Entry; subject?: string | undefined }
+  | { kind: 'edit'; entry: Entry }
+  | { kind: 'create' }
+  | null;
 
 /**
  * P1/P2: calendario del curso. El estado (vista, fecha y filtros) va en la dirección, así
@@ -170,6 +175,19 @@ export function CalendarPage() {
           </Button>
         )}
       </div>
+
+      {user && <UpcomingPanel today={today} courseId={courseId} />}
+      {user && (
+        <SearchPanel
+          courseId={courseId}
+          courseName={courseName}
+          onOpen={(entry, subject) => {
+            // El calendario se mueve a esa fecha, para verla en contexto al cerrar.
+            update({ fecha: entry.date });
+            setOpen({ kind: 'detail', entry, subject });
+          }}
+        />
+      )}
 
       <div className="calendar-toolbar">
         <div className="calendar-views" role="group" aria-label={t('calendar.views.label')}>
@@ -345,7 +363,7 @@ export function CalendarPage() {
       {open?.kind === 'detail' && (
         <EntryDialog
           entry={open.entry}
-          subjectName={subjectName(open.entry)}
+          subjectName={subjectName(open.entry) ?? open.subject}
           courseName={open.entry.courseId ? courseNames.get(open.entry.courseId) : undefined}
           canSeeHistory={canSeeHistory(open.entry)}
           onClose={() => {
@@ -359,6 +377,10 @@ export function CalendarPage() {
             setStatus(t('calendar.detail.deleted', { title }));
           }}
           onHiddenChanged={(message) => {
+            setOpen(null);
+            setStatus(message);
+          }}
+          onDoneChanged={(message) => {
             setOpen(null);
             setStatus(message);
           }}

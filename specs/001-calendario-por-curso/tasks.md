@@ -55,8 +55,8 @@ description: "Tareas del frontend para la especificación 001"
 
 ## Fase 5: P3, carga del curso
 
-- [ ] T024 [P] 🆂 [P3] Tests E2E del aviso de sobrecarga y de la vista de carga.
-- [ ] T025 🆂 [P3] `src/features/workload/`: cuadrícula por semanas con escala de colores y texto alternativo, y diálogo de aviso al guardar un examen.
+- [x] T024 [P] 🆂 [P3] Tests E2E del aviso de sobrecarga y de la vista de carga.
+- [x] T025 🆂 [P3] `src/features/workload/`: cuadrícula por semanas con escala de colores y texto alternativo, y diálogo de aviso al guardar un examen.
 - [ ] T036 [P] 🆂 [P3][P8] Tests E2E de la etiqueta "Día cargado", de los días no lectivos con su nombre y del aviso `NON_LECTIVE_DAY`.
 - [ ] T037 🆂 [P3][P8] Pintar los festivos y vacaciones en el calendario y en la vista de carga, y gestionar los avisos de límite y de día no lectivo con un diálogo "Elegir otra fecha" o "Guardar igualmente".
 
@@ -64,11 +64,11 @@ description: "Tareas del frontend para la especificación 001"
 
 - [ ] T026 [P] 🆂 [P5] Tests E2E de notas personales con rango de días.
 - [ ] T027 [P] 🆂 [P6] Tests E2E de notas del grupo y de su visibilidad.
-- [ ] T028 🆂 [P5][P6] Formularios y representación diferenciada de nota personal y nota del grupo en el calendario y en la vista de carga.
+- [x] T028 🆂 [P5][P6] Formularios y representación diferenciada de nota personal y nota del grupo en el calendario y en la vista de carga.
 
 ## Fase 7: Preferencias y cierre
 
-- [ ] T029 🆂 `src/features/settings/`: idioma y enlace iCal (crear, copiar, revocar).
+- [x] T029 🆂 `src/features/settings/`: idioma y enlace iCal (crear, copiar, revocar).
 - [ ] T030 🅾 Auditoría de accesibilidad completa (WCAG 2.1 AA) con axe y revisión manual con lector de pantalla y teclado.
 - [ ] T031 🆂 Rendimiento: carga en menos de 2 s en 4G y Lighthouse de 90 o más.
 - [ ] T032 [P] 🅷 Revisión de las traducciones al valenciano y al inglés.

@@ -296,6 +296,20 @@ export async function mockApi(
       });
     }
     if (path === '/subjects') return json(route, 200, { items: [], nextCursor: null });
+    if (path === '/calendar/search') {
+      // Como el servidor: sin mayúsculas ni tildes.
+      const plain = (text: string) =>
+        text
+          .normalize('NFD')
+          .replace(/\p{Diacritic}/gu, '')
+          .toLowerCase();
+      const q = plain(new URL(request.url()).searchParams.get('q') ?? '');
+      const items = entries.filter((e) => plain(String(e.title)).includes(q));
+      return json(route, 200, {
+        items,
+        subjects: items.some((e) => e.subjectId) ? [subject] : [],
+      });
+    }
     if (path === '/calendar') {
       const query = new URL(request.url()).searchParams;
       const from = query.get('from') ?? '';
@@ -332,6 +346,7 @@ export async function mockApi(
         hidden: false,
         canEdit: true,
         canHide: false,
+        done: false,
         ...Object.fromEntries(Object.entries(input).filter(([k]) => !k.startsWith('confirm'))),
       };
       entries = [...entries, created];
@@ -350,6 +365,16 @@ export async function mockApi(
         ],
         nextCursor: null,
       });
+    }
+    if (path.startsWith('/entries/') && path.endsWith('/done')) {
+      const id = path.split('/')[2];
+      const done = request.method() === 'PUT';
+      entries = entries.map((e) => (e.id === id ? { ...e, done } : e));
+      return json(
+        route,
+        200,
+        entries.find((e) => e.id === id),
+      );
     }
     if (path.startsWith('/entries/') && request.method() === 'PATCH') {
       const id = path.split('/')[2];
@@ -395,6 +420,61 @@ export async function mockApi(
     if (path === '/settings/undo') {
       limits = limitsHistory.pop() ?? limits;
       return json(route, 200, settings());
+    }
+    if (path === '/ical/token') {
+      if (request.method() === 'POST') {
+        return json(route, 201, {
+          url: `https://calendario.example.test/api/v1/ical/${'e'.repeat(64)}.ics`,
+        });
+      }
+      if (request.method() === 'DELETE') return route.fulfill({ status: 204 });
+      return json(route, 200, { active: false });
+    }
+    if (/^\/courses\/[0-9a-f]{24}\/workload$/.test(path)) {
+      // Carga calculada con las mismas entradas inventadas del calendario.
+      const query = new URL(request.url()).searchParams;
+      const from = query.get('from') ?? '';
+      const to = query.get('to') ?? '';
+      const count = (date: string, type: string) =>
+        entries.filter((e) => e.date === date && e.type === type).length;
+      const days = [];
+      for (let date = from; date <= to; date = shiftDay(date, 1)) {
+        const weekday = new Date(`${date}T12:00:00`).getDay();
+        const weekend = weekday === 0 || weekday === 6;
+        const exams = count(date, 'exam');
+        const assignments = count(date, 'assignment');
+        days.push({
+          date,
+          lective: !weekend,
+          ...(weekend ? { nonLective: { date, reason: 'weekend' } } : {}),
+          exams,
+          assignments,
+          groupNotes: count(date, 'group_note'),
+          loaded: exams >= 2 || exams + assignments >= 3,
+        });
+      }
+      const weeks = [];
+      for (let start = from; start <= to; start = shiftDay(start, 7)) {
+        const end = shiftDay(start, 6);
+        const inWeek = days.filter((d) => d.date >= start && d.date <= end);
+        const exams = inWeek.reduce((sum, d) => sum + d.exams, 0);
+        weeks.push({
+          week: start,
+          start,
+          end,
+          exams,
+          assignments: inWeek.reduce((sum, d) => sum + d.assignments, 0),
+          overloaded: exams > 3,
+        });
+      }
+      return json(route, 200, {
+        courseId: path.split('/')[2],
+        from,
+        to,
+        limits: { maxExamsPerWeek: 3, maxExamsPerDay: 2, maxItemsPerDay: 3 },
+        weeks,
+        days,
+      });
     }
     if (path === '/school-calendar') {
       const asked = new URL(request.url()).searchParams.get('academicYear');
@@ -467,6 +547,7 @@ function calendarEntries(role: string, today: string): Record<string, unknown>[]
     visibility: 'course',
     hidden: false,
     canHide: false,
+    done: false,
     canEdit: role === 'teacher',
   };
   return [

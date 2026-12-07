@@ -94,7 +94,33 @@
   "settings": {
     "security": "Seguridad",
     "changePassword": "Cambiar la contraseña",
-    "appearance": "Apariencia"
+    "appearance": "Apariencia",
+    "ical": {
+      "title": "Añadir a mi calendario",
+      "intro": "Crea un enlace para ver tus exámenes, entregas y eventos en Google Calendar, Outlook o el calendario del móvil. Se actualiza solo.",
+      "privacy": "Trátalo como una contraseña: quien lo tenga ve tu calendario. Nunca incluye tus notas personales.",
+      "create": "Crear mi enlace",
+      "linkLabel": "Tu enlace",
+      "onlyOnce": "Cópialo ahora: por seguridad no se puede volver a ver. Si lo pierdes, crea uno nuevo.",
+      "copy": "Copiar el enlace",
+      "copied": "Enlace copiado.",
+      "copyManually": "No se ha podido copiar: el enlace está seleccionado para copiarlo a mano.",
+      "open": "Abrir en mi calendario",
+      "howTo": "Cómo añadirlo",
+      "google": "Google Calendar (en el ordenador): Otros calendarios → + → Desde URL, y pega el enlace.",
+      "apple": "iPhone o iPad: pulsa «Abrir en mi calendario» y confirma la suscripción.",
+      "outlook": "Outlook: Añadir calendario → Suscribirse desde la web, y pega el enlace.",
+      "activeNoUrl": "Ya tienes un enlace activo. Por seguridad no se puede volver a ver; si lo has perdido, crea uno nuevo.",
+      "renew": "Crear un enlace nuevo",
+      "renewTitle": "¿Crear un enlace nuevo?",
+      "renewBody": "El enlace anterior dejará de funcionar y tendrás que añadir el nuevo en tus calendarios.",
+      "renewConfirm": "Crear enlace nuevo",
+      "revoke": "Desactivar el enlace",
+      "revokeTitle": "¿Desactivar el enlace?",
+      "revokeBody": "Tus calendarios dejarán de recibir cambios. Podrás crear otro cuando quieras.",
+      "revokeConfirm": "Desactivar",
+      "revoked": "Enlace desactivado."
+    }
   },
   "apiErrors": {
     "INVALID_CREDENTIALS": "Correo o contraseña incorrectos.",
@@ -692,7 +718,9 @@
       "show": "Volver a mostrar",
       "hiddenDone": "«{{title}}» ya no lo ve el alumnado.",
       "shownDone": "«{{title}}» vuelve a verse en el curso.",
-      "deleteBodyPersonal": "Desaparecerá de tu calendario."
+      "deleteBodyPersonal": "Desaparecerá de tu calendario.",
+      "link": "Enlace",
+      "newTab": "(se abre en otra pestaña)"
     },
     "history": {
       "create": "{{name}} lo creó",
@@ -708,7 +736,8 @@
         "date": "Fecha",
         "endDate": "Último día",
         "time": "Hora",
-        "visibility": "Visibilidad"
+        "visibility": "Visibilidad",
+        "link": "Enlace"
       }
     },
     "form": {
@@ -738,7 +767,8 @@
         "endDate": "El último día no puede ser anterior a la fecha.",
         "subject": "Elige la asignatura.",
         "course": "Elige el curso.",
-        "descriptionTooLong": "La descripción no puede tener más de 2000 caracteres."
+        "descriptionTooLong": "La descripción no puede tener más de 2000 caracteres.",
+        "link": "Escribe un enlace que empiece por https://"
       },
       "warning": {
         "title": "Antes de guardar",
@@ -757,10 +787,67 @@
         "legend": "¿Quién la ve?",
         "course": "Todo el curso y el profesorado",
         "teachers": "Solo el profesorado del curso"
-      }
+      },
+      "link": "Enlace (opcional)",
+      "linkHint": "A Aules, Moodle o un documento. Empieza por https://"
+    },
+    "upcoming": {
+      "title": "Próximos 7 días",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "empty": "Nada en los próximos 7 días."
+    },
+    "search": {
+      "label": "Buscar por título",
+      "placeholder": "Por ejemplo: tema 3",
+      "hint": "Busca en este curso escolar, sin distinguir mayúsculas ni tildes. Escribe al menos 2 letras.",
+      "none": "No hay nada con «{{query}}».",
+      "results_one": "{{count}} resultado.",
+      "results_other": "{{count}} resultados.",
+      "tooMany": "Se muestran los {{count}} primeros. Escribe algo más concreto para afinar.",
+      "resultsLabel": "Resultados de la búsqueda"
+    },
+    "done": {
+      "label": "Hecha",
+      "mark": "Marcar como hecha",
+      "unmark": "Quitar de hechas",
+      "markedDone": "«{{title}}» marcada como hecha. Solo la ves tú.",
+      "markedUndone": "«{{title}}» ya no está marcada como hecha."
     },
     "print": {
       "button": "Imprimir o guardar PDF"
+    }
+  },
+  "workload": {
+    "intro": "Exámenes y entregas del curso por día y por semana, para elegir fecha sin saturar al grupo. Pulsa un día para verlo en el calendario.",
+    "limits": "Límites: {{week}} exámenes por semana, {{day}} exámenes por día y {{items}} exámenes y entregas por día.",
+    "exams_one": "{{count}} examen",
+    "exams_other": "{{count}} exámenes",
+    "assignments_one": "{{count}} entrega",
+    "assignments_other": "{{count}} entregas",
+    "groupNotes_one": "{{count}} nota del grupo",
+    "groupNotes_other": "{{count}} notas del grupo",
+    "nothing": "Nada",
+    "noClasses": "Sin clase",
+    "loaded": "Día cargado",
+    "overLimit": "Más de {{max}} exámenes",
+    "week": "Semana",
+    "weekTotal": "Total de la semana",
+    "caption": "Carga de {{course}} por semanas y días",
+    "noCourses": "No das clase en ningún curso todavía.",
+    "nav": {
+      "label": "Semanas",
+      "previous_one": "Semana anterior",
+      "previous_other": "{{count}} semanas anteriores",
+      "next_one": "Semana siguiente",
+      "next_other": "{{count}} semanas siguientes"
+    },
+    "legend": {
+      "label": "Leyenda",
+      "level1": "1 examen o entrega",
+      "level2": "Varios",
+      "level3": "Día cargado",
+      "none": "Sin clase"
     }
   }
 }
