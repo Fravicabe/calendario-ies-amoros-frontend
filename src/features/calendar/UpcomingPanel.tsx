@@ -56,7 +56,10 @@ export function UpcomingPanel({ today, courseId }: Props) {
             const Icon = ENTRY_ICONS[entry.type];
             const subject = entry.subjectId ? subjects.get(entry.subjectId) : undefined;
             return (
-              <li key={entry.id} className={`upcoming__item entry--${entry.type}`}>
+              <li
+                key={entry.id}
+                className={`upcoming__item entry--${entry.type}${entry.done ? ' entry--done' : ''}`}
+              >
                 <span className="upcoming__when">
                   {dayLabel(day)}
                   {entry.time && ` · ${entry.time}`}
@@ -68,6 +71,7 @@ export function UpcomingPanel({ today, courseId }: Props) {
                 <Link className="upcoming__link" to={weekLink(day)}>
                   {entry.title}
                 </Link>
+                {entry.done && <span className="upcoming__done">{t('calendar.done.label')}</span>}
                 {subject && <span className="upcoming__subject">{subject}</span>}
               </li>
             );

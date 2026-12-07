@@ -16,6 +16,7 @@ const base = {
   visibility: 'course',
   hidden: false,
   canHide: false,
+  done: false,
 } as const;
 
 export function fakeEntries(canEdit: boolean): Entry[] {
@@ -194,6 +195,22 @@ export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } 
       updated.endDate = (body.endDate as string | null | undefined) ?? updated.date;
       entries = entries.map((e) => (e.id === found.id ? updated : e));
       return HttpResponse.json(updated);
+    }),
+    http.put('/api/v1/entries/:id/done', async ({ request, params }) => {
+      await record(request);
+      const found = entries.find((e) => e.id === params.id);
+      if (!found) return error(404, 'NOT_FOUND');
+      const marked = { ...found, done: true };
+      entries = entries.map((e) => (e.id === found.id ? marked : e));
+      return HttpResponse.json(marked);
+    }),
+    http.delete('/api/v1/entries/:id/done', async ({ request, params }) => {
+      await record(request);
+      const found = entries.find((e) => e.id === params.id);
+      if (!found) return error(404, 'NOT_FOUND');
+      const unmarked = { ...found, done: false };
+      entries = entries.map((e) => (e.id === found.id ? unmarked : e));
+      return HttpResponse.json(unmarked);
     }),
     http.delete('/api/v1/entries/:id', async ({ request, params }) => {
       await record(request);

@@ -806,6 +806,13 @@
       "results_other": "{{count}} results.",
       "tooMany": "Showing the first {{count}}. Type something more specific to narrow it down.",
       "resultsLabel": "Search results"
+    },
+    "done": {
+      "label": "Done",
+      "mark": "Mark as done",
+      "unmark": "Remove from done",
+      "markedDone": "“{{title}}” marked as done. Only you can see this.",
+      "markedUndone": "“{{title}}” is no longer marked as done."
     }
   },
   "workload": {

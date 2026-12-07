@@ -806,6 +806,13 @@
       "results_other": "{{count}} resultados.",
       "tooMany": "Se muestran los {{count}} primeros. Escribe algo más concreto para afinar.",
       "resultsLabel": "Resultados de la búsqueda"
+    },
+    "done": {
+      "label": "Hecha",
+      "mark": "Marcar como hecha",
+      "unmark": "Quitar de hechas",
+      "markedDone": "«{{title}}» marcada como hecha. Solo la ves tú.",
+      "markedUndone": "«{{title}}» ya no está marcada como hecha."
     }
   },
   "workload": {

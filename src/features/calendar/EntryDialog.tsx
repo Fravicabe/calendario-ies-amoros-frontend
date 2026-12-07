@@ -8,6 +8,7 @@ import { Notice } from '../../components/Notice';
 import {
   useDeleteEntry,
   useEntryHistory,
+  useSetDone,
   useUpdateEntry,
   type Entry,
   type EntryChange,
@@ -27,6 +28,8 @@ interface Props {
   onDeleted: (title: string) => void;
   /** Tras ocultar o volver a mostrar una nota del grupo. */
   onHiddenChanged: (message: string) => void;
+  /** Tras marcar o desmarcar una entrega como hecha. */
+  onDoneChanged: (message: string) => void;
 }
 
 /** Detalle de una entrada, con editar, borrar e historial para quien puede. */
@@ -39,6 +42,7 @@ export function EntryDialog({
   onEdit,
   onDeleted,
   onHiddenChanged,
+  onDoneChanged,
 }: Props) {
   const { t } = useTranslation();
   const format = useDateFormat();
@@ -46,6 +50,7 @@ export function EntryDialog({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const remove = useDeleteEntry();
   const hide = useUpdateEntry();
+  const done = useSetDone();
   const Icon = ENTRY_ICONS[entry.type];
 
   const when =
@@ -81,6 +86,29 @@ export function EntryDialog({
                   {t('calendar.detail.delete')}
                 </Button>
               </>
+            )}
+            {entry.type === 'assignment' && (
+              <Button
+                variant="secondary"
+                busy={done.isPending}
+                onClick={() => {
+                  const next = !entry.done;
+                  done.mutate(
+                    { id: entry.id, done: next },
+                    {
+                      onSuccess: () => {
+                        onDoneChanged(
+                          t(next ? 'calendar.done.markedDone' : 'calendar.done.markedUndone', {
+                            title: entry.title,
+                          }),
+                        );
+                      },
+                    },
+                  );
+                }}
+              >
+                {entry.done ? t('calendar.done.unmark') : t('calendar.done.mark')}
+              </Button>
             )}
             {entry.canHide && (
               <Button

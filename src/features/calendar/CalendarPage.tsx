@@ -362,6 +362,10 @@ export function CalendarPage() {
             setOpen(null);
             setStatus(message);
           }}
+          onDoneChanged={(message) => {
+            setOpen(null);
+            setStatus(message);
+          }}
         />
       )}
       {open?.kind === 'edit' && (

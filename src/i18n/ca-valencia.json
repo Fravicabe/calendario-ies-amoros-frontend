@@ -806,6 +806,13 @@
       "results_other": "{{count}} resultats.",
       "tooMany": "Es mostren els {{count}} primers. Escriu alguna cosa més concreta per a afinar.",
       "resultsLabel": "Resultats de la cerca"
+    },
+    "done": {
+      "label": "Feta",
+      "mark": "Marcar com a feta",
+      "unmark": "Llevar de fetes",
+      "markedDone": "«{{title}}» marcada com a feta. Només la veus tu.",
+      "markedUndone": "«{{title}}» ja no està marcada com a feta."
     }
   },
   "workload": {
