@@ -758,6 +758,9 @@
         "course": "Tot el curs i el professorat",
         "teachers": "Només el professorat del curs"
       }
+    },
+    "print": {
+      "button": "Imprimeix o guarda PDF"
     }
   }
 }

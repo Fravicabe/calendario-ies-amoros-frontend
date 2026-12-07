@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/error-message';
 import { usePageTitle } from '../../app/usePageTitle';
 import { Button } from '../../components/Button';
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '../../components/icons';
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, PrinterIcon } from '../../components/icons';
 import { Notice } from '../../components/Notice';
 import type { Language } from '../../i18n';
 import { useSession } from '../auth/session';
@@ -137,10 +137,26 @@ export function CalendarPage() {
         (c) => c.id === entry.courseId && c.roles.some((r) => r === 'teacher' || r === 'tutor'),
       ));
 
+  const printScope = [
+    courses.find((c) => c.id === courseId)?.name,
+    courseSubjects.data?.find((sub) => sub.id === subjectId)?.name,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
     <div className="calendar-page">
       <div className="calendar-page__header">
         <h1>{t('calendar.title')}</h1>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            window.print();
+          }}
+        >
+          <PrinterIcon size={18} />
+          {t('calendar.print.button')}
+        </Button>
         {/* Cualquiera puede apuntar notas personales. */}
         {user && (
           <Button
@@ -232,6 +248,8 @@ export function CalendarPage() {
           </label>
         </div>
       </div>
+
+      {printScope && <p className="print-only">{printScope}</p>}
 
       <nav className="calendar-nav" aria-label={t('calendar.nav.label')}>
         <button

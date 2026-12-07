@@ -758,6 +758,9 @@
         "course": "The whole class and teachers",
         "teachers": "Only the class teachers"
       }
+    },
+    "print": {
+      "button": "Print or save as PDF"
     }
   }
 }

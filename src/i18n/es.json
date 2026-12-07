@@ -758,6 +758,9 @@
         "course": "Todo el curso y el profesorado",
         "teachers": "Solo el profesorado del curso"
       }
+    },
+    "print": {
+      "button": "Imprimir o guardar PDF"
     }
   }
 }
