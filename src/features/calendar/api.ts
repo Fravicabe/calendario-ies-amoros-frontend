@@ -8,6 +8,7 @@ export type EntryChange = Schemas['EntryChange'];
 export type CreateEntry = Schemas['CreateEntryRequest'];
 export type UpdateEntry = Schemas['UpdateEntryRequest'];
 export type SchoolCalendar = Schemas['SchoolCalendar'];
+export type EntrySearch = Schemas['EntrySearch'];
 
 export const ENTRY_TYPES = [
   'exam',
@@ -34,7 +35,33 @@ export const calendarKeys = {
   range: (filters: CalendarFilters) => ['calendar', 'range', filters] as const,
   history: (id: string) => ['calendar', 'history', id] as const,
   schoolCalendar: (year: string) => ['calendar', 'school-calendar', year] as const,
+  search: (q: string, courseId: string | undefined) =>
+    ['calendar', 'search', q, courseId ?? null] as const,
 };
+
+/** Texto mínimo para buscar: con una letra saldría casi todo. */
+export const MIN_SEARCH_LENGTH = 2;
+/** El servidor devuelve como mucho estos resultados. */
+export const MAX_SEARCH_RESULTS = 50;
+
+/**
+ * Búsqueda por título en el curso académico actual, entre lo que el usuario ya ve. Va bajo
+ * `calendar`, así que se refresca al crear, editar o borrar entradas.
+ */
+export function useEntrySearch(q: string, courseId: string | undefined) {
+  const text = q.trim();
+  return useQuery({
+    queryKey: calendarKeys.search(text, courseId),
+    queryFn: () =>
+      unwrap(
+        api.GET('/calendar/search', {
+          params: { query: { q: text, ...(courseId ? { courseId } : {}) } },
+        }),
+      ),
+    enabled: text.length >= MIN_SEARCH_LENGTH,
+    placeholderData: keepPreviousData,
+  });
+}
 
 export function useCalendar(filters: CalendarFilters) {
   return useQuery({
@@ -146,6 +173,23 @@ export function useUpdateEntry() {
     mutationFn: ({ id, body }: { id: string; body: UpdateEntry }) =>
       unwrap(api.PATCH('/entries/{id}', { params: { path: { id } }, body })),
     onSuccess: invalidate,
+  });
+}
+
+/**
+ * «Hecha» es una marca privada de cada persona sobre una entrega: no cambia la entrada, así
+ * que solo se refresca el calendario (no la carga ni las estadísticas).
+ */
+export function useSetDone() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, done }: { id: string; done: boolean }) =>
+      unwrap(
+        done
+          ? api.PUT('/entries/{id}/done', { params: { path: { id } } })
+          : api.DELETE('/entries/{id}/done', { params: { path: { id } } }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: calendarKeys.all }),
   });
 }
 

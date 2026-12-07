@@ -94,7 +94,33 @@
   "settings": {
     "security": "Security",
     "changePassword": "Change your password",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "ical": {
+      "title": "Add to my calendar",
+      "intro": "Create a link to see your exams, assignments and events in Google Calendar, Outlook or your phone's calendar. It updates by itself.",
+      "privacy": "Treat it like a password: anyone with it can see your calendar. It never includes your personal notes.",
+      "create": "Create my link",
+      "linkLabel": "Your link",
+      "onlyOnce": "Copy it now: for security it can't be shown again. If you lose it, create a new one.",
+      "copy": "Copy the link",
+      "copied": "Link copied.",
+      "copyManually": "It couldn't be copied: the link is selected so you can copy it by hand.",
+      "open": "Open in my calendar",
+      "howTo": "How to add it",
+      "google": "Google Calendar (on a computer): Other calendars → + → From URL, and paste the link.",
+      "apple": "iPhone or iPad: tap “Open in my calendar” and confirm the subscription.",
+      "outlook": "Outlook: Add calendar → Subscribe from web, and paste the link.",
+      "activeNoUrl": "You already have an active link. For security it can't be shown again; if you lost it, create a new one.",
+      "renew": "Create a new link",
+      "renewTitle": "Create a new link?",
+      "renewBody": "The old link will stop working and you'll need to add the new one to your calendars.",
+      "renewConfirm": "Create new link",
+      "revoke": "Turn off the link",
+      "revokeTitle": "Turn off the link?",
+      "revokeBody": "Your calendars will stop getting updates. You can create another one whenever you want.",
+      "revokeConfirm": "Turn off",
+      "revoked": "Link turned off."
+    }
   },
   "apiErrors": {
     "INVALID_CREDENTIALS": "Wrong email or password.",
@@ -692,7 +718,9 @@
       "show": "Show again",
       "hiddenDone": "Students can no longer see “{{title}}”.",
       "shownDone": "“{{title}}” is visible to the class again.",
-      "deleteBodyPersonal": "It will disappear from your calendar."
+      "deleteBodyPersonal": "It will disappear from your calendar.",
+      "link": "Link",
+      "newTab": "(opens in a new tab)"
     },
     "history": {
       "create": "{{name}} created it",
@@ -708,7 +736,8 @@
         "date": "Date",
         "endDate": "Last day",
         "time": "Time",
-        "visibility": "Visibility"
+        "visibility": "Visibility",
+        "link": "Link"
       }
     },
     "form": {
@@ -738,7 +767,8 @@
         "endDate": "The last day can't be before the date.",
         "subject": "Choose the subject.",
         "course": "Choose the course.",
-        "descriptionTooLong": "The description can't be longer than 2000 characters."
+        "descriptionTooLong": "The description can't be longer than 2000 characters.",
+        "link": "Enter a link starting with https://"
       },
       "warning": {
         "title": "Before saving",
@@ -757,7 +787,32 @@
         "legend": "Who can see it?",
         "course": "The whole class and teachers",
         "teachers": "Only the class teachers"
-      }
+      },
+      "link": "Link (optional)",
+      "linkHint": "To Aules, Moodle or a document. Starts with https://"
+    },
+    "upcoming": {
+      "title": "Next 7 days",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "empty": "Nothing in the next 7 days."
+    },
+    "search": {
+      "label": "Search by title",
+      "placeholder": "For example: unit 3",
+      "hint": "Searches this school year, ignoring case and accents. Type at least 2 letters.",
+      "none": "Nothing matches “{{query}}”.",
+      "results_one": "{{count}} result.",
+      "results_other": "{{count}} results.",
+      "tooMany": "Showing the first {{count}}. Type something more specific to narrow it down.",
+      "resultsLabel": "Search results"
+    },
+    "done": {
+      "label": "Done",
+      "mark": "Mark as done",
+      "unmark": "Remove from done",
+      "markedDone": "“{{title}}” marked as done. Only you can see this.",
+      "markedUndone": "“{{title}}” is no longer marked as done."
     },
     "move": {
       "dragHint": "Drag it to another day to change its date",
@@ -765,6 +820,38 @@
       "confirm": "Move anyway",
       "moved": "“{{title}}” moved to {{date}}.",
       "failed": "Could not move “{{title}}”."
+    }
+  },
+  "workload": {
+    "intro": "The class's exams and assignments by day and week, so you can pick a date without overloading the group. Select a day to see it in the calendar.",
+    "limits": "Limits: {{week}} exams per week, {{day}} exams per day and {{items}} exams and assignments per day.",
+    "exams_one": "{{count}} exam",
+    "exams_other": "{{count}} exams",
+    "assignments_one": "{{count}} assignment",
+    "assignments_other": "{{count}} assignments",
+    "groupNotes_one": "{{count}} group note",
+    "groupNotes_other": "{{count}} group notes",
+    "nothing": "Nothing",
+    "noClasses": "No classes",
+    "loaded": "Busy day",
+    "overLimit": "More than {{max}} exams",
+    "week": "Week",
+    "weekTotal": "Week total",
+    "caption": "Workload of {{course}} by week and day",
+    "noCourses": "You don't teach any class yet.",
+    "nav": {
+      "label": "Weeks",
+      "previous_one": "Previous week",
+      "previous_other": "Previous {{count}} weeks",
+      "next_one": "Next week",
+      "next_other": "Next {{count}} weeks"
+    },
+    "legend": {
+      "label": "Legend",
+      "level1": "1 exam or assignment",
+      "level2": "Several",
+      "level3": "Busy day",
+      "none": "No classes"
     }
   }
 }

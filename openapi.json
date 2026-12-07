@@ -1574,6 +1574,9 @@
           "time": {
             "type": "string"
           },
+          "link": {
+            "type": "string"
+          },
           "courseId": {
             "type": "string"
           },
@@ -1601,6 +1604,10 @@
           "canHide": {
             "type": "boolean",
             "description": "Si quien pregunta puede ocultarla o mostrarla (notas del grupo)."
+          },
+          "done": {
+            "type": "boolean",
+            "description": "Si quien pregunta marcó la entrega como hecha. Es privado: nadie más lo ve. Siempre `false` en el resto de tipos."
           }
         },
         "required": [
@@ -1613,7 +1620,41 @@
           "visibility",
           "hidden",
           "canEdit",
-          "canHide"
+          "canHide",
+          "done"
+        ]
+      },
+      "EntrySearch": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entry"
+            }
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items",
+          "subjects"
         ]
       },
       "CreateEntryRequest": {
@@ -1651,6 +1692,11 @@
             "type": "string",
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
             "example": "09:30"
+          },
+          "link": {
+            "type": "string",
+            "description": "Enlace a Aules, Moodle o un documento. Solo `https://`.",
+            "example": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=123"
           },
           "courseId": {
             "type": "string",
@@ -1725,6 +1771,14 @@
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
             "example": "09:30",
             "description": "`null` la quita."
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`null` lo quita.",
+            "example": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=123"
           },
           "visibility": {
             "type": "string",
@@ -1815,6 +1869,7 @@
                     "date",
                     "endDate",
                     "time",
+                    "link",
                     "visibility"
                   ]
                 },
@@ -5344,6 +5399,85 @@
         }
       }
     },
+    "/calendar/search": {
+      "get": {
+        "tags": [
+          "Calendario"
+        ],
+        "summary": "Busca entradas por título",
+        "description": "Entre lo que el usuario puede ver en el curso académico actual, sin distinguir mayúsculas ni tildes. Como mucho 50 resultados, por fecha. Sin `courseId`, incluye sus notas personales. Un curso ajeno responde 404.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 60,
+              "example": "tema 3"
+            },
+            "required": true,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$/i",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": false,
+            "name": "courseId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultados por fecha.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntrySearch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/entries": {
       "post": {
         "tags": [
@@ -5556,6 +5690,139 @@
         }
       }
     },
+    "/entries/{id}/done": {
+      "put": {
+        "tags": [
+          "Calendario"
+        ],
+        "summary": "Marca una entrega como hecha (privado)",
+        "description": "Marca personal: solo la ve quien la pone y no aparece en estadísticas ni en el iCal. Solo entregas que la persona puede ver (si no, 404); otros tipos: 400. Repetirla no cambia nada.",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entrega con `done: true`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Calendario"
+        ],
+        "summary": "Quita la marca de «hecha»",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entrega con `done: false`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/entries/{id}/history": {
       "get": {
         "tags": [
@@ -5652,7 +5919,7 @@
           "Carga"
         ],
         "summary": "Exámenes y entregas de un curso por semana y por día",
-        "description": "Profesorado del curso y su tutor (otros: 404). Como mucho 92 días (`RANGE_TOO_LARGE`). Los días no lectivos y los fines de semana no suman a la carga. Un día está cargado si llega al máximo de exámenes o de elementos por día.",
+        "description": "Profesorado del curso, su tutor, la jefatura y el alumnado del curso (otros: 404). El alumnado ve solo las asignaturas de su matrícula (todas si no tiene ninguna concreta) y solo las notas del grupo visibles para el curso. Como mucho 92 días (`RANGE_TOO_LARGE`). Los días no lectivos y los fines de semana no suman a la carga. Un día está cargado si llega al máximo de exámenes o de elementos por día.",
         "security": [
           {
             "session": []
