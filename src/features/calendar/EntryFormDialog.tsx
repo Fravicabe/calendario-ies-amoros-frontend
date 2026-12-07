@@ -161,6 +161,7 @@ export function EntryFormDialog(props: Props) {
         ...(draft.endDate && draft.endDate !== draft.date ? { endDate: draft.endDate } : {}),
         ...(draft.time ? { time: draft.time } : {}),
         ...(draft.description.trim() ? { description: draft.description.trim() } : {}),
+        ...(draft.link.trim() ? { link: draft.link.trim() } : {}),
         ...confirm,
       };
       create.mutate(body, {
@@ -180,6 +181,7 @@ export function EntryFormDialog(props: Props) {
         endDate: draft.endDate && draft.endDate !== draft.date ? draft.endDate : null,
         time: draft.time || null,
         description: draft.description.trim() || null,
+        link: draft.link.trim() || null,
         ...(draft.type === 'group_note' ? { visibility: draft.audience } : {}),
         ...confirm,
       };
@@ -421,6 +423,18 @@ export function EntryFormDialog(props: Props) {
             }}
           />
         </div>
+        <TextField
+          type="url"
+          inputMode="url"
+          label={t('calendar.form.link')}
+          hint={t('calendar.form.linkHint')}
+          maxLength={500}
+          value={draft.link}
+          error={errors.link}
+          onChange={(event) => {
+            change({ link: event.target.value });
+          }}
+        />
         {warning && (
           <Notice tone="warning" live="assertive" title={t('calendar.form.warning.title')}>
             {warning.code === 'NON_LECTIVE_DAY' ? (
