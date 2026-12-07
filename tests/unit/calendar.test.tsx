@@ -218,6 +218,44 @@ describe('calendario del profesorado', () => {
     ).toBeInTheDocument();
   });
 
+  it('añade un enlace https a Aules y se abre en otra pestaña desde el detalle', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi({ canEdit: true });
+    signInAs(fakeTeacher, [teacherCourse]);
+    renderApp('/calendario?vista=lista');
+    const dialog = await openNew(user);
+
+    await user.selectOptions(within(dialog).getByLabelText('Asignatura'), 'Programación');
+    await user.type(within(dialog).getByLabelText(/^Título/), 'Práctica 5');
+    await user.clear(within(dialog).getByLabelText(/^Fecha/));
+    await user.type(within(dialog).getByLabelText(/^Fecha/), '2026-12-15');
+    const link = within(dialog).getByLabelText('Enlace (opcional)');
+    await user.type(link, 'javascript:alert(1)');
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+    expect(link).toHaveAccessibleDescription(/Escribe un enlace que empiece por https/);
+    expect(api.requests.some((r) => r.method === 'POST')).toBe(false);
+
+    await user.clear(link);
+    await user.type(link, 'https://aules.edu.gva.es/fp/mod/assign/view.php?id=123');
+    await user.click(within(dialog).getByRole('button', { name: 'Publicar' }));
+    await screen.findByText('«Práctica 5» publicado.');
+    expect(api.requests.find((r) => r.method === 'POST')?.body).toMatchObject({
+      link: 'https://aules.edu.gva.es/fp/mod/assign/view.php?id=123',
+    });
+
+    await user.click(await screen.findByRole('button', { name: /^Examen Práctica 5/ }));
+    const detail = await screen.findByRole('dialog', { name: 'Práctica 5' });
+    const anchor = within(detail).getByRole('link', {
+      name: 'aules.edu.gva.es (se abre en otra pestaña)',
+    });
+    expect(anchor).toHaveAttribute(
+      'href',
+      'https://aules.edu.gva.es/fp/mod/assign/view.php?id=123',
+    );
+    expect(anchor).toHaveAttribute('target', '_blank');
+    expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
   it('avisa de un día sin clase y de la sobrecarga, y deja guardar igualmente', async () => {
     const user = userEvent.setup();
     const api = mockCalendarApi({ canEdit: true });
@@ -275,6 +313,7 @@ describe('calendario del profesorado', () => {
       endDate: null,
       time: '09:30',
       description: 'Entra todo el tema 3.',
+      link: null,
     });
 
     await user.click(await screen.findByRole('button', { name: /^Examen Examen tema 3/ }));

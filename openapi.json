@@ -1574,6 +1574,9 @@
           "time": {
             "type": "string"
           },
+          "link": {
+            "type": "string"
+          },
           "courseId": {
             "type": "string"
           },
@@ -1685,6 +1688,11 @@
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
             "example": "09:30"
           },
+          "link": {
+            "type": "string",
+            "description": "Enlace a Aules, Moodle o un documento. Solo `https://`.",
+            "example": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=123"
+          },
           "courseId": {
             "type": "string",
             "pattern": "^[a-f0-9]{24}$/i",
@@ -1758,6 +1766,14 @@
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
             "example": "09:30",
             "description": "`null` la quita."
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`null` lo quita.",
+            "example": "https://aules.edu.gva.es/fp/mod/assign/view.php?id=123"
           },
           "visibility": {
             "type": "string",
@@ -1848,6 +1864,7 @@
                     "date",
                     "endDate",
                     "time",
+                    "link",
                     "visibility"
                   ]
                 },

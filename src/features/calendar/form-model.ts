@@ -21,7 +21,21 @@ export interface EntryDraft {
   endDate: string;
   time: string;
   description: string;
+  link: string;
   audience: NoteAudience;
+}
+
+/** Mismo criterio que el backend: solo https, sin usuario ni contraseña y sin espacios. */
+export function isSafeLink(value: string): boolean {
+  if (value.length > 500 || /\s/.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === 'https:' && url.username === '' && url.password === '' && url.hostname !== ''
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function emptyDraft(date: string, courseId: string, type: CreatableType): EntryDraft {
@@ -34,6 +48,7 @@ export function emptyDraft(date: string, courseId: string, type: CreatableType):
     endDate: '',
     time: '',
     description: '',
+    link: '',
     audience: 'course',
   };
 }
@@ -48,12 +63,20 @@ export function draftFromEntry(entry: Entry): EntryDraft {
     endDate: entry.endDate === entry.date ? '' : entry.endDate,
     time: entry.time ?? '',
     description: entry.description ?? '',
+    link: entry.link ?? '',
     audience: entry.visibility === 'teachers' ? 'teachers' : 'course',
   };
 }
 
 export type DraftError =
-  'title' | 'titleTooLong' | 'date' | 'endDate' | 'subject' | 'course' | 'descriptionTooLong';
+  | 'title'
+  | 'titleTooLong'
+  | 'date'
+  | 'endDate'
+  | 'subject'
+  | 'course'
+  | 'descriptionTooLong'
+  | 'link';
 
 /** Mismas reglas que el backend, para avisar antes de enviar. */
 export function validateDraft(
@@ -67,6 +90,8 @@ export function validateDraft(
   if (!draft.date) errors.date = 'date';
   if (draft.endDate && draft.date && draft.endDate < draft.date) errors.endDate = 'endDate';
   if (draft.description.length > 2000) errors.description = 'descriptionTooLong';
+  const link = draft.link.trim();
+  if (link && !isSafeLink(link)) errors.link = 'link';
   if (mode === 'create') {
     if (draft.type !== 'personal_note' && !draft.courseId) errors.courseId = 'course';
     if ((draft.type === 'exam' || draft.type === 'assignment') && !draft.subjectId) {

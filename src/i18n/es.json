@@ -718,7 +718,9 @@
       "show": "Volver a mostrar",
       "hiddenDone": "«{{title}}» ya no lo ve el alumnado.",
       "shownDone": "«{{title}}» vuelve a verse en el curso.",
-      "deleteBodyPersonal": "Desaparecerá de tu calendario."
+      "deleteBodyPersonal": "Desaparecerá de tu calendario.",
+      "link": "Enlace",
+      "newTab": "(se abre en otra pestaña)"
     },
     "history": {
       "create": "{{name}} lo creó",
@@ -734,7 +736,8 @@
         "date": "Fecha",
         "endDate": "Último día",
         "time": "Hora",
-        "visibility": "Visibilidad"
+        "visibility": "Visibilidad",
+        "link": "Enlace"
       }
     },
     "form": {
@@ -764,7 +767,8 @@
         "endDate": "El último día no puede ser anterior a la fecha.",
         "subject": "Elige la asignatura.",
         "course": "Elige el curso.",
-        "descriptionTooLong": "La descripción no puede tener más de 2000 caracteres."
+        "descriptionTooLong": "La descripción no puede tener más de 2000 caracteres.",
+        "link": "Escribe un enlace que empiece por https://"
       },
       "warning": {
         "title": "Antes de guardar",
@@ -783,7 +787,9 @@
         "legend": "¿Quién la ve?",
         "course": "Todo el curso y el profesorado",
         "teachers": "Solo el profesorado del curso"
-      }
+      },
+      "link": "Enlace (opcional)",
+      "linkHint": "A Aules, Moodle o un documento. Empieza por https://"
     },
     "upcoming": {
       "title": "Próximos 7 días",

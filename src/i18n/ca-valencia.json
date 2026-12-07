@@ -718,7 +718,9 @@
       "show": "Tornar a mostrar",
       "hiddenDone": "«{{title}}» ja no el veu l'alumnat.",
       "shownDone": "«{{title}}» torna a veure’s en el curs.",
-      "deleteBodyPersonal": "Desapareixerà del teu calendari."
+      "deleteBodyPersonal": "Desapareixerà del teu calendari.",
+      "link": "Enllaç",
+      "newTab": "(s'obri en una altra pestanya)"
     },
     "history": {
       "create": "{{name}} ho va crear",
@@ -734,7 +736,8 @@
         "date": "Data",
         "endDate": "Últim dia",
         "time": "Hora",
-        "visibility": "Visibilitat"
+        "visibility": "Visibilitat",
+        "link": "Enllaç"
       }
     },
     "form": {
@@ -764,7 +767,8 @@
         "endDate": "L'últim dia no pot ser anterior a la data.",
         "subject": "Tria l'assignatura.",
         "course": "Tria el curs.",
-        "descriptionTooLong": "La descripció no pot tindre més de 2000 caràcters."
+        "descriptionTooLong": "La descripció no pot tindre més de 2000 caràcters.",
+        "link": "Escriu un enllaç que comence per https://"
       },
       "warning": {
         "title": "Abans de guardar",
@@ -783,7 +787,9 @@
         "legend": "Qui la veu?",
         "course": "Tot el curs i el professorat",
         "teachers": "Només el professorat del curs"
-      }
+      },
+      "link": "Enllaç (opcional)",
+      "linkHint": "A Aules, Moodle o un document. Comença per https://"
     },
     "upcoming": {
       "title": "Pròxims 7 dies",

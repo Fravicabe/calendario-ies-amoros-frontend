@@ -3814,6 +3814,7 @@ export interface components {
             date: string;
             endDate: string;
             time?: string;
+            link?: string;
             courseId?: string;
             subjectId?: string;
             authorId: string;
@@ -3846,6 +3847,11 @@ export interface components {
             endDate?: string;
             /** @example 09:30 */
             time?: string;
+            /**
+             * @description Enlace a Aules, Moodle o un documento. Solo `https://`.
+             * @example https://aules.edu.gva.es/fp/mod/assign/view.php?id=123
+             */
+            link?: string;
             /**
              * @description Obligatorio salvo en notas personales.
              * @example 665f1c2a9b1e8a0012345678
@@ -3883,6 +3889,11 @@ export interface components {
              * @example 09:30
              */
             time?: string | null;
+            /**
+             * @description `null` lo quita.
+             * @example https://aules.edu.gva.es/fp/mod/assign/view.php?id=123
+             */
+            link?: string | null;
             /** @enum {string} */
             visibility?: "course" | "teachers" | "private";
             /** @description Ocultar (`true`) o volver a mostrar una nota del grupo. Solo el profesorado del curso, y sin otros campos. */
@@ -3906,7 +3917,7 @@ export interface components {
             };
             changes: {
                 /** @enum {string} */
-                field: "title" | "description" | "date" | "endDate" | "time" | "visibility";
+                field: "title" | "description" | "date" | "endDate" | "time" | "link" | "visibility";
                 from: string | null;
                 to: string | null;
             }[];
