@@ -758,6 +758,13 @@
         "course": "Todo el curso y el profesorado",
         "teachers": "Solo el profesorado del curso"
       }
+    },
+    "move": {
+      "dragHint": "Arrástrala a otro día para cambiar la fecha",
+      "title": "¿Mover «{{title}}»?",
+      "confirm": "Mover igualmente",
+      "moved": "«{{title}}» movida al {{date}}.",
+      "failed": "No se pudo mover «{{title}}»."
     }
   }
 }

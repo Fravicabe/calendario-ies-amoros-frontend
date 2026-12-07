@@ -582,3 +582,12 @@
   height: 1.125rem;
   margin: 0;
 }
+
+.month__day--drop {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: -2px;
+}
+
+.entry-chip[draggable='true'] {
+  cursor: grab;
+}

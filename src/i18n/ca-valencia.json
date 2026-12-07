@@ -758,6 +758,13 @@
         "course": "Tot el curs i el professorat",
         "teachers": "Només el professorat del curs"
       }
+    },
+    "move": {
+      "dragHint": "Arrossega-la a un altre dia per canviar la data",
+      "title": "Moure «{{title}}»?",
+      "confirm": "Mou igualment",
+      "moved": "«{{title}}» moguda al {{date}}.",
+      "failed": "No s’ha pogut moure «{{title}}»."
     }
   }
 }

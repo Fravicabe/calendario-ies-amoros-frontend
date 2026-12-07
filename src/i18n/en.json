@@ -758,6 +758,13 @@
         "course": "The whole class and teachers",
         "teachers": "Only the class teachers"
       }
+    },
+    "move": {
+      "dragHint": "Drag it to another day to change its date",
+      "title": "Move “{{title}}”?",
+      "confirm": "Move anyway",
+      "moved": "“{{title}}” moved to {{date}}.",
+      "failed": "Could not move “{{title}}”."
     }
   }
 }

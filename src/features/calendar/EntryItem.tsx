@@ -8,19 +8,34 @@ interface Props {
   subjectName?: string | undefined;
   courseName?: string | undefined;
   onOpen: (entry: Entry) => void;
+  /** Solo en el mes: permite arrastrar la entrada a otro día. */
+  onDragStart?: ((entry: Entry) => void) | undefined;
+  onDragEnd?: (() => void) | undefined;
 }
 
 /**
  * Entrada compacta para la vista de mes: icono, color y título. El tipo y la asignatura van
  * en el nombre accesible, así que el color nunca es la única pista.
  */
-export function EntryChip({ entry, subjectName, onOpen }: Props) {
+export function EntryChip({ entry, subjectName, onOpen, onDragStart, onDragEnd }: Props) {
   const { t } = useTranslation();
   const Icon = ENTRY_ICONS[entry.type];
   return (
     <button
       type="button"
       className={`entry-chip entry--${entry.type}`}
+      draggable={onDragStart ? true : undefined}
+      title={onDragStart ? t('calendar.move.dragHint') : undefined}
+      onDragStart={
+        onDragStart
+          ? (event) => {
+              event.dataTransfer.setData('text/plain', entry.id);
+              event.dataTransfer.effectAllowed = 'move';
+              onDragStart(entry);
+            }
+          : undefined
+      }
+      onDragEnd={onDragEnd}
       onClick={() => {
         onOpen(entry);
       }}

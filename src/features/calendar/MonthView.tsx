@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Entry } from './api';
 import { monthWeeks } from './dates';
@@ -12,15 +13,19 @@ interface Props {
   dayInfo: (day: string) => DayInfo;
   subjectName: (entry: Entry) => string | undefined;
   onOpen: (entry: Entry) => void;
+  /** Si se da, el profesorado puede arrastrar sus entradas a otro día. */
+  onMove?: ((entry: Entry, day: string) => void) | undefined;
 }
 
 /**
  * Mes en una tabla de verdad: el lector de pantalla anuncia el día de la semana (cabecera de
  * columna) y la fecha completa de cada celda. Los días de otro mes se ven atenuados.
  */
-export function MonthView({ anchor, today, byDay, dayInfo, subjectName, onOpen }: Props) {
+export function MonthView({ anchor, today, byDay, dayInfo, subjectName, onOpen, onMove }: Props) {
   const { t } = useTranslation();
   const format = useDateFormat();
+  const [dragging, setDragging] = useState<Entry | null>(null);
+  const [over, setOver] = useState<string | null>(null);
   const weeks = monthWeeks(anchor);
   const month = anchor.slice(0, 7);
   return (
@@ -48,11 +53,36 @@ export function MonthView({ anchor, today, byDay, dayInfo, subjectName, onOpen }
                 day.slice(0, 7) === month ? '' : 'month__day--other',
                 info.lective ? '' : 'month__day--off',
                 day === today ? 'month__day--today' : '',
+                dragging && over === day ? 'month__day--drop' : '',
               ]
                 .filter(Boolean)
                 .join(' ');
               return (
-                <td key={day} className={classes} aria-current={day === today ? 'date' : undefined}>
+                <td
+                  key={day}
+                  className={classes}
+                  aria-current={day === today ? 'date' : undefined}
+                  onDragOver={
+                    dragging
+                      ? (event) => {
+                          event.preventDefault();
+                          event.dataTransfer.dropEffect = 'move';
+                          setOver(day);
+                        }
+                      : undefined
+                  }
+                  onDrop={
+                    dragging
+                      ? (event) => {
+                          event.preventDefault();
+                          const entry = dragging;
+                          setDragging(null);
+                          setOver(null);
+                          if (day !== entry.date) onMove?.(entry, day);
+                        }
+                      : undefined
+                  }
+                >
                   <div className="month__head">
                     <span className="month__number" aria-hidden="true">
                       {format.dayNumber(day)}
@@ -69,6 +99,11 @@ export function MonthView({ anchor, today, byDay, dayInfo, subjectName, onOpen }
                             entry={entry}
                             subjectName={subjectName(entry)}
                             onOpen={onOpen}
+                            onDragStart={entry.canEdit && onMove ? setDragging : undefined}
+                            onDragEnd={() => {
+                              setDragging(null);
+                              setOver(null);
+                            }}
                           />
                         </li>
                       ))}
