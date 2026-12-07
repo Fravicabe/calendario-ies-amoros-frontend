@@ -68,7 +68,7 @@ description: "Tareas del frontend para la especificación 001"
 
 ## Fase 7: Preferencias y cierre
 
-- [ ] T029 🆂 `src/features/settings/`: idioma y enlace iCal (crear, copiar, revocar).
+- [x] T029 🆂 `src/features/settings/`: idioma y enlace iCal (crear, copiar, revocar).
 - [ ] T030 🅾 Auditoría de accesibilidad completa (WCAG 2.1 AA) con axe y revisión manual con lector de pantalla y teclado.
 - [ ] T031 🆂 Rendimiento: carga en menos de 2 s en 4G y Lighthouse de 90 o más.
 - [ ] T032 [P] 🅷 Revisión de las traducciones al valenciano y al inglés.

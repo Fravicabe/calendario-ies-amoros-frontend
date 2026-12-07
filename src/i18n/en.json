@@ -94,7 +94,33 @@
   "settings": {
     "security": "Security",
     "changePassword": "Change your password",
-    "appearance": "Appearance"
+    "appearance": "Appearance",
+    "ical": {
+      "title": "Add to my calendar",
+      "intro": "Create a link to see your exams, assignments and events in Google Calendar, Outlook or your phone's calendar. It updates by itself.",
+      "privacy": "Treat it like a password: anyone with it can see your calendar. It never includes your personal notes.",
+      "create": "Create my link",
+      "linkLabel": "Your link",
+      "onlyOnce": "Copy it now: for security it can't be shown again. If you lose it, create a new one.",
+      "copy": "Copy the link",
+      "copied": "Link copied.",
+      "copyManually": "It couldn't be copied: the link is selected so you can copy it by hand.",
+      "open": "Open in my calendar",
+      "howTo": "How to add it",
+      "google": "Google Calendar (on a computer): Other calendars → + → From URL, and paste the link.",
+      "apple": "iPhone or iPad: tap “Open in my calendar” and confirm the subscription.",
+      "outlook": "Outlook: Add calendar → Subscribe from web, and paste the link.",
+      "activeNoUrl": "You already have an active link. For security it can't be shown again; if you lost it, create a new one.",
+      "renew": "Create a new link",
+      "renewTitle": "Create a new link?",
+      "renewBody": "The old link will stop working and you'll need to add the new one to your calendars.",
+      "renewConfirm": "Create new link",
+      "revoke": "Turn off the link",
+      "revokeTitle": "Turn off the link?",
+      "revokeBody": "Your calendars will stop getting updates. You can create another one whenever you want.",
+      "revokeConfirm": "Turn off",
+      "revoked": "Link turned off."
+    }
   },
   "apiErrors": {
     "INVALID_CREDENTIALS": "Wrong email or password.",
@@ -758,6 +784,12 @@
         "course": "The whole class and teachers",
         "teachers": "Only the class teachers"
       }
+    },
+    "upcoming": {
+      "title": "Next 7 days",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "empty": "Nothing in the next 7 days."
     },
     "search": {
       "label": "Search by title",

@@ -25,6 +25,7 @@ import { useDateFormat } from './format';
 import { dayInfo, entriesByDay, isView, shiftAnchor, viewRange, type CalendarView } from './model';
 import { MonthView } from './MonthView';
 import { SearchPanel } from './SearchPanel';
+import { UpcomingPanel } from './UpcomingPanel';
 import './calendar.css';
 
 interface CourseOption {
@@ -159,6 +160,7 @@ export function CalendarPage() {
         )}
       </div>
 
+      {user && <UpcomingPanel today={today} courseId={courseId} />}
       {user && (
         <SearchPanel
           courseId={courseId}
