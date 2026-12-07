@@ -94,7 +94,33 @@
   "settings": {
     "security": "Seguretat",
     "changePassword": "Canvia la contrasenya",
-    "appearance": "Aparença"
+    "appearance": "Aparença",
+    "ical": {
+      "title": "Afegir al meu calendari",
+      "intro": "Crea un enllaç per a veure els teus exàmens, entregues i esdeveniments en Google Calendar, Outlook o el calendari del mòbil. S'actualitza a soles.",
+      "privacy": "Tracta'l com una contrasenya: qui el tinga veu el teu calendari. Mai inclou les teues notes personals.",
+      "create": "Crear el meu enllaç",
+      "linkLabel": "El teu enllaç",
+      "onlyOnce": "Copia'l ara: per seguretat no es pot tornar a veure. Si el perds, crea'n un de nou.",
+      "copy": "Copiar l'enllaç",
+      "copied": "Enllaç copiat.",
+      "copyManually": "No s'ha pogut copiar: l'enllaç està seleccionat per a copiar-lo a mà.",
+      "open": "Obrir en el meu calendari",
+      "howTo": "Com afegir-lo",
+      "google": "Google Calendar (en l'ordinador): Altres calendaris → + → Des d'URL, i apega l'enllaç.",
+      "apple": "iPhone o iPad: prem «Obrir en el meu calendari» i confirma la subscripció.",
+      "outlook": "Outlook: Afegir calendari → Subscriure's des del web, i apega l'enllaç.",
+      "activeNoUrl": "Ja tens un enllaç actiu. Per seguretat no es pot tornar a veure; si l'has perdut, crea'n un de nou.",
+      "renew": "Crear un enllaç nou",
+      "renewTitle": "Crear un enllaç nou?",
+      "renewBody": "L'enllaç anterior deixarà de funcionar i hauràs d'afegir el nou en els teus calendaris.",
+      "renewConfirm": "Crear enllaç nou",
+      "revoke": "Desactivar l'enllaç",
+      "revokeTitle": "Desactivar l'enllaç?",
+      "revokeBody": "Els teus calendaris deixaran de rebre canvis. Podràs crear-ne un altre quan vulgues.",
+      "revokeConfirm": "Desactivar",
+      "revoked": "Enllaç desactivat."
+    }
   },
   "apiErrors": {
     "INVALID_CREDENTIALS": "Correu o contrasenya incorrectes.",
@@ -764,6 +790,12 @@
       },
       "link": "Enllaç (opcional)",
       "linkHint": "A Aules, Moodle o un document. Comença per https://"
+    },
+    "upcoming": {
+      "title": "Pròxims 7 dies",
+      "today": "Hui",
+      "tomorrow": "Demà",
+      "empty": "Res en els pròxims 7 dies."
     }
   },
   "workload": {
