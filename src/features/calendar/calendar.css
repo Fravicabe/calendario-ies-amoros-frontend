@@ -645,3 +645,60 @@
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }
+
+/* Búsqueda por título (P1.4) */
+.calendar-search {
+  margin-bottom: var(--space-4);
+}
+
+.calendar-search__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.calendar-search__label {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.calendar-search__input {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+
+.calendar-search__status:empty {
+  display: none;
+}
+
+.calendar-search__status {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.calendar-search__results {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-search__result {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.calendar-search__date {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: right;
+}
