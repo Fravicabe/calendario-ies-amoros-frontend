@@ -35,7 +35,10 @@
       "title": "Sign in",
       "emailHint": "The one ending in @alu.edu.gva.es or @edu.gva.es",
       "submit": "Sign in",
-      "noAccount": "No account yet? Your teachers will send an invitation to your school email."
+      "noAccount": "No account yet? Your teachers will send an invitation to your school email.",
+      "code": "Verification code",
+      "codeHint": "The 6 digits from your authenticator app, or a recovery code.",
+      "codeNeeded": "Your account uses two-step verification. Enter the code from your app."
     },
     "sessionExpired": "Your session has expired. Sign in again to continue.",
     "fields": {
@@ -120,6 +123,34 @@
       "revokeBody": "Your calendars will stop getting updates. You can create another one whenever you want.",
       "revokeConfirm": "Turn off",
       "revoked": "Link turned off."
+    },
+    "twoFactor": {
+      "title": "Two-step verification",
+      "intro": "Besides your password, signing in asks for a 6-digit code from a phone app (Google Authenticator, Microsoft Authenticator, Aegis...). A stolen password is then not enough to get in. Strongly recommended for administrators and heads of studies.",
+      "on": "On.",
+      "off": "Off.",
+      "codesLeft_one": "You have {{count}} recovery code left.",
+      "codesLeft_other": "You have {{count}} recovery codes left.",
+      "enable": "Turn on two-step verification",
+      "disable": "Turn off two-step verification",
+      "continue": "Continue",
+      "step1": "Install an authenticator app on your phone if you do not have one.",
+      "step2": "Add a new account. On your phone you can tap the link; otherwise type the key by hand.",
+      "openApp": "Open in the app",
+      "key": "Key:",
+      "step3": "Enter the 6-digit code the app shows.",
+      "code": "6-digit code",
+      "codeHint": "It changes every 30 seconds.",
+      "confirm": "Turn on",
+      "enabled": "Two-step verification is on.",
+      "codesIntro": "Keep these recovery codes somewhere safe. Each one lets you sign in once if you lose your phone, and they will not be shown again.",
+      "codesLabel": "Recovery codes",
+      "copyCodes": "Copy the codes",
+      "codesCopied": "Codes copied.",
+      "copyManually": "They could not be copied: select and copy them by hand.",
+      "done": "I have saved them",
+      "codeOrRecovery": "Code from the app or a recovery code",
+      "disabled": "Two-step verification is off."
     }
   },
   "apiErrors": {
@@ -155,7 +186,12 @@
     "SETUP_DONE": "The app already has an administrator account. Sign in with it.",
     "SETUP_DISABLED": "First-time setup is not enabled on the server.",
     "LAST_ADMIN": "This is the last active administrator account. Invite someone else first and wait until they activate their account.",
-    "UNKNOWN": "Something went wrong. Try again in a moment."
+    "UNKNOWN": "Something went wrong. Try again in a moment.",
+    "TWO_FACTOR_REQUIRED": "Enter the code from your authenticator app.",
+    "INVALID_CODE": "The code is wrong or has already been used. Wait for the next one and try again.",
+    "TWO_FACTOR_ENABLED": "Two-step verification is already on.",
+    "TWO_FACTOR_NOT_PENDING": "The setup has expired. Start again.",
+    "TWO_FACTOR_DISABLED": "Two-step verification is not on."
   },
   "theme": {
     "label": "Theme",
@@ -524,6 +560,12 @@
         "subject": "Subject",
         "fileName": "statistics-{{year}}.csv"
       }
+    },
+    "twoFactor": {
+      "reset": "Remove two-step verification",
+      "confirmTitle": "Remove two-step verification for {{name}}?",
+      "confirmText": "Only do this if {{name}} has lost their phone and recovery codes, and you have checked in person that they are asking for it. They can sign in with just the password until they turn it on again.",
+      "done": "{{name}} can now sign in with just the password. Remind them to turn two-step verification on again."
     }
   },
   "invitation": {

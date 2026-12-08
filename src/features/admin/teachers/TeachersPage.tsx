@@ -1,3 +1,4 @@
+import { ResetTwoFactor } from '../ResetTwoFactor';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
@@ -119,6 +120,9 @@ function TeacherItem({ teacher, canGrant }: { teacher: Teacher; canGrant: boolea
             {t('admin.teachers.resendFor', { name: teacher.name })}
           </span>
         </Button>
+      )}
+      {canGrant && teacher.status === 'active' && (
+        <ResetTwoFactor id={teacher.id} name={teacher.name} />
       )}
       {headOfStudies.isError && (
         <Notice tone="error" live="assertive">

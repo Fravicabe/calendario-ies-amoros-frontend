@@ -191,6 +191,17 @@ export async function mockApi(
       signedIn = true;
       return json(route, 200, { user: me, csrfToken: CSRF });
     }
+    // Verificación en dos pasos: clave y códigos inventados.
+    if (path === '/auth/2fa') return json(route, 200, { enabled: false, recoveryCodesLeft: 0 });
+    if (path === '/auth/2fa/setup') {
+      return json(route, 200, {
+        secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
+        otpauthUri: 'otpauth://totp/Calendario:profe?secret=JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
+      });
+    }
+    if (path === '/auth/2fa/enable') {
+      return json(route, 200, { recoveryCodes: ['0a1b2-c3d4e', 'f5a6b-7c8d9'] });
+    }
     if (path === '/setup') return json(route, 200, { available: !signedIn });
     if (path === '/setup/admin') {
       // Como el backend: el enlace apunta a APP_ORIGIN, que es el propio frontend.

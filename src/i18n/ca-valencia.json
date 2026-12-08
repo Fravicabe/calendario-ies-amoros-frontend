@@ -35,7 +35,10 @@
       "title": "Inicia la sessió",
       "emailHint": "El que acaba en @alu.edu.gva.es o @edu.gva.es",
       "submit": "Entra",
-      "noAccount": "No tens compte? El teu professorat t’enviarà una invitació al correu del centre."
+      "noAccount": "No tens compte? El teu professorat t’enviarà una invitació al correu del centre.",
+      "code": "Codi de verificació",
+      "codeHint": "Els 6 dígits de la teua aplicació d'autenticació, o un codi de recuperació.",
+      "codeNeeded": "El teu compte té verificació en dos passos. Escriu el codi de la teua aplicació."
     },
     "sessionExpired": "La teua sessió ha caducat. Torna a iniciar la sessió per a continuar.",
     "fields": {
@@ -120,6 +123,34 @@
       "revokeBody": "Els teus calendaris deixaran de rebre canvis. Podràs crear-ne un altre quan vulgues.",
       "revokeConfirm": "Desactivar",
       "revoked": "Enllaç desactivat."
+    },
+    "twoFactor": {
+      "title": "Verificació en dos passos",
+      "intro": "A més de la contrasenya, en entrar es demana un codi de 6 dígits d'una aplicació del mòbil (Google Authenticator, Microsoft Authenticator, Aegis...). Així, una contrasenya robada no és suficient per a entrar. Molt recomanable per a l'administració i la direcció d'estudis.",
+      "on": "Activada.",
+      "off": "Desactivada.",
+      "codesLeft_one": "Et queda {{count}} codi de recuperació.",
+      "codesLeft_other": "Et queden {{count}} codis de recuperació.",
+      "enable": "Activa la verificació en dos passos",
+      "disable": "Desactiva la verificació en dos passos",
+      "continue": "Continua",
+      "step1": "Instal·la una aplicació d'autenticació al mòbil si no en tens cap.",
+      "step2": "Afig un compte nou. Al mòbil pots polsar l'enllaç; si no, escriu la clau a mà.",
+      "openApp": "Obri en l'aplicació",
+      "key": "Clau:",
+      "step3": "Escriu el codi de 6 dígits que mostra l'aplicació.",
+      "code": "Codi de 6 dígits",
+      "codeHint": "Canvia cada 30 segons.",
+      "confirm": "Activa",
+      "enabled": "Verificació en dos passos activada.",
+      "codesIntro": "Guarda aquests codis de recuperació en un lloc segur. Cadascun servix una sola vegada per a entrar si perds el mòbil, i no es tornaran a mostrar.",
+      "codesLabel": "Codis de recuperació",
+      "copyCodes": "Copia els codis",
+      "codesCopied": "Codis copiats.",
+      "copyManually": "No s'han pogut copiar: selecciona'ls i copia'ls a mà.",
+      "done": "Ja els he guardat",
+      "codeOrRecovery": "Codi de l'aplicació o de recuperació",
+      "disabled": "Verificació en dos passos desactivada."
     }
   },
   "apiErrors": {
@@ -155,7 +186,12 @@
     "SETUP_DONE": "L’aplicació ja té un compte d’administració. Inicia la sessió amb ell.",
     "SETUP_DISABLED": "La primera configuració no està activada en el servidor.",
     "LAST_ADMIN": "És l’últim compte d’administració actiu. Convida abans una altra persona i espera que active el seu compte.",
-    "UNKNOWN": "Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment."
+    "UNKNOWN": "Alguna cosa ha fallat. Torna-ho a provar d’ací a un moment.",
+    "TWO_FACTOR_REQUIRED": "Escriu el codi de la teua aplicació d'autenticació.",
+    "INVALID_CODE": "El codi no és correcte o ja s'ha usat. Espera al següent i torna a provar.",
+    "TWO_FACTOR_ENABLED": "La verificació en dos passos ja està activada.",
+    "TWO_FACTOR_NOT_PENDING": "L'activació ha caducat. Comença de nou.",
+    "TWO_FACTOR_DISABLED": "La verificació en dos passos no està activada."
   },
   "theme": {
     "label": "Tema",
@@ -524,6 +560,12 @@
         "subject": "Assignatura",
         "fileName": "estadistiques-{{year}}.csv"
       }
+    },
+    "twoFactor": {
+      "reset": "Lleva la verificació en dos passos",
+      "confirmTitle": "Vols llevar la verificació en dos passos de {{name}}?",
+      "confirmText": "Fes-ho només si {{name}} ha perdut el mòbil i els codis de recuperació, i has comprovat que t'ho demana en persona. Podrà entrar només amb la contrasenya fins que la torne a activar.",
+      "done": "{{name}} ja pot entrar només amb la contrasenya. Recorda-li que torne a activar la verificació en dos passos."
     }
   },
   "invitation": {
