@@ -76,6 +76,7 @@ export function fakeMe(overrides: Partial<Me> = {}): Me {
     pendingRequests: 0,
     maxPendingRequests: 3,
     overdue: false,
+    remindReturns: false,
     ...overrides,
   };
 }

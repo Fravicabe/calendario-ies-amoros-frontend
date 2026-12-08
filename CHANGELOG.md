@@ -4,6 +4,8 @@ Resumen de lo que se ha ido añadiendo, de lo más reciente a lo más antiguo. C
 
 ## 2026-12-08
 
+- Legado: catálogo y propuestas con fotos (#44); pedir, cola, entregar y recoger, «Mis cosas», gestión e historial (#45); avisos en el calendario, ranking de promociones y cifras de gestión.
+- Verificación en dos pasos del personal (#42).
 - Administración: asignaturas, cursos y profesorado en bloques plegables con buscador y «abrir/cerrar todos» (#40).
 - Cierre de calidad: pruebas E2E de notas personales de varios días y de notas del grupo, auditoría de rendimiento y accesibilidad, README y este CHANGELOG.
 

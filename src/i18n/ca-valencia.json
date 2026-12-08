@@ -1187,6 +1187,32 @@
       "requests": "Peticions",
       "donated": "Donat",
       "none": "Res."
+    },
+    "hints": {
+      "returnTitle": "Llegat: toca tornar",
+      "returnSoon": "S'acosta la data de devolució d'una cosa que t'han prestat.",
+      "overdue": "Tens un préstec vençut: torna'l com més prompte millor.",
+      "mine": "Veure les meues coses",
+      "available": "A Llegat hi ha {{list}} per al teu curs.",
+      "entry_one": "{{count}} objecte de {{subject}}",
+      "entry_other": "{{count}} objectes de {{subject}}",
+      "see": "Veure a Llegat"
+    },
+    "ranking": {
+      "title": "Promocions que més han donat",
+      "promotion": "{{course}}, promoció {{year}}",
+      "donated_one": "{{count}} objecte donat",
+      "donated_other": "{{count}} objectes donats"
+    },
+    "figures": {
+      "title": "Xifres",
+      "donated": "Donats",
+      "available": "Disponibles",
+      "handedOver": "Lliuraments",
+      "activeLoans": "Préstecs actius",
+      "overdueLoans": "Vençuts",
+      "savings": "Estalvi estimat",
+      "savingsHint": "L'estalvi suma el valor aproximat de cada objecte cada vegada que es lliura."
     }
   }
 }
