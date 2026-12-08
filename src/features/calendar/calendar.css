@@ -728,3 +728,59 @@
 .entry-chip[draggable='true'] {
   cursor: grab;
 }
+
+.print-only {
+  display: none;
+}
+
+/* Imprimir el mes: solo título, periodo y rejilla, en blanco y negro-friendly. */
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+
+  .skip-link,
+  .site-header,
+  .calendar-page > :not(.calendar-page__header, .calendar-nav, .calendar-body, .print-only),
+  .calendar-page__header button,
+  .calendar-nav button {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block;
+    margin: 0;
+    font-weight: 600;
+  }
+
+  body,
+  .calendar-page,
+  .month {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+
+  .month__day {
+    height: auto;
+    min-height: 3.2cm;
+    break-inside: avoid;
+  }
+
+  .month th,
+  .month td {
+    border-color: #999 !important;
+  }
+
+  .entry-chip,
+  .entry-card {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    overflow: visible;
+  }
+
+  .entry-chip__title {
+    white-space: normal;
+  }
+}

@@ -822,6 +822,9 @@
       "confirm": "Mover igualmente",
       "moved": "«{{title}}» movida al {{date}}.",
       "failed": "No se pudo mover «{{title}}»."
+    },
+    "print": {
+      "button": "Imprimir o guardar PDF"
     }
   },
   "workload": {

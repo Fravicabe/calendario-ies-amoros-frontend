@@ -822,6 +822,9 @@
       "confirm": "Mou igualment",
       "moved": "«{{title}}» moguda al {{date}}.",
       "failed": "No s’ha pogut moure «{{title}}»."
+    },
+    "print": {
+      "button": "Imprimeix o guarda PDF"
     }
   },
   "workload": {
