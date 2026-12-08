@@ -196,7 +196,8 @@
       "archived": "Course “{{name}}” archived.",
       "restored": "Course “{{name}}” restored.",
       "students": "Students",
-      "studentsOf": "of {{name}}"
+      "studentsOf": "of {{name}}",
+      "search": "Search courses"
     },
     "newCourse": {
       "title": "Add a course",
@@ -295,6 +296,12 @@
         "badge": "Head of studies",
         "grant": "Make head of studies",
         "revoke": "Remove head of studies"
+      },
+      "search": "Search teachers",
+      "groups": {
+        "active": "Active accounts",
+        "invited": "Pending invitations",
+        "disabled": "Disabled accounts"
       }
     },
     "newTeacher": {

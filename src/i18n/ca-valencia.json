@@ -196,7 +196,8 @@
       "archived": "Curs «{{name}}» arxivat.",
       "restored": "Curs «{{name}}» recuperat.",
       "students": "Alumnat",
-      "studentsOf": "de {{name}}"
+      "studentsOf": "de {{name}}",
+      "search": "Cerca cursos"
     },
     "newCourse": {
       "title": "Afegir un curs",
@@ -295,6 +296,12 @@
         "badge": "Prefectura d'estudis",
         "grant": "Donar prefectura d'estudis",
         "revoke": "Llevar prefectura d'estudis"
+      },
+      "search": "Cerca professorat",
+      "groups": {
+        "active": "Comptes actius",
+        "invited": "Invitacions pendents",
+        "disabled": "Comptes desactivats"
       }
     },
     "newTeacher": {

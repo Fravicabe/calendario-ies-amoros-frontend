@@ -196,7 +196,8 @@
       "archived": "Curso «{{name}}» archivado.",
       "restored": "Curso «{{name}}» recuperado.",
       "students": "Alumnado",
-      "studentsOf": "de {{name}}"
+      "studentsOf": "de {{name}}",
+      "search": "Buscar cursos"
     },
     "newCourse": {
       "title": "Añadir un curso",
@@ -295,6 +296,12 @@
         "badge": "Jefatura de estudios",
         "grant": "Dar jefatura de estudios",
         "revoke": "Quitar jefatura de estudios"
+      },
+      "search": "Buscar profesorado",
+      "groups": {
+        "active": "Cuentas activas",
+        "invited": "Invitaciones pendientes",
+        "disabled": "Cuentas desactivadas"
       }
     },
     "newTeacher": {

@@ -6,6 +6,7 @@ import { errorMessage } from '../../../api/error-message';
 import { usePageTitle } from '../../../app/usePageTitle';
 import { Button } from '../../../components/Button';
 import '../../../components/components.css';
+import { FoldableList, type FoldGroup } from '../../../components/FoldableList';
 import { InvitationLink } from '../../../components/InvitationLink';
 import { Notice } from '../../../components/Notice';
 import { useSession } from '../../auth/session';
@@ -27,6 +28,16 @@ export function TeachersPage() {
   // Solo la administración da o quita la jefatura de estudios (P9).
   const isAdmin = session.data?.status === 'authenticated' && session.data.user.role === 'admin';
 
+  // Primero quien ya trabaja con la cuenta; las invitaciones pendientes y las cuentas
+  // desactivadas quedan en sus propios bloques.
+  const groups: FoldGroup<Teacher>[] = (['active', 'invited', 'disabled'] as const)
+    .map((status) => ({
+      id: status,
+      title: t(`admin.teachers.groups.${status}`),
+      items: (teachers.data ?? []).filter((teacher) => teacher.status === status),
+    }))
+    .filter((group) => group.items.length > 0);
+
   return (
     <>
       <h1>{t('admin.teachers.title')}</h1>
@@ -44,11 +55,15 @@ export function TeachersPage() {
       )}
       {teachers.isSuccess && teachers.data.length === 0 && <p>{t('admin.teachers.empty')}</p>}
       {teachers.isSuccess && teachers.data.length > 0 && (
-        <ul className="course-list" aria-label={t('admin.teachers.title')}>
-          {teachers.data.map((teacher) => (
-            <TeacherItem key={teacher.id} teacher={teacher} canGrant={isAdmin} />
-          ))}
-        </ul>
+        <FoldableList
+          storageKey="teachers"
+          searchLabel={t('admin.teachers.search')}
+          listLabel={t('admin.teachers.title')}
+          groups={groups}
+          itemKey={(teacher) => teacher.id}
+          searchText={(teacher) => `${teacher.name} ${teacher.email}`}
+          renderItem={(teacher) => <TeacherItem teacher={teacher} canGrant={isAdmin} />}
+        />
       )}
     </>
   );
@@ -79,7 +94,7 @@ function TeacherItem({ teacher, canGrant }: { teacher: Teacher; canGrant: boolea
   });
   return (
     <li className="course-list__item">
-      <h2 className="course-list__name">{teacher.name}</h2>
+      <h3 className="course-list__name">{teacher.name}</h3>
       <p className="course-list__meta">{teacher.email}</p>
       <p className="course-list__meta">{t(`admin.teachers.status.${teacher.status}`)}</p>
       {teacher.headOfStudies && (

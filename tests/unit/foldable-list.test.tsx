@@ -65,12 +65,12 @@ describe('lista plegable', () => {
     const user = userEvent.setup();
     setup();
     await user.type(screen.getByLabelText('Buscar'), 'DESPLIEGUE');
-    expect(screen.getByRole('status')).toHaveTextContent('1 resultado');
+    expect(screen.getByText('1 resultado')).toBeInTheDocument();
     expect(screen.getByText('Despliegue')).toBeVisible();
     expect(screen.queryByRole('button', { name: /1º SMR/ })).toBeNull();
     await user.clear(screen.getByLabelText('Buscar'));
     await user.type(screen.getByLabelText('Buscar'), 'programacion 1');
-    expect(screen.getByRole('status')).toHaveTextContent('2 resultados');
+    expect(screen.getByText('2 resultados')).toBeInTheDocument();
     await user.clear(screen.getByLabelText('Buscar'));
     await user.type(screen.getByLabelText('Buscar'), 'zzz');
     expect(screen.getByText('No hay nada que coincida con la búsqueda.')).toBeInTheDocument();

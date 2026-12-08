@@ -128,7 +128,7 @@ export function FoldableList<T>({
           </div>
         )}
       </div>
-      <p role="status" className="foldable__status">
+      <p aria-live="polite" className="foldable__status">
         {searching ? t('foldable.results', { count: total }) : ''}
       </p>
       <div role="group" aria-label={listLabel} className="foldable__groups">

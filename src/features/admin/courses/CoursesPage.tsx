@@ -5,10 +5,11 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { api, unwrap } from '../../../api/client';
 import { errorMessage } from '../../../api/error-message';
 import { usePageTitle } from '../../../app/usePageTitle';
+import { FoldableList, type FoldGroup } from '../../../components/FoldableList';
 import { Notice } from '../../../components/Notice';
 import { UndoNotice } from '../../../components/UndoNotice';
 import '../../../components/components.css';
-import { adminKeys, useCourses, useTeachers } from '../api';
+import { adminKeys, useCourses, useTeachers, type Course } from '../api';
 import { useAdminYear } from '../useAdminYear';
 import { YearSelect } from '../YearSelect';
 
@@ -36,6 +37,15 @@ export function CoursesPage() {
   const teachers = useTeachers();
   const tutorName = (id: string | null) =>
     (id && teachers.data?.find((teacher) => teacher.id === id)?.name) ?? t('admin.courses.noTutor');
+
+  // Un bloque por ciclo (DAW, SMR...): los cursos de un ciclo van juntos.
+  const groups: FoldGroup<Course>[] = [...new Set((courses.data ?? []).map((c) => c.cycle))]
+    .sort((x, y) => x.localeCompare(y))
+    .map((cycle) => ({
+      id: cycle,
+      title: cycle,
+      items: (courses.data ?? []).filter((c) => c.cycle === cycle),
+    }));
 
   return (
     <>
@@ -86,10 +96,16 @@ export function CoursesPage() {
         <p>{t('admin.courses.empty', { year })}</p>
       )}
       {courses.isSuccess && courses.data.length > 0 && (
-        <ul className="course-list" aria-label={t('admin.courses.listLabel', { year })}>
-          {courses.data.map((course) => (
-            <li key={course.id} className="course-list__item">
-              <h2 className="course-list__name">{course.name}</h2>
+        <FoldableList
+          storageKey={`courses-${year}`}
+          searchLabel={t('admin.courses.search')}
+          listLabel={t('admin.courses.listLabel', { year })}
+          groups={groups}
+          itemKey={(course) => course.id}
+          searchText={(course) => `${course.name} ${tutorName(course.tutorId)}`}
+          renderItem={(course) => (
+            <li className="course-list__item">
+              <h3 className="course-list__name">{course.name}</h3>
               <p className="course-list__meta">
                 {t('admin.courses.meta', {
                   cycle: course.cycle,
@@ -112,8 +128,8 @@ export function CoursesPage() {
                 </Link>
               </p>
             </li>
-          ))}
-        </ul>
+          )}
+        />
       )}
     </>
   );
