@@ -2,7 +2,16 @@
 
 Aplicación web React del calendario interactivo por curso y de Legado (préstamo solidario de material) del IES Hermanos Amorós.
 
-> Estado: arranque del proyecto (fase 1 de las tareas de la especificación 001).
+> Estado: el calendario por curso (especificación 001) está completo salvo lo que necesita correo (recordatorios, avisos de cambio de fecha y recuperar contraseña). Legado (especificación 002) está pendiente de validar con el profesorado. Mira el [CHANGELOG](CHANGELOG.md).
+
+## Qué incluye
+
+- **Calendario por curso** en vistas de mes, semana y lista: exámenes, entregas, eventos y notas (personales y del grupo), con filtros, búsqueda por título, «próximos 7 días», enlace a Aules/Moodle, marcar entregas como hechas, duplicar a otro curso, arrastrar para cambiar la fecha e imprimir o guardar en PDF.
+- **Carga del curso**: semanas con exámenes y entregas acumulados, con avisos de límite y de días no lectivos.
+- **Cuentas**: invitación, activación, preferencias (idioma, tema claro/oscuro) y enlace iCal personal.
+- **Mi curso**: el profesorado admite alumnado, nombra delegados y les da permiso por asignatura.
+- **Administración y jefatura de estudios**: cursos, asignaturas, profesorado, calendario escolar, límites, estadísticas agregadas y administradores, con listas en bloques plegables y buscador.
+- **Accesibilidad**: WCAG 2.1 AA (axe en cada prueba, en claro y oscuro), teclado completo y pantallas de 360 px. Idiomas: castellano, valenciano e inglés.
 
 ## Puesta en marcha
 
@@ -17,6 +26,7 @@ npm run test       # Vitest y Testing Library, con la API simulada por MSW
 npm run test:cov   # tests con cobertura (mínimo 80 %)
 npm run e2e        # Playwright y axe en Chromium (escritorio y móvil de 360 px)
 npm run build      # build de producción en dist/
+npm run size       # presupuesto de JavaScript inicial (200 KB comprimido)
 ```
 
 ### Contrato de la API
@@ -30,6 +40,23 @@ npm run api:sync   # regenera openapi.json desde ../calendario-ies-amoros-backen
 El CI comprueba que los tipos están al día y que el frontend compila contra el contrato de la rama `main` del backend.
 
 Los mensajes de commit siguen [Conventional Commits](https://www.conventionalcommits.org/) (lo comprueba commitlint) y antes de cada commit se ejecutan lint, tipos y formato.
+
+### Estructura
+
+```text
+src/api/           cliente de la API (tipos generados del contrato OpenAPI)
+src/app/           rutas, cabecera y menús
+src/components/    componentes comunes (botones, diálogos, listas plegables...)
+src/features/      una carpeta por funcionalidad: calendar, workload, admin, course...
+src/i18n/          textos en es, ca-valencia y en
+tests/             unitarias (Vitest + MSW + axe) y E2E (Playwright + axe)
+```
+
+Todo texto visible va por `t()` (lo exige el lint) y todo color nuevo necesita valor en el tema claro y en el oscuro.
+
+### Despliegue
+
+El frontend se despliega en Vercel desde `main`. `vercel.json` reenvía `/api/*` al backend, de modo que las cookies son de primera parte, y fija una CSP sin `unsafe-inline`. Los datos de las pruebas son siempre inventados.
 
 ## Repositorios
 
