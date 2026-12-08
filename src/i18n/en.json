@@ -720,7 +720,8 @@
       "shownDone": "“{{title}}” is visible to the class again.",
       "deleteBodyPersonal": "It will disappear from your calendar.",
       "link": "Link",
-      "newTab": "(opens in a new tab)"
+      "newTab": "(opens in a new tab)",
+      "duplicate": "Duplicate in another course"
     },
     "history": {
       "create": "{{name}} created it",
@@ -789,7 +790,8 @@
         "teachers": "Only the class teachers"
       },
       "link": "Link (optional)",
-      "linkHint": "To Aules, Moodle or a document. Starts with https://"
+      "linkHint": "To Aules, Moodle or a document. Starts with https://",
+      "duplicateTitle": "Duplicate “{{title}}” in another course"
     },
     "upcoming": {
       "title": "Next 7 days",

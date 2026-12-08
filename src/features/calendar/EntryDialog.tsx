@@ -30,6 +30,8 @@ interface Props {
   onHiddenChanged: (message: string) => void;
   /** Tras marcar o desmarcar una entrega como hecha. */
   onDoneChanged: (message: string) => void;
+  /** Si hay otro curso donde publicar lo mismo: abre el formulario con una copia. */
+  onDuplicate?: ((entry: Entry) => void) | undefined;
 }
 
 /** Detalle de una entrada, con editar, borrar e historial para quien puede. */
@@ -43,6 +45,7 @@ export function EntryDialog({
   onDeleted,
   onHiddenChanged,
   onDoneChanged,
+  onDuplicate,
 }: Props) {
   const { t } = useTranslation();
   const format = useDateFormat();
@@ -77,6 +80,16 @@ export function EntryDialog({
                 >
                   {t('calendar.detail.edit')}
                 </Button>
+                {onDuplicate && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      onDuplicate(entry);
+                    }}
+                  >
+                    {t('calendar.detail.duplicate')}
+                  </Button>
+                )}
                 <Button
                   variant="danger"
                   onClick={() => {

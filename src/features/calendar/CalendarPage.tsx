@@ -52,6 +52,7 @@ interface MoveConfirm {
 type Open =
   | { kind: 'detail'; entry: Entry; subject?: string | undefined }
   | { kind: 'edit'; entry: Entry }
+  | { kind: 'duplicate'; entry: Entry }
   | { kind: 'create' }
   | null;
 
@@ -130,6 +131,13 @@ export function CalendarPage() {
   const delegateCourses = groupCourses.filter((c) => c.delegateSubjects.length > 0);
   const creatableCourses: CourseOption[] =
     delegateCourses.length > 0 ? delegateCourses : teachingCourses;
+  // Duplicar: solo exámenes, entregas y eventos, y si hay otro curso donde publicarlos.
+  const duplicateCourses = (entry: Entry) =>
+    creatableCourses.filter((c) => c.id !== entry.courseId);
+  const canDuplicate = (entry: Entry) =>
+    entry.canEdit &&
+    (entry.type === 'exam' || entry.type === 'assignment' || entry.type === 'event') &&
+    duplicateCourses(entry).length > 0;
   // Filtro por asignatura: para el profesorado, dentro del curso elegido.
   const isStaff = user?.role === 'teacher';
   const courseSubjects = useMySubjects(isStaff && courseId ? courseId : '', null);
@@ -405,6 +413,13 @@ export function CalendarPage() {
             setOpen(null);
             setStatus(message);
           }}
+          onDuplicate={
+            canDuplicate(open.entry)
+              ? (entry) => {
+                  setOpen({ kind: 'duplicate', entry });
+                }
+              : undefined
+          }
           onDoneChanged={(message) => {
             setOpen(null);
             setStatus(message);
@@ -452,6 +467,28 @@ export function CalendarPage() {
         <EntryFormDialog
           mode="edit"
           entry={open.entry}
+          onClose={() => {
+            setOpen(null);
+          }}
+          onSaved={(message) => {
+            setOpen(null);
+            setStatus(message);
+          }}
+        />
+      )}
+      {open?.kind === 'duplicate' && user && (
+        <EntryFormDialog
+          mode="create"
+          template={open.entry}
+          courses={duplicateCourses(open.entry)}
+          teacherId={isHead ? null : user.id}
+          delegateSubjects={
+            delegateCourses.length > 0
+              ? Object.fromEntries(delegateCourses.map((c) => [c.id, c.delegateSubjects]))
+              : undefined
+          }
+          groupCourses={[]}
+          date={open.entry.date}
           onClose={() => {
             setOpen(null);
           }}
