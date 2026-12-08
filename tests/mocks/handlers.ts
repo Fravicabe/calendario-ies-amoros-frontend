@@ -22,6 +22,22 @@ export const handlers = [
   }),
   // Ajustes del personal: sin verificación en dos pasos.
   http.get('/api/v1/auth/2fa', () => HttpResponse.json({ enabled: false, recoveryCodesLeft: 0 })),
+  // Legado sin nada: ni avisos en el calendario ni ranking.
+  http.get('/api/v1/legacy/summary', () => HttpResponse.json({ items: [] })),
+  http.get('/api/v1/legacy/ranking', () => HttpResponse.json({ items: [] })),
+  http.get('/api/v1/legacy/me', () =>
+    HttpResponse.json({
+      items: [],
+      requests: [],
+      loans: [],
+      activeLoans: 0,
+      maxActiveLoans: 3,
+      pendingRequests: 0,
+      maxPendingRequests: 3,
+      overdue: false,
+      remindReturns: false,
+    }),
+  ),
   http.get('/api/v1/school-calendar', () =>
     HttpResponse.json(
       { error: { code: 'SCHOOL_CALENDAR_NOT_FOUND', message: 'Sin calendario escolar' } },

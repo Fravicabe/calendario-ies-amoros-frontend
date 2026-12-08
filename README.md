@@ -2,13 +2,14 @@
 
 Aplicación web React del calendario interactivo por curso y de Legado (préstamo solidario de material) del IES Hermanos Amorós.
 
-> Estado: el calendario por curso (especificación 001) está completo salvo lo que necesita correo (recordatorios, avisos de cambio de fecha y recuperar contraseña). Legado (especificación 002) está pendiente de validar con el profesorado. Mira el [CHANGELOG](CHANGELOG.md).
+> Estado: el calendario por curso (especificación 001) está completo salvo lo que necesita correo (recordatorios, avisos de cambio de fecha y recuperar contraseña). Legado (especificación 002) está implementado y pendiente de validar con el profesorado. Mira el [CHANGELOG](CHANGELOG.md).
 
 ## Qué incluye
 
 - **Calendario por curso** en vistas de mes, semana y lista: exámenes, entregas, eventos y notas (personales y del grupo), con filtros, búsqueda por título, «próximos 7 días», enlace a Aules/Moodle, marcar entregas como hechas, duplicar a otro curso, arrastrar para cambiar la fecha e imprimir o guardar en PDF.
 - **Carga del curso**: semanas con exámenes y entregas acumulados, con avisos de límite y de días no lectivos.
 - **Cuentas**: invitación, activación, preferencias (idioma, tema claro/oscuro) y enlace iCal personal.
+- **Legado**: el alumnado propone material con fotos (el navegador las reduce), lo pide en préstamo o cesión y sigue sus cosas; quien gestiona recibe, aprueba, entrega y recoge, con cola, límites, plazos y cifras agregadas. Aviso de objetos y devoluciones en el calendario y ranking de promociones (solo las primeras).
 - **Mi curso**: el profesorado admite alumnado, nombra delegados y les da permiso por asignatura.
 - **Administración y jefatura de estudios**: cursos, asignaturas, profesorado, calendario escolar, límites, estadísticas agregadas y administradores, con listas en bloques plegables y buscador.
 - **Accesibilidad**: WCAG 2.1 AA (axe en cada prueba, en claro y oscuro), teclado completo y pantallas de 360 px. Idiomas: castellano, valenciano e inglés.
@@ -83,7 +84,7 @@ La constitución y las especificaciones son idénticas en los dos repositorios; 
 ## Especificaciones
 
 - [001 · Calendario compartido por curso](specs/001-calendario-por-curso/spec.md)
-- [002 · Legado](specs/002-legado/spec.md) (pendiente de validar con el profesorado)
+- [002 · Legado](specs/002-legado/spec.md) (implementada; pendiente de validar con el profesorado)
 
 ## Licencia
 

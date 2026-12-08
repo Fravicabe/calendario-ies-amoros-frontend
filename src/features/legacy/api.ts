@@ -50,6 +50,9 @@ export const legacyKeys = {
   queue: (id: string) => ['legacy', 'queue', id] as const,
   loans: (status: 'active' | 'overdue') => ['legacy', 'loans', status] as const,
   history: (id: string) => ['legacy', 'history', id] as const,
+  summary: (courseId: string) => ['legacy', 'summary', courseId] as const,
+  stats: ['legacy', 'stats'] as const,
+  ranking: ['legacy', 'ranking'] as const,
 };
 
 /** Dirección de una foto: la sirve el backend en el mismo origen, con la cookie de sesión. */
@@ -273,6 +276,38 @@ export function useStudentHistory(studentId: string) {
     queryKey: legacyKeys.history(studentId),
     queryFn: () =>
       unwrap(api.GET('/legacy/students/{id}/history', { params: { path: { id: studentId } } })),
+  });
+}
+
+// --- Calendario, cifras y ranking (L5, RF-L04, RF-L06) ---
+
+/** Lo disponible para un curso, por asignatura (aviso del calendario). */
+export function useLegacySummary(courseId: string | undefined) {
+  return useQuery({
+    queryKey: legacyKeys.summary(courseId ?? ''),
+    queryFn: async () =>
+      (
+        await unwrap(
+          api.GET('/legacy/summary', { params: { query: { courseId: courseId ?? '' } } }),
+        )
+      ).items,
+    enabled: !!courseId,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useLegacyStats() {
+  return useQuery({
+    queryKey: legacyKeys.stats,
+    queryFn: () => unwrap(api.GET('/legacy/stats')),
+  });
+}
+
+export function useLegacyRanking() {
+  return useQuery({
+    queryKey: legacyKeys.ranking,
+    queryFn: async () => (await unwrap(api.GET('/legacy/ranking'))).items,
+    staleTime: 5 * 60_000,
   });
 }
 

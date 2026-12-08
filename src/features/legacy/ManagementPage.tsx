@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../api/error-message';
 import { usePageTitle } from '../../app/usePageTitle';
 import { Notice } from '../../components/Notice';
-import { useLegacyItems, useLoans } from './api';
+import { useLegacyItems, useLegacyStats, useLoans } from './api';
 import { ItemCard } from './ItemCard';
 import { LegacyNav } from './LegacyNav';
 import { LoanList } from './LoanList';
@@ -36,6 +36,8 @@ export function ManagementPage() {
           ),
       )}
 
+      <Figures />
+
       <h2>{t('legacy.management.pending', { count: pending.length })}</h2>
       {proposed.isPending && <p role="status">{t('common.loading')}</p>}
       {proposed.isSuccess && pending.length === 0 && <p>{t('legacy.management.noPending')}</p>}
@@ -61,5 +63,39 @@ export function ManagementPage() {
         <LoanList loans={onTime} label={t('legacy.management.activeLabel')} showStudent />
       )}
     </div>
+  );
+}
+
+/** RF-L04: cifras agregadas, sin nombres. */
+function Figures() {
+  const { t, i18n } = useTranslation();
+  const stats = useLegacyStats();
+  if (!stats.isSuccess) return null;
+  const money = new Intl.NumberFormat(i18n.language, {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  });
+  const figures = [
+    ['donated', String(stats.data.donated)],
+    ['available', String(stats.data.available)],
+    ['handedOver', String(stats.data.handedOver)],
+    ['activeLoans', String(stats.data.activeLoans)],
+    ['overdueLoans', String(stats.data.overdueLoans)],
+    ['savings', money.format(stats.data.savingsCents / 100)],
+  ] as const;
+  return (
+    <section aria-labelledby="legacy-figures">
+      <h2 id="legacy-figures">{t('legacy.figures.title')}</h2>
+      <dl className="legacy-figures">
+        {figures.map(([key, value]) => (
+          <div key={key} className="legacy-figure">
+            <dt>{t(`legacy.figures.${key}`)}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="field__hint">{t('legacy.figures.savingsHint')}</p>
+    </section>
   );
 }

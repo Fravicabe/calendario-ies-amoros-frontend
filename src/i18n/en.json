@@ -1187,6 +1187,32 @@
       "requests": "Requests",
       "donated": "Donated",
       "none": "Nothing."
+    },
+    "hints": {
+      "returnTitle": "Legacy: time to return",
+      "returnSoon": "The return date for something you were lent is coming up.",
+      "overdue": "You have an overdue loan: return it as soon as possible.",
+      "mine": "See my things",
+      "available": "Legacy has {{list}} for your course.",
+      "entry_one": "{{count}} item for {{subject}}",
+      "entry_other": "{{count}} items for {{subject}}",
+      "see": "See in Legacy"
+    },
+    "ranking": {
+      "title": "Classes that have donated the most",
+      "promotion": "{{course}}, class of {{year}}",
+      "donated_one": "{{count}} item donated",
+      "donated_other": "{{count}} items donated"
+    },
+    "figures": {
+      "title": "Figures",
+      "donated": "Donated",
+      "available": "Available",
+      "handedOver": "Handovers",
+      "activeLoans": "Active loans",
+      "overdueLoans": "Overdue",
+      "savings": "Estimated savings",
+      "savingsHint": "Savings add up the approximate value of each item every time it is handed over."
     }
   }
 }

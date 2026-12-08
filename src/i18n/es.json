@@ -1187,6 +1187,32 @@
       "requests": "Peticiones",
       "donated": "Donado",
       "none": "Nada."
+    },
+    "hints": {
+      "returnTitle": "Legado: toca devolver",
+      "returnSoon": "Se acerca la fecha de devolución de algo que te han prestado.",
+      "overdue": "Tienes un préstamo vencido: devuélvelo cuanto antes.",
+      "mine": "Ver mis cosas",
+      "available": "En Legado hay {{list}} para tu curso.",
+      "entry_one": "{{count}} objeto de {{subject}}",
+      "entry_other": "{{count}} objetos de {{subject}}",
+      "see": "Ver en Legado"
+    },
+    "ranking": {
+      "title": "Promociones que más han donado",
+      "promotion": "{{course}}, promoción {{year}}",
+      "donated_one": "{{count}} objeto donado",
+      "donated_other": "{{count}} objetos donados"
+    },
+    "figures": {
+      "title": "Cifras",
+      "donated": "Donados",
+      "available": "Disponibles",
+      "handedOver": "Entregas",
+      "activeLoans": "Préstamos activos",
+      "overdueLoans": "Vencidos",
+      "savings": "Ahorro estimado",
+      "savingsHint": "El ahorro suma el valor aproximado de cada objeto cada vez que se entrega."
     }
   }
 }

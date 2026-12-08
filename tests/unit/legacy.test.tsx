@@ -562,3 +562,83 @@ describe('Legado: gestión', () => {
     expect(screen.queryByRole('link', { name: 'Gestión' })).not.toBeInTheDocument();
   });
 });
+
+describe('Legado: calendario, ranking y cifras', () => {
+  it('el calendario del alumnado avisa de lo disponible y de devolver', async () => {
+    mockLegacyApi([], { me: fakeMe({ remindReturns: true }) });
+    server.use(
+      http.get('/api/v1/legacy/summary', () =>
+        HttpResponse.json({
+          items: [
+            { subjectName: 'IPE II', count: 2 },
+            { subjectName: 'Programación', count: 1 },
+          ],
+        }),
+      ),
+    );
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/calendario');
+    expect(await screen.findByText('Legado: toca devolver')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        /En Legado hay 2 objetos de IPE II, 1 objeto de Programación para tu curso\./,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver en Legado' })).toHaveAttribute(
+      'href',
+      `/legado?curso=${fakeCourse.id}`,
+    );
+  });
+
+  it('el profesorado no ve esos avisos', async () => {
+    mockLegacyApi([], { me: fakeMe({ remindReturns: true }) });
+    signInAs(fakeTeacher, [{ ...fakeCourse, roles: ['teacher'] }]);
+    renderApp('/calendario');
+    await screen.findByRole('heading', { level: 1, name: 'Calendario' });
+    expect(screen.queryByText('Legado: toca devolver')).not.toBeInTheDocument();
+  });
+
+  it('el catálogo muestra las 3 primeras promociones', async () => {
+    mockLegacyApi();
+    server.use(
+      http.get('/api/v1/legacy/ranking', () =>
+        HttpResponse.json({
+          items: [
+            { position: 1, courseName: '2º DAW', academicYear: '2025-2026', donated: 12 },
+            { position: 2, courseName: '2º SMR', academicYear: '2025-2026', donated: 1 },
+          ],
+        }),
+      ),
+    );
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/legado');
+    const ranking = await screen.findByRole('region', { name: 'Promociones que más han donado' });
+    const rows = within(ranking).getAllByRole('listitem');
+    expect(rows[0]).toHaveTextContent('2º DAW, promoción 2025-2026');
+    expect(rows[0]).toHaveTextContent('12 objetos donados');
+    expect(rows[1]).toHaveTextContent('1 objeto donado');
+    await expectNoA11yViolations(container);
+  });
+
+  it('la gestión muestra las cifras con el ahorro en euros', async () => {
+    mockLegacyApi([]);
+    server.use(
+      http.get('/api/v1/legacy/stats', () =>
+        HttpResponse.json({
+          donated: 20,
+          available: 8,
+          pendingApproval: 2,
+          handedOver: 15,
+          activeLoans: 9,
+          overdueLoans: 1,
+          savingsCents: 42000,
+        }),
+      ),
+    );
+    signInAs(fakeAdmin);
+    renderApp('/legado/gestion');
+    const figures = await screen.findByRole('region', { name: 'Cifras' });
+    expect(within(figures).getByText('Ahorro estimado').nextSibling).toHaveTextContent('420');
+    expect(within(figures).getByText('Donados').nextSibling).toHaveTextContent('20');
+  });
+});

@@ -3264,6 +3264,10 @@
           "overdue": {
             "type": "boolean",
             "description": "Tengo un préstamo vencido: no puedo pedir."
+          },
+          "remindReturns": {
+            "type": "boolean",
+            "description": "Mostrar el aviso de devoluciones: faltan 30 días o menos, o hay algo vencido."
           }
         },
         "required": [
@@ -3274,7 +3278,8 @@
           "maxActiveLoans",
           "pendingRequests",
           "maxPendingRequests",
-          "overdue"
+          "overdue",
+          "remindReturns"
         ]
       },
       "LegacyStudentHistory": {
@@ -3320,6 +3325,105 @@
           "requests",
           "loans"
         ]
+      },
+      "LegacySummary": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "subjectName": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "subjectName",
+                "count"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "LegacyStats": {
+        "type": "object",
+        "properties": {
+          "donated": {
+            "type": "integer",
+            "description": "Objetos aprobados alguna vez."
+          },
+          "available": {
+            "type": "integer"
+          },
+          "pendingApproval": {
+            "type": "integer"
+          },
+          "handedOver": {
+            "type": "integer",
+            "description": "Entregas (préstamos y donaciones)."
+          },
+          "activeLoans": {
+            "type": "integer"
+          },
+          "overdueLoans": {
+            "type": "integer"
+          },
+          "savingsCents": {
+            "type": "integer",
+            "description": "Ahorro estimado para las familias, en céntimos."
+          }
+        },
+        "required": [
+          "donated",
+          "available",
+          "pendingApproval",
+          "handedOver",
+          "activeLoans",
+          "overdueLoans",
+          "savingsCents"
+        ]
+      },
+      "LegacyRanking": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position": {
+                  "type": "integer"
+                },
+                "courseName": {
+                  "type": "string"
+                },
+                "academicYear": {
+                  "type": "string"
+                },
+                "donated": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "position",
+                "courseName",
+                "academicYear",
+                "donated"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "Como mucho las 3 primeras promociones; nunca las que no han donado."
       },
       "CronInvitationsReport": {
         "type": "object",
@@ -9128,6 +9232,153 @@
           },
           "404": {
             "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/legacy/summary": {
+      "get": {
+        "tags": [
+          "Legado"
+        ],
+        "summary": "Objetos disponibles por asignatura de un curso (aviso del calendario, L5)",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$/i",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": true,
+            "name": "courseId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cifras por asignatura.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacySummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/legacy/stats": {
+      "get": {
+        "tags": [
+          "Legado"
+        ],
+        "summary": "Cifras de Legado para el centro (RF-L04)",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cifras.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyStats"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/legacy/ranking": {
+      "get": {
+        "tags": [
+          "Legado"
+        ],
+        "summary": "Promociones que más han donado (RF-L06)",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Las primeras posiciones.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRanking"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
             "content": {
               "application/json": {
                 "schema": {

@@ -30,6 +30,7 @@ import { dayInfo, entriesByDay, isView, shiftAnchor, viewRange, type CalendarVie
 import { MonthView } from './MonthView';
 import { SearchPanel } from './SearchPanel';
 import { UpcomingPanel } from './UpcomingPanel';
+import { LegacyHints } from '../legacy/LegacyHints';
 import './calendar.css';
 
 interface CourseOption {
@@ -224,6 +225,7 @@ export function CalendarPage() {
         )}
       </div>
 
+      {user && <LegacyHints courseId={courseId} />}
       {user && <UpcomingPanel today={today} courseId={courseId} />}
       {user && (
         <SearchPanel

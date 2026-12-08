@@ -5286,6 +5286,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/legacy/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Objetos disponibles por asignatura de un curso (aviso del calendario, L5) */
+        get: {
+            parameters: {
+                query: {
+                    courseId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cifras por asignatura. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacySummary"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cifras de Legado para el centro (RF-L04) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cifras. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyStats"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/ranking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Promociones que más han donado (RF-L06) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Las primeras posiciones. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyRanking"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cron/invitations": {
         parameters: {
             query?: never;
@@ -6307,6 +6471,8 @@ export interface components {
             maxPendingRequests: number;
             /** @description Tengo un préstamo vencido: no puedo pedir. */
             overdue: boolean;
+            /** @description Mostrar el aviso de devoluciones: faltan 30 días o menos, o hay algo vencido. */
+            remindReturns: boolean;
         };
         LegacyStudentHistory: {
             student: {
@@ -6316,6 +6482,33 @@ export interface components {
             items: components["schemas"]["LegacyItem"][];
             requests: components["schemas"]["LegacyRequest"][];
             loans: components["schemas"]["LegacyLoan"][];
+        };
+        LegacySummary: {
+            items: {
+                subjectName: string;
+                count: number;
+            }[];
+        };
+        LegacyStats: {
+            /** @description Objetos aprobados alguna vez. */
+            donated: number;
+            available: number;
+            pendingApproval: number;
+            /** @description Entregas (préstamos y donaciones). */
+            handedOver: number;
+            activeLoans: number;
+            overdueLoans: number;
+            /** @description Ahorro estimado para las familias, en céntimos. */
+            savingsCents: number;
+        };
+        /** @description Como mucho las 3 primeras promociones; nunca las que no han donado. */
+        LegacyRanking: {
+            items: {
+                position: number;
+                courseName: string;
+                academicYear: string;
+                donated: number;
+            }[];
         };
         CronInvitationsReport: {
             /** @description Invitaciones fallidas que se intentaron. */

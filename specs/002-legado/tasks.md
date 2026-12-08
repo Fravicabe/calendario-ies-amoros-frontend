@@ -23,5 +23,5 @@ description: "Tareas del frontend para la especificación 002"
 
 ## Bloque 3: calendario y panel (L5, RF-L04, RF-L05, RF-L06)
 
-- [ ] LF07 🆂 Aviso de objetos disponibles en el calendario, aviso de devoluciones pendientes y ranking de promociones en el catálogo.
-- [ ] LF08 🆂 Cifras del panel y E2E de todo el flujo; README y CHANGELOG.
+- [x] LF07 🆂 Aviso de objetos disponibles en el calendario, aviso de devoluciones pendientes y ranking de promociones en el catálogo.
+- [x] LF08 🆂 Cifras del panel y E2E de todo el flujo; README y CHANGELOG.

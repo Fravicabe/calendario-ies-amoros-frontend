@@ -154,6 +154,7 @@ export async function mockApi(
     ? calendarEntries(me.role, options.calendar.today)
     : [];
   let nextEntry = 1;
+  const legacyRequests: Record<string, unknown>[] = [];
 
   if (options.calendar)
     await page.clock.setFixedTime(new Date(`${options.calendar.today}T10:00:00`));
@@ -544,6 +545,90 @@ export async function mockApi(
     if (path === '/auth/logout') {
       signedIn = false;
       return route.fulfill({ status: 204 });
+    }
+    // Legado: un libro disponible, ranking, cifras y un préstamo a punto de vencer.
+    if (path.startsWith('/legacy')) {
+      const legacyItem = {
+        id: '665f0000000000000000e001',
+        name: 'Libro de IPE II',
+        description: 'Con algunas notas a lápiz.',
+        kind: 'loan',
+        condition: 'good',
+        subjectName: 'IPE II',
+        relatedCourses: [{ id: course.id, name: course.name }],
+        promotion: { courseName: '2º DAW', academicYear: '2025-2026' },
+        status: 'available',
+        location: 'Biblioteca',
+        photoIds: [],
+        mine: false,
+        canManage: me.role !== 'student',
+        createdAt: '2026-11-02T10:00:00.000Z',
+      };
+      const loan = {
+        id: '665f0000000000000000a901',
+        item: { id: '665f0000000000000000e002', name: 'Diccionario', kind: 'loan' },
+        kind: 'loan',
+        handedAt: '2026-11-04T10:00:00.000Z',
+        dueDate: '2026-12-20',
+        overdue: false,
+        returnedAt: null,
+        returnCondition: null,
+        note: null,
+        ...(me.role === 'student' ? {} : { student: { id: student.id, name: student.name } }),
+      };
+      if (path === '/legacy/items')
+        return json(route, 200, { items: [legacyItem], nextCursor: null });
+      if (path === `/legacy/items/${legacyItem.id}`) return json(route, 200, legacyItem);
+      if (path === `/legacy/items/${legacyItem.id}/requests` && request.method() === 'POST') {
+        const created = {
+          id: '665f0000000000000000d001',
+          item: { id: legacyItem.id, name: legacyItem.name, kind: 'loan' },
+          status: 'pending',
+          reason: 'No tengo el libro',
+          createdAt: '2026-12-08T10:00:00.000Z',
+          position: 1,
+        };
+        legacyRequests.push(created);
+        return json(route, 201, created);
+      }
+      if (path === `/legacy/items/${legacyItem.id}/requests`)
+        return json(route, 200, { items: [] });
+      if (path === '/legacy/ranking') {
+        return json(route, 200, {
+          items: [
+            { position: 1, courseName: '2º DAW', academicYear: '2025-2026', donated: 12 },
+            { position: 2, courseName: '2º SMR', academicYear: '2025-2026', donated: 7 },
+          ],
+        });
+      }
+      if (path === '/legacy/summary') {
+        return json(route, 200, { items: [{ subjectName: 'IPE II', count: 1 }] });
+      }
+      if (path === '/legacy/me') {
+        return json(route, 200, {
+          items: [],
+          requests: legacyRequests,
+          loans: [loan],
+          activeLoans: 1,
+          maxActiveLoans: 3,
+          pendingRequests: legacyRequests.length,
+          maxPendingRequests: 3,
+          overdue: false,
+          remindReturns: true,
+        });
+      }
+      if (path === '/legacy/stats') {
+        return json(route, 200, {
+          donated: 20,
+          available: 8,
+          pendingApproval: 2,
+          handedOver: 15,
+          activeLoans: 9,
+          overdueLoans: 1,
+          savingsCents: 42000,
+        });
+      }
+      if (path === '/legacy/loans') return json(route, 200, { items: [loan] });
     }
     return json(route, 404, { error: { code: 'NOT_FOUND', message: 'No encontrado' } });
   });

@@ -6,7 +6,13 @@ import { usePageTitle } from '../../app/usePageTitle';
 import { Button } from '../../components/Button';
 import { Notice } from '../../components/Notice';
 import { useSession } from '../auth/session';
-import { LEGACY_STATUSES, useLegacyItems, type CatalogFilters, type LegacyStatus } from './api';
+import {
+  LEGACY_STATUSES,
+  useLegacyItems,
+  useLegacyRanking,
+  type CatalogFilters,
+  type LegacyStatus,
+} from './api';
 import { ItemCard } from './ItemCard';
 import { LegacyNav } from './LegacyNav';
 import './legacy.css';
@@ -164,6 +170,39 @@ export function CatalogPage() {
           </Button>
         </p>
       )}
+      <Ranking />
     </div>
+  );
+}
+
+/** RF-L06: las 3 promociones que más han donado; nunca se ve quién va detrás. */
+function Ranking() {
+  const { t } = useTranslation();
+  const ranking = useLegacyRanking();
+  if (!ranking.isSuccess || ranking.data.length === 0) return null;
+  return (
+    <section aria-labelledby="legacy-ranking" className="legacy-ranking">
+      <h2 id="legacy-ranking">{t('legacy.ranking.title')}</h2>
+      <ol>
+        {ranking.data.map((entry) => (
+          <li key={`${entry.courseName}-${entry.academicYear}`}>
+            <span className="legacy-ranking__position" aria-hidden="true">
+              {entry.position}
+            </span>
+            <span>
+              <strong>
+                {t('legacy.ranking.promotion', {
+                  course: entry.courseName,
+                  year: entry.academicYear,
+                })}
+              </strong>
+              <span className="legacy-choice__hint">
+                {t('legacy.ranking.donated', { count: entry.donated })}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

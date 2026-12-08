@@ -307,3 +307,54 @@
 .legacy-row__meta {
   color: var(--color-text-muted);
 }
+
+.legacy-ranking ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.legacy-ranking li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.legacy-ranking__position {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-icon-bg);
+  color: var(--color-icon);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.legacy-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+}
+
+.legacy-figure {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.legacy-figure dt {
+  color: var(--color-text-muted);
+}
+
+.legacy-figure dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
