@@ -134,3 +134,54 @@ test('el profesorado publica un examen en sábado tras el aviso, lo edita y lo b
   await expect(page.getByText('«Recuperación del tema 2» borrado.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Examen Recuperación/ })).toHaveCount(0);
 });
+
+// P5 (T026): notas personales, también de varios días.
+test('el alumnado apunta una nota personal de varios días y la ve en cada día', async ({
+  page,
+}) => {
+  const api = await mockApi(page, { signedIn: true, as: student, calendar: { today } });
+  await page.goto('/calendario?vista=semana');
+
+  await page.getByRole('button', { name: 'Nuevo' }).click();
+  const form = page.getByRole('dialog', { name: 'Nueva entrada' });
+  await expect(form.getByRole('radio')).toHaveCount(0);
+  await form.getByLabel(/^Título/).fill('Estudiar para el simulacro');
+  await form.getByLabel(/^Fecha/).fill('2026-12-10');
+  await form.getByLabel('Último día (si dura varios días)').fill('2026-12-11');
+  await expectAccessible(page);
+  await form.getByRole('button', { name: 'Guardar' }).click();
+
+  await expect(page.getByText('«Estudiar para el simulacro» guardado.')).toBeVisible();
+  const post = api.requests.filter((r) => r.method === 'POST' && r.path === '/entries').at(-1);
+  expect(post?.body).toMatchObject({
+    type: 'personal_note',
+    date: '2026-12-10',
+    endDate: '2026-12-11',
+  });
+  await expect(page.getByRole('button', { name: /^Nota personal Estudiar/ })).toHaveCount(2);
+  await expectAccessible(page);
+});
+
+// P6 (T027): notas del grupo del delegado.
+test('el delegado publica una nota del grupo solo para el profesorado', async ({ page }) => {
+  const api = await mockApi(page, {
+    signedIn: true,
+    as: student,
+    calendar: { today },
+    studentRoles: ['student', 'delegate'],
+  });
+  await page.goto('/calendario?vista=lista');
+
+  await page.getByRole('button', { name: 'Nuevo' }).click();
+  const form = page.getByRole('dialog', { name: 'Nueva entrada' });
+  await form.getByRole('radio', { name: 'Nota del grupo' }).check();
+  await form.getByLabel(/^Título/).fill('Nos falta la aula 3');
+  await form.getByRole('radio', { name: 'Solo el profesorado del curso' }).check();
+  await expectAccessible(page);
+  await form.getByRole('button', { name: /Publicar|Guardar/ }).click();
+
+  await expect(page.getByText(/«Nos falta la aula 3» (publicado|guardado)\./)).toBeVisible();
+  const post = api.requests.filter((r) => r.method === 'POST' && r.path === '/entries').at(-1);
+  expect(post?.body).toMatchObject({ type: 'group_note', visibility: 'teachers' });
+  await expect(page.getByRole('button', { name: /^Nota del grupo Nos falta/ })).toBeVisible();
+});

@@ -70,6 +70,8 @@ export async function mockApi(
      * en ese día) y una asignatura del profesor.
      */
     calendar?: { today: string };
+    /** Delegado o subdelegado: roles del alumno en su curso. */
+    studentRoles?: ('student' | 'delegate' | 'subdelegate')[];
   } = {},
 ) {
   let signedIn = options.signedIn ?? false;
@@ -168,7 +170,7 @@ export async function mockApi(
             csrfToken: CSRF,
             courses:
               me.role === 'student'
-                ? [course]
+                ? [{ ...course, roles: options.studentRoles ?? ['student'] }]
                 : me.role === 'teacher'
                   ? [{ ...course, roles: ['teacher', 'tutor'] }]
                   : [],
