@@ -189,6 +189,7 @@ describe('quitar la verificación en dos pasos a otra cuenta', () => {
       status: 'active' as const,
       locale: 'es' as const,
       headOfStudies: false,
+      legacyManager: false,
     };
     const deleted: string[] = [];
     signInAs(fakeAdmin);

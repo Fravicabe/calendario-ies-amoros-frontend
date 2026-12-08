@@ -9,6 +9,7 @@ export const fakeStudent = {
   role: 'student',
   locale: 'es',
   headOfStudies: false,
+  legacyManager: false,
 } as const satisfies User;
 
 export const fakeTeacher = {
@@ -18,6 +19,7 @@ export const fakeTeacher = {
   role: 'teacher',
   locale: 'es',
   headOfStudies: false,
+  legacyManager: false,
 } as const satisfies User;
 
 export const fakeAdmin = {
@@ -27,6 +29,7 @@ export const fakeAdmin = {
   role: 'admin',
   locale: 'es',
   headOfStudies: false,
+  legacyManager: false,
 } as const satisfies User;
 
 export const fakeCourse = {

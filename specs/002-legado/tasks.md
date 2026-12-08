@@ -11,9 +11,9 @@ description: "Tareas del frontend para la especificación 002"
 
 ## Bloque 1: catálogo y proponer (L1, L2)
 
-- [ ] LF01 🆂 Ruta diferida `/legado`, pestaña en la cabecera y catálogo con buscador, filtros y ranking.
-- [ ] LF02 🅾 Proponer un objeto con fotos reducidas en el navegador; CSP con `blob:` en `img-src`.
-- [ ] LF03 🆂 Detalle del objeto; aprobar, rechazar, corregir y retirar para quien gestiona; responsables de Legado en Profesorado.
+- [x] LF01 🆂 Ruta diferida `/legado`, pestaña en la cabecera y catálogo con buscador y filtros (el ranking pasa a LF07: su ruta llega con el bloque 3 del backend).
+- [x] LF02 🅾 Proponer un objeto con fotos reducidas en el navegador; CSP con `blob:` en `img-src`.
+- [x] LF03 🆂 Detalle del objeto; aprobar, rechazar, corregir y retirar para quien gestiona; responsables de Legado en Profesorado.
 
 ## Bloque 2: pedir, entregar y recoger (L3, L4, RF-L03)
 
@@ -23,5 +23,5 @@ description: "Tareas del frontend para la especificación 002"
 
 ## Bloque 3: calendario y panel (L5, RF-L04, RF-L05, RF-L06)
 
-- [ ] LF07 🆂 Aviso de objetos disponibles en el calendario y aviso de devoluciones pendientes.
+- [ ] LF07 🆂 Aviso de objetos disponibles en el calendario, aviso de devoluciones pendientes y ranking de promociones en el catálogo.
 - [ ] LF08 🆂 Cifras del panel y E2E de todo el flujo; README y CHANGELOG.

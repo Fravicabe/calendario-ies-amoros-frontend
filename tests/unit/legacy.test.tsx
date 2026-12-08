@@ -1,0 +1,356 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { expectNoA11yViolations } from '../helpers/axe';
+import { renderApp, signInAs } from '../helpers/render-app';
+import { mockAdminApi } from '../mocks/admin-api';
+import { fakeAdmin, fakeCourse, fakeStudent, fakeTeacher } from '../mocks/data';
+import { fakeItem, LEGACY_SUBJECT, mockLegacyApi } from '../mocks/legacy-api';
+import { server } from '../mocks/server';
+import type * as ResizeModule from '../../src/features/legacy/resize-image';
+
+// jsdom no tiene canvas: la reducción de fotos se prueba aparte (legacy-image.test.ts).
+vi.mock('../../src/features/legacy/resize-image', async (importOriginal) => {
+  const actual = await importOriginal<typeof ResizeModule>();
+  return {
+    ...actual,
+    resizeImage: vi.fn((file: File) =>
+      Promise.resolve(new Blob([`reducida:${file.name}`], { type: 'image/jpeg' })),
+    ),
+  };
+});
+
+let previews = 0;
+const revoke = vi.fn();
+beforeEach(() => {
+  previews = 0;
+  URL.createObjectURL = vi.fn(() => {
+    previews += 1;
+    return `blob:vista-${String(previews)}`;
+  });
+  URL.revokeObjectURL = revoke;
+});
+afterEach(() => {
+  vi.clearAllMocks();
+});
+
+const photo = (name: string) => new File(['foto'], name, { type: 'image/jpeg' });
+
+describe('Legado: catálogo', () => {
+  it('el alumnado ve lo disponible, busca por nombre y no ve el filtro de estado', async () => {
+    const user = userEvent.setup();
+    const { calls } = mockLegacyApi([
+      fakeItem({ photoIds: ['665f0000000000000000f001'] }),
+      fakeItem({ id: '665f0000000000000000e002', name: 'Calculadora', kind: 'gift' }),
+    ]);
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/legado');
+
+    const list = await screen.findByRole('list', { name: 'Objetos' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(list).getByRole('link', { name: 'Libro de IPE II' })).toHaveAttribute(
+      'href',
+      '/legado/665f0000000000000000e001',
+    );
+    expect(within(list).getByRole('img', { name: 'Foto 1 de 1: Libro de IPE II' })).toHaveAttribute(
+      'src',
+      '/api/v1/legacy/photos/665f0000000000000000f001',
+    );
+    expect(within(list).getAllByText('Donado por 2º DAW, promoción 2025-2026')).toHaveLength(2);
+    expect(screen.queryByLabelText('Estado')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Legado' })).toHaveAttribute('aria-current', 'page');
+    await expectNoA11yViolations(container);
+
+    await user.type(screen.getByLabelText('Buscar por nombre'), 'calcu');
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(await screen.findByRole('link', { name: 'Calculadora' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Libro de IPE II' })).not.toBeInTheDocument();
+    expect(calls.at(-1)?.search).toContain('q=calcu');
+    expect(calls.at(-1)?.search).toContain('status=available');
+  });
+
+  it('el profesorado filtra por estado, por ejemplo lo pendiente de aprobar', async () => {
+    const user = userEvent.setup();
+    const { calls } = mockLegacyApi([
+      fakeItem(),
+      fakeItem({ id: '665f0000000000000000e003', name: 'Apuntes', status: 'proposed' }),
+    ]);
+    signInAs(fakeTeacher, [{ ...fakeCourse, roles: ['teacher'] }]);
+    renderApp('/legado');
+
+    await screen.findByRole('link', { name: 'Libro de IPE II' });
+    await user.selectOptions(screen.getByLabelText('Estado'), 'Pendiente de aprobar');
+    expect(await screen.findByRole('link', { name: 'Apuntes' })).toBeInTheDocument();
+    expect(screen.getByText('Pendiente de aprobar', { selector: 'p' })).toBeInTheDocument();
+    expect(calls.at(-1)?.search).toContain('status=proposed');
+    // El profesorado no dona: no tiene «Donar un objeto».
+    expect(screen.queryByRole('link', { name: 'Donar un objeto' })).not.toBeInTheDocument();
+  });
+
+  it('sin resultados lo dice', async () => {
+    mockLegacyApi([]);
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/legado');
+    expect(await screen.findByText('No hay objetos con estos filtros.')).toBeInTheDocument();
+  });
+});
+
+describe('Legado: donar un objeto', () => {
+  it('pide los datos obligatorios y la casilla de las fotos', async () => {
+    const user = userEvent.setup();
+    const { calls } = mockLegacyApi([]);
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/legado/nuevo');
+
+    await user.click(await screen.findByRole('button', { name: 'Enviar la propuesta' }));
+    expect(screen.getByLabelText(/Nombre del objeto/)).toHaveAccessibleDescription(
+      /Escribe el nombre del objeto/,
+    );
+    expect(screen.getByLabelText(/Asignatura/)).toHaveAccessibleDescription('Elige la asignatura.');
+    expect(screen.getByRole('checkbox', { name: /no sale ninguna persona/ })).toBeInvalid();
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
+    await expectNoA11yViolations(container);
+  });
+
+  it('envía la propuesta, sube las fotos reducidas y lleva al detalle', async () => {
+    const user = userEvent.setup();
+    const { calls } = mockLegacyApi([]);
+    signInAs(fakeStudent, [fakeCourse]);
+    const { router } = renderApp('/legado/nuevo');
+
+    await user.type(await screen.findByLabelText(/Nombre del objeto/), 'Libro de IPE II');
+    // Con un solo curso ya viene elegido.
+    expect(screen.getByLabelText(/Tu curso/)).toHaveValue(fakeCourse.id);
+    await user.selectOptions(await screen.findByLabelText(/Asignatura/), 'IPE II');
+    await user.click(screen.getByRole('radio', { name: /Donación/ }));
+    await user.selectOptions(screen.getByLabelText('Estado de conservación'), 'Usado');
+    await user.upload(screen.getByLabelText('Fotos'), [photo('a.jpg'), photo('b.jpg')]);
+    const previewsList = await screen.findByRole('list', { name: 'Fotos elegidas' });
+    expect(within(previewsList).getAllByRole('img')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Quitar la foto 2' }));
+    expect(within(previewsList).getAllByRole('img')).toHaveLength(1);
+    expect(revoke).toHaveBeenCalledWith('blob:vista-2');
+    await user.click(screen.getByRole('checkbox', { name: /no sale ninguna persona/ }));
+    await user.click(screen.getByRole('button', { name: 'Enviar la propuesta' }));
+
+    expect(await screen.findByText('Propuesta enviada')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Libro de IPE II' })).toBeInTheDocument();
+    const post = calls.find((c) => c.method === 'POST');
+    expect(post?.body).toEqual({
+      name: 'Libro de IPE II',
+      description: '',
+      kind: 'gift',
+      condition: 'used',
+      courseId: fakeCourse.id,
+      subjectId: LEGACY_SUBJECT.id,
+      noPeopleDeclared: true,
+    });
+    const uploads = calls.filter((c) => c.method === 'PUT');
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0]?.contentType).toBe('image/jpeg');
+    expect(uploads[0]?.body).toBe('reducida:a.jpg'.length);
+    expect(router.state.location.pathname).toMatch(/^\/legado\/665f/);
+    expect(screen.getByText('Pendiente de aprobar')).toBeInTheDocument();
+  });
+
+  it('avisa si una foto no se pudo subir', async () => {
+    const user = userEvent.setup();
+    mockLegacyApi([]);
+    server.use(
+      http.put('/api/v1/legacy/items/:id/photos', () =>
+        HttpResponse.json(
+          { error: { code: 'INVALID_IMAGE', message: 'No válida' } },
+          { status: 400 },
+        ),
+      ),
+    );
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/legado/nuevo');
+
+    await user.type(await screen.findByLabelText(/Nombre del objeto/), 'Regla');
+    await user.selectOptions(await screen.findByLabelText(/Asignatura/), 'IPE II');
+    await user.upload(screen.getByLabelText('Fotos'), photo('a.jpg'));
+    await screen.findByRole('list', { name: 'Fotos elegidas' });
+    await user.click(screen.getByRole('checkbox', { name: /no sale ninguna persona/ }));
+    await user.click(screen.getByRole('button', { name: 'Enviar la propuesta' }));
+    expect(await screen.findByText(/No se ha podido subir 1 foto/)).toBeInTheDocument();
+  });
+
+  it('muestra el error del servidor si hay demasiadas propuestas', async () => {
+    const user = userEvent.setup();
+    mockLegacyApi([]);
+    server.use(
+      http.post('/api/v1/legacy/items', () =>
+        HttpResponse.json(
+          { error: { code: 'PROPOSAL_LIMIT', message: 'Límite' } },
+          { status: 409 },
+        ),
+      ),
+    );
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/legado/nuevo');
+    await user.type(await screen.findByLabelText(/Nombre del objeto/), 'Regla');
+    await user.selectOptions(await screen.findByLabelText(/Asignatura/), 'IPE II');
+    await user.click(screen.getByRole('checkbox', { name: /no sale ninguna persona/ }));
+    await user.click(screen.getByRole('button', { name: 'Enviar la propuesta' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/5 propuestas pendientes/);
+  });
+
+  it('sin curso propio no se puede donar', async () => {
+    mockLegacyApi([]);
+    signInAs(fakeTeacher, [{ ...fakeCourse, roles: ['teacher'] }]);
+    renderApp('/legado/nuevo');
+    expect(await screen.findByText(/Solo el alumnado matriculado/)).toBeInTheDocument();
+  });
+});
+
+describe('Legado: detalle y gestión', () => {
+  it('quien gestiona recibe y aprueba con la ubicación y el valor', async () => {
+    const user = userEvent.setup();
+    const proposed = fakeItem({
+      status: 'proposed',
+      location: null,
+      canManage: true,
+      donor: { id: fakeStudent.id, name: fakeStudent.name },
+      history: [
+        {
+          at: '2026-11-02T10:00:00.000Z',
+          action: 'proposed',
+          by: { id: fakeStudent.id, name: fakeStudent.name },
+          note: null,
+        },
+      ],
+    });
+    const { calls } = mockLegacyApi([proposed]);
+    signInAs(fakeTeacher, [{ ...fakeCourse, roles: ['tutor'] }]);
+    const { container } = renderApp(`/legado/${proposed.id}`);
+
+    expect(await screen.findByRole('heading', { name: 'Gestionar' })).toBeInTheDocument();
+    expect(screen.getByText(fakeStudent.name, { selector: 'dd' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Historial' })).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+
+    const form = within(screen.getByRole('form', { name: 'Recibir y aprobar' }));
+    const approve = form.getByRole('button', { name: 'Aprobar' });
+    await user.click(approve);
+    expect(form.getByLabelText(/Dónde está/)).toHaveAccessibleDescription(
+      /Escribe dónde se guarda/,
+    );
+    await user.type(form.getByLabelText(/Dónde está/), 'Biblioteca');
+    await user.type(form.getByLabelText('Valor aproximado en euros'), '12,5');
+    await user.click(approve);
+
+    expect(await screen.findByText('Disponible')).toBeInTheDocument();
+    expect(calls.find((c) => c.path.endsWith('/approve'))?.body).toEqual({
+      location: 'Biblioteca',
+      estimatedValueCents: 1250,
+    });
+    // Ya disponible: se puede retirar, no aprobar.
+    expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Retirar del catálogo' })).toBeInTheDocument();
+  });
+
+  it('rechazar pide un motivo', async () => {
+    const user = userEvent.setup();
+    const proposed = fakeItem({ status: 'proposed', canManage: true });
+    const { calls } = mockLegacyApi([proposed]);
+    signInAs(fakeAdmin);
+    renderApp(`/legado/${proposed.id}`);
+
+    const reject = await screen.findByRole('button', { name: 'Rechazar' });
+    await user.click(reject);
+    expect(screen.getByLabelText(/Motivo/)).toHaveAccessibleDescription(/Escribe el motivo/);
+    await user.type(screen.getByLabelText(/Motivo/), 'Está muy roto');
+    await user.click(reject);
+    expect(await screen.findByText('Rechazado')).toBeInTheDocument();
+    expect(calls.find((c) => c.path.endsWith('/reject'))?.body).toEqual({
+      reason: 'Está muy roto',
+    });
+  });
+
+  it('corrige los datos', async () => {
+    const user = userEvent.setup();
+    const item = fakeItem({ canManage: true, estimatedValueCents: 2000 });
+    const { calls } = mockLegacyApi([item]);
+    signInAs(fakeAdmin);
+    renderApp(`/legado/${item.id}`);
+
+    await user.click(await screen.findByText('Corregir los datos'));
+    const name = screen.getByLabelText(/Nombre del objeto/);
+    await user.clear(name);
+    await user.type(name, 'Libro de IPE II (2ª edición)');
+    expect(screen.getByLabelText('Valor aproximado en euros')).toHaveValue('20,00');
+    await user.click(screen.getByRole('button', { name: 'Guardar los cambios' }));
+    expect(await screen.findByText('Cambios guardados.')).toBeInTheDocument();
+    expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({
+      name: 'Libro de IPE II (2ª edición)',
+      description: 'Con algunas notas a lápiz.',
+      condition: 'good',
+      location: 'Biblioteca',
+      estimatedValueCents: 2000,
+    });
+  });
+
+  it('el donante anula su propuesta tras confirmarlo', async () => {
+    const user = userEvent.setup();
+    const mine = fakeItem({
+      status: 'proposed',
+      mine: true,
+      photoIds: ['665f0000000000000000f009'],
+    });
+    const { calls } = mockLegacyApi([mine]);
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp(`/legado/${mine.id}`);
+
+    expect(await screen.findByRole('button', { name: 'Quitar la foto 1' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Gestionar' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Anular la propuesta' }));
+    const dialog = await screen.findByRole('dialog', { name: '¿Anular la propuesta?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Anular la propuesta' }));
+    expect(await screen.findByText('Anulado')).toBeInTheDocument();
+    expect(calls.some((c) => c.path.endsWith('/withdraw'))).toBe(true);
+    expect(screen.getByText('Sin fotos.')).toBeInTheDocument();
+  });
+
+  it('un objeto que no existe', async () => {
+    mockLegacyApi([]);
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/legado/665f0000000000000000e0ff');
+    expect(
+      await screen.findByRole('heading', { name: 'No encontramos este objeto' }),
+    ).toBeInTheDocument();
+  });
+
+  it('«Mis cosas» lista lo que he donado', async () => {
+    const { calls } = mockLegacyApi([
+      fakeItem({ mine: true, status: 'proposed', name: 'Mi libro' }),
+      fakeItem({ id: '665f0000000000000000e002', name: 'De otra persona' }),
+    ]);
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/legado/mis-cosas');
+    expect(await screen.findByRole('heading', { level: 3, name: 'Mi libro' })).toBeInTheDocument();
+    expect(screen.queryByText('De otra persona')).not.toBeInTheDocument();
+    expect(calls[0]?.search).toContain('mine=true');
+    await expectNoA11yViolations(container);
+  });
+});
+
+describe('Legado: responsables en Profesorado', () => {
+  it('la jefatura nombra a un profesor responsable de Legado', async () => {
+    const user = userEvent.setup();
+    const api = mockAdminApi();
+    signInAs({ ...fakeTeacher, headOfStudies: true });
+    renderApp('/admin/profesorado');
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Nombrar responsable de Legado a Pablo Bases Prueba',
+      }),
+    );
+    expect(await screen.findByText('Responsable de Legado')).toBeInTheDocument();
+    expect(api.requests.some((r) => r.method === 'PUT' && r.path.endsWith('/legacy-manager'))).toBe(
+      true,
+    );
+  });
+});

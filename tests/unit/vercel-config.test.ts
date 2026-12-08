@@ -34,6 +34,8 @@ describe('vercel.json', () => {
     "object-src 'none'",
     "base-uri 'none'",
     "frame-ancestors 'none'",
+    // blob: solo para ver las fotos de Legado antes de subirlas; nunca en script-src.
+    "img-src 'self' data: blob:",
   ])('la CSP incluye %s', (directive) => {
     expect(csp.split('; ')).toContain(directive);
   });

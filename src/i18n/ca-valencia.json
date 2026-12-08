@@ -28,7 +28,8 @@
     "workload": "Càrrega del curs",
     "myCourse": "El meu curs",
     "admin": "Administració",
-    "settings": "Ajustos"
+    "settings": "Ajustos",
+    "legacy": "Llegat"
   },
   "auth": {
     "login": {
@@ -191,7 +192,12 @@
     "INVALID_CODE": "El codi no és correcte o ja s'ha usat. Espera al següent i torna a provar.",
     "TWO_FACTOR_ENABLED": "La verificació en dos passos ja està activada.",
     "TWO_FACTOR_NOT_PENDING": "L'activació ha caducat. Comença de nou.",
-    "TWO_FACTOR_DISABLED": "La verificació en dos passos no està activada."
+    "TWO_FACTOR_DISABLED": "La verificació en dos passos no està activada.",
+    "INVALID_IMAGE": "La foto no és vàlida. Utilitza una imatge JPEG, PNG o WebP.",
+    "PHOTO_LIMIT": "Este objecte ja té 3 fotos. Lleva'n una per a afegir-ne una altra.",
+    "PAYLOAD_TOO_LARGE": "La foto pesa massa (màxim 1 MB).",
+    "PROPOSAL_LIMIT": "Ja tens 5 propostes pendents. Espera que les revisen abans de proposar-ne una altra.",
+    "INVALID_STATUS": "L'objecte ha canviat d'estat mentrestant. Torna a carregar la pàgina."
   },
   "theme": {
     "label": "Tema",
@@ -338,6 +344,11 @@
         "active": "Comptes actius",
         "invited": "Invitacions pendents",
         "disabled": "Comptes desactivats"
+      },
+      "legacyManager": {
+        "badge": "Responsable de Llegat",
+        "grant": "Nomenar responsable de Llegat",
+        "revoke": "Llevar responsable de Llegat"
       }
     },
     "newTeacher": {
@@ -918,5 +929,155 @@
     "noResults": "No hi ha res que coincidisca amb la cerca.",
     "count_one": "{{count}} element",
     "count_other": "{{count}} elements"
+  },
+  "legacy": {
+    "nav": {
+      "label": "Llegat",
+      "catalog": "Catàleg",
+      "mine": "Les meues coses",
+      "propose": "Donar un objecte"
+    },
+    "photoAlt": "Foto {{n}} de {{total}}: {{name}}",
+    "promotion": "Donat per {{course}}, promoció {{year}}",
+    "kinds": {
+      "loan": "Préstec",
+      "gift": "Donació"
+    },
+    "kindHints": {
+      "loan": "Es presta i es torna en acabar el curs (llibres, per exemple).",
+      "gift": "Es regala i no cal tornar-lo (material que es gasta)."
+    },
+    "conditions": {
+      "new": "Nou",
+      "good": "En bon estat",
+      "used": "Usat",
+      "worn": "Molt usat"
+    },
+    "statuses": {
+      "proposed": "Pendent d'aprovar",
+      "available": "Disponible",
+      "lent": "Prestat",
+      "given": "Lliurat",
+      "rejected": "Rebutjat",
+      "retired": "Retirat",
+      "withdrawn": "Anul·lat"
+    },
+    "actions": {
+      "proposed": "Proposat",
+      "edited": "Dades corregides",
+      "approved": "Aprovat",
+      "rejected": "Rebutjat",
+      "withdrawn": "Anul·lat per qui el va donar",
+      "lent": "Prestat",
+      "given": "Lliurat",
+      "returned": "Tornat",
+      "retired": "Retirat"
+    },
+    "fields": {
+      "name": "Nom de l'objecte",
+      "course": "El teu curs",
+      "subject": "Assignatura",
+      "description": "Descripció",
+      "kind": "Tipus",
+      "condition": "Estat de conservació",
+      "photos": "Fotos",
+      "promotion": "Promoció",
+      "relatedCourses": "Servix en",
+      "location": "On és",
+      "donor": "El va donar",
+      "value": "Valor aproximat",
+      "valueEuros": "Valor aproximat en euros",
+      "createdAt": "Proposat el"
+    },
+    "catalog": {
+      "title": "Llegat",
+      "intro": "Material que deixen les promocions anteriors: llibres en préstec fins a final de curs i material que es regala.",
+      "propose": "Donar un objecte",
+      "search": "Buscar pel nom",
+      "searchButton": "Buscar",
+      "course": "Curs",
+      "allCourses": "Tots els meus cursos",
+      "status": "Estat",
+      "allStatuses": "Tots els estats",
+      "empty": "No hi ha objectes amb estos filtres.",
+      "listLabel": "Objectes",
+      "more": "Veure'n més"
+    },
+    "mine": {
+      "title": "Les meues coses",
+      "proposals": "El que he donat",
+      "empty": "Encara no has donat res."
+    },
+    "propose": {
+      "title": "Donar un objecte",
+      "intro": "Conta'ns què vols deixar. Quan el portes al centre, el teu tutor o tutora (o qui gestione Llegat) el revisa i el publica al catàleg.",
+      "noCourses": "Només l'alumnat matriculat en un curs pot donar objectes.",
+      "choose": "Tria una opció",
+      "hints": {
+        "name": "Per exemple: «Llibre d'IPE II, editorial X».",
+        "photos": "Fins a {{max}} fotos JPEG, PNG o WebP. Es reduïxen al teu dispositiu i se'ls lleven les dades d'ubicació abans d'enviar-les."
+      },
+      "preparing": "Preparant les fotos…",
+      "previews": "Fotos triades",
+      "newItem": "objecte nou",
+      "removePhoto": "Llevar la foto {{n}}",
+      "noPeople": "Confirme que en les fotos no ix cap persona.",
+      "handover": "Després, porta l'objecte al centre perquè el revisen. Fins aleshores no apareix al catàleg.",
+      "submit": "Enviar la proposta",
+      "cancel": "Cancel·lar",
+      "uploading": "Pujant les fotos…",
+      "errors": {
+        "name": "Escriu el nom de l'objecte.",
+        "course": "Tria el teu curs.",
+        "subject": "Tria l'assignatura.",
+        "noPeople": "Marca la casella per a confirmar que en les fotos no ixen persones.",
+        "tooManyPhotos": "Només hi caben 3 fotos: s'han afegit les primeres.",
+        "photo": {
+          "type": "«{{name}}» no és una imatge JPEG, PNG o WebP.",
+          "decode": "No s'ha pogut llegir «{{name}}».",
+          "size": "«{{name}}» continua pesant més d'1 MB després de reduir-la."
+        }
+      }
+    },
+    "item": {
+      "title": "Objecte de Llegat",
+      "notFound": "No trobem este objecte",
+      "back": "Tornar al catàleg",
+      "proposedTitle": "Proposta enviada",
+      "proposedBody": "Porta l'objecte al centre: quan el revisen, apareixerà al catàleg.",
+      "failedPhotos_one": "No s'ha pogut pujar {{count}} foto. Pots tornar a intentar-ho des d'ací.",
+      "failedPhotos_other": "No s'han pogut pujar {{count}} fotos. Pots tornar a intentar-ho des d'ací.",
+      "noPhotos": "Sense fotos.",
+      "addPhoto": "Afegir una foto",
+      "history": "Historial",
+      "historyBy": "per {{name}}, el {{date}}",
+      "withdraw": "Anul·lar la proposta",
+      "withdrawTitle": "Vols anul·lar la proposta?",
+      "withdrawBody": "S'esborraran les fotos i l'objecte no arribarà al catàleg. Si canvies d'idea, l'hauràs de tornar a proposar."
+    },
+    "manage": {
+      "title": "Gestionar",
+      "approveTitle": "Rebre i aprovar",
+      "approveHint": "Fes-ho quan tingues l'objecte: queda disponible al catàleg.",
+      "location": "On és",
+      "locationHint": "Per exemple: «Biblioteca» o «Aula 12, armari 2».",
+      "valueHint": "Opcional. Servix per a calcular quant estalvien les famílies.",
+      "approve": "Aprovar",
+      "rejectTitle": "Rebutjar",
+      "rejectHint": "Qui el va donar veurà el motiu.",
+      "reject": "Rebutjar",
+      "retireTitle": "Retirar del catàleg",
+      "retireHint": "Per exemple: s'ha perdut o està trencat.",
+      "retire": "Retirar",
+      "reason": "Motiu",
+      "editTitle": "Corregir les dades",
+      "save": "Guardar els canvis",
+      "saved": "Canvis guardats.",
+      "errors": {
+        "location": "Escriu on es guarda l'objecte.",
+        "value": "Escriu un import en euros, per exemple 12,50.",
+        "reason": "Escriu el motiu."
+      }
+    }
   }
 }

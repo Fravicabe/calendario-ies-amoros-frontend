@@ -28,7 +28,8 @@
     "workload": "Carga del curso",
     "myCourse": "Mi curso",
     "admin": "Administración",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "legacy": "Legado"
   },
   "auth": {
     "login": {
@@ -191,7 +192,12 @@
     "INVALID_CODE": "El código no es correcto o ya se ha usado. Espera al siguiente y vuelve a probar.",
     "TWO_FACTOR_ENABLED": "La verificación en dos pasos ya está activada.",
     "TWO_FACTOR_NOT_PENDING": "La activación ha caducado. Empieza de nuevo.",
-    "TWO_FACTOR_DISABLED": "La verificación en dos pasos no está activada."
+    "TWO_FACTOR_DISABLED": "La verificación en dos pasos no está activada.",
+    "INVALID_IMAGE": "La foto no es válida. Usa una imagen JPEG, PNG o WebP.",
+    "PHOTO_LIMIT": "Este objeto ya tiene 3 fotos. Quita una para añadir otra.",
+    "PAYLOAD_TOO_LARGE": "La foto pesa demasiado (máximo 1 MB).",
+    "PROPOSAL_LIMIT": "Ya tienes 5 propuestas pendientes. Espera a que las revisen antes de proponer otra.",
+    "INVALID_STATUS": "El objeto ha cambiado de estado mientras tanto. Recarga la página."
   },
   "theme": {
     "label": "Tema",
@@ -338,6 +344,11 @@
         "active": "Cuentas activas",
         "invited": "Invitaciones pendientes",
         "disabled": "Cuentas desactivadas"
+      },
+      "legacyManager": {
+        "badge": "Responsable de Legado",
+        "grant": "Nombrar responsable de Legado",
+        "revoke": "Quitar responsable de Legado"
       }
     },
     "newTeacher": {
@@ -918,5 +929,155 @@
     "noResults": "No hay nada que coincida con la búsqueda.",
     "count_one": "{{count}} elemento",
     "count_other": "{{count}} elementos"
+  },
+  "legacy": {
+    "nav": {
+      "label": "Legado",
+      "catalog": "Catálogo",
+      "mine": "Mis cosas",
+      "propose": "Donar un objeto"
+    },
+    "photoAlt": "Foto {{n}} de {{total}}: {{name}}",
+    "promotion": "Donado por {{course}}, promoción {{year}}",
+    "kinds": {
+      "loan": "Préstamo",
+      "gift": "Donación"
+    },
+    "kindHints": {
+      "loan": "Se presta y se devuelve al acabar el curso (libros, por ejemplo).",
+      "gift": "Se regala y no hay que devolverlo (material que se gasta)."
+    },
+    "conditions": {
+      "new": "Nuevo",
+      "good": "En buen estado",
+      "used": "Usado",
+      "worn": "Muy usado"
+    },
+    "statuses": {
+      "proposed": "Pendiente de aprobar",
+      "available": "Disponible",
+      "lent": "Prestado",
+      "given": "Entregado",
+      "rejected": "Rechazado",
+      "retired": "Retirado",
+      "withdrawn": "Anulado"
+    },
+    "actions": {
+      "proposed": "Propuesto",
+      "edited": "Datos corregidos",
+      "approved": "Aprobado",
+      "rejected": "Rechazado",
+      "withdrawn": "Anulado por quien lo donó",
+      "lent": "Prestado",
+      "given": "Entregado",
+      "returned": "Devuelto",
+      "retired": "Retirado"
+    },
+    "fields": {
+      "name": "Nombre del objeto",
+      "course": "Tu curso",
+      "subject": "Asignatura",
+      "description": "Descripción",
+      "kind": "Tipo",
+      "condition": "Estado de conservación",
+      "photos": "Fotos",
+      "promotion": "Promoción",
+      "relatedCourses": "Sirve en",
+      "location": "Dónde está",
+      "donor": "Lo donó",
+      "value": "Valor aproximado",
+      "valueEuros": "Valor aproximado en euros",
+      "createdAt": "Propuesto el"
+    },
+    "catalog": {
+      "title": "Legado",
+      "intro": "Material que dejan las promociones anteriores: libros en préstamo hasta final de curso y material que se regala.",
+      "propose": "Donar un objeto",
+      "search": "Buscar por nombre",
+      "searchButton": "Buscar",
+      "course": "Curso",
+      "allCourses": "Todos mis cursos",
+      "status": "Estado",
+      "allStatuses": "Todos los estados",
+      "empty": "No hay objetos con estos filtros.",
+      "listLabel": "Objetos",
+      "more": "Ver más"
+    },
+    "mine": {
+      "title": "Mis cosas",
+      "proposals": "Lo que he donado",
+      "empty": "Todavía no has donado nada."
+    },
+    "propose": {
+      "title": "Donar un objeto",
+      "intro": "Cuéntanos qué quieres dejar. Cuando lo lleves al centro, tu tutor o tutora (o quien gestione Legado) lo revisa y lo publica en el catálogo.",
+      "noCourses": "Solo el alumnado matriculado en un curso puede donar objetos.",
+      "choose": "Elige una opción",
+      "hints": {
+        "name": "Por ejemplo: «Libro de IPE II, editorial X».",
+        "photos": "Hasta {{max}} fotos JPEG, PNG o WebP. Se reducen en tu dispositivo y se les quitan los datos de ubicación antes de enviarlas."
+      },
+      "preparing": "Preparando las fotos…",
+      "previews": "Fotos elegidas",
+      "newItem": "objeto nuevo",
+      "removePhoto": "Quitar la foto {{n}}",
+      "noPeople": "Confirmo que en las fotos no sale ninguna persona.",
+      "handover": "Después, lleva el objeto al centro para que lo revisen. Hasta entonces no aparece en el catálogo.",
+      "submit": "Enviar la propuesta",
+      "cancel": "Cancelar",
+      "uploading": "Subiendo las fotos…",
+      "errors": {
+        "name": "Escribe el nombre del objeto.",
+        "course": "Elige tu curso.",
+        "subject": "Elige la asignatura.",
+        "noPeople": "Marca la casilla para confirmar que en las fotos no salen personas.",
+        "tooManyPhotos": "Solo caben 3 fotos: se han añadido las primeras.",
+        "photo": {
+          "type": "«{{name}}» no es una imagen JPEG, PNG o WebP.",
+          "decode": "No se ha podido leer «{{name}}».",
+          "size": "«{{name}}» sigue pesando más de 1 MB después de reducirla."
+        }
+      }
+    },
+    "item": {
+      "title": "Objeto de Legado",
+      "notFound": "No encontramos este objeto",
+      "back": "Volver al catálogo",
+      "proposedTitle": "Propuesta enviada",
+      "proposedBody": "Lleva el objeto al centro: cuando lo revisen, aparecerá en el catálogo.",
+      "failedPhotos_one": "No se ha podido subir {{count}} foto. Puedes intentarlo otra vez desde aquí.",
+      "failedPhotos_other": "No se han podido subir {{count}} fotos. Puedes intentarlo otra vez desde aquí.",
+      "noPhotos": "Sin fotos.",
+      "addPhoto": "Añadir una foto",
+      "history": "Historial",
+      "historyBy": "por {{name}}, el {{date}}",
+      "withdraw": "Anular la propuesta",
+      "withdrawTitle": "¿Anular la propuesta?",
+      "withdrawBody": "Se borrarán las fotos y el objeto no llegará al catálogo. Si cambias de idea, tendrás que proponerlo otra vez."
+    },
+    "manage": {
+      "title": "Gestionar",
+      "approveTitle": "Recibir y aprobar",
+      "approveHint": "Hazlo cuando tengas el objeto: queda disponible en el catálogo.",
+      "location": "Dónde está",
+      "locationHint": "Por ejemplo: «Biblioteca» o «Aula 12, armario 2».",
+      "valueHint": "Opcional. Sirve para calcular cuánto ahorran las familias.",
+      "approve": "Aprobar",
+      "rejectTitle": "Rechazar",
+      "rejectHint": "Quien lo donó verá el motivo.",
+      "reject": "Rechazar",
+      "retireTitle": "Retirar del catálogo",
+      "retireHint": "Por ejemplo: se ha perdido o está roto.",
+      "retire": "Retirar",
+      "reason": "Motivo",
+      "editTitle": "Corregir los datos",
+      "save": "Guardar los cambios",
+      "saved": "Cambios guardados.",
+      "errors": {
+        "location": "Escribe dónde se guarda el objeto.",
+        "value": "Escribe un importe en euros, por ejemplo 12,50.",
+        "reason": "Escribe el motivo."
+      }
+    }
   }
 }

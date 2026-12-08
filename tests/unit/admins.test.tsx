@@ -14,6 +14,7 @@ const jefatura = {
   status: 'active' as const,
   locale: 'es' as const,
   headOfStudies: false,
+  legacyManager: false,
 };
 
 function openAdmins(path = '/admin/administracion', extra: (typeof jefatura)[] = []) {

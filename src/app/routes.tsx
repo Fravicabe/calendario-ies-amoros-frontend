@@ -2,6 +2,7 @@ import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { AdminLayout } from '../features/admin/AdminLayout';
 import { adminRoutes } from '../features/admin/routes';
 import { courseAdminRoutes } from '../features/course-admin/routes';
+import { legacyRoutes } from '../features/legacy/routes';
 import { WorkloadPage } from '../features/workload/WorkloadPage';
 import { ActivatePage } from '../features/auth/ActivatePage';
 import { CalendarPage } from '../features/calendar/CalendarPage';
@@ -53,6 +54,16 @@ export const routes: RouteObject[] = [
           </RequireAuth>
         ),
         children: courseAdminRoutes,
+      },
+      {
+        // Legado: préstamo y donación de material entre promociones (spec 002).
+        path: 'legado',
+        element: (
+          <RequireAuth>
+            <Outlet />
+          </RequireAuth>
+        ),
+        children: legacyRoutes,
       },
       {
         path: 'admin',
