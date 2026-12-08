@@ -816,6 +816,13 @@
       "markedDone": "“{{title}}” marked as done. Only you can see this.",
       "markedUndone": "“{{title}}” is no longer marked as done."
     },
+    "move": {
+      "dragHint": "Drag it to another day to change its date",
+      "title": "Move “{{title}}”?",
+      "confirm": "Move anyway",
+      "moved": "“{{title}}” moved to {{date}}.",
+      "failed": "Could not move “{{title}}”."
+    },
     "print": {
       "button": "Print or save as PDF"
     }

@@ -31,6 +31,11 @@ export function addDays(value: string, days: number): string {
   return toIso(date);
 }
 
+/** Días entre dos fechas (positivo si `to` es posterior a `from`). */
+export function diffDays(from: string, to: string): number {
+  return Math.round((fromIso(to).getTime() - fromIso(from).getTime()) / 86_400_000);
+}
+
 export function addMonths(value: string, months: number): string {
   const date = fromIso(value);
   date.setDate(1);

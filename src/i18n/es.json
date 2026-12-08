@@ -816,6 +816,13 @@
       "markedDone": "«{{title}}» marcada como hecha. Solo la ves tú.",
       "markedUndone": "«{{title}}» ya no está marcada como hecha."
     },
+    "move": {
+      "dragHint": "Arrástrala a otro día para cambiar la fecha",
+      "title": "¿Mover «{{title}}»?",
+      "confirm": "Mover igualmente",
+      "moved": "«{{title}}» movida al {{date}}.",
+      "failed": "No se pudo mover «{{title}}»."
+    },
     "print": {
       "button": "Imprimir o guardar PDF"
     }
