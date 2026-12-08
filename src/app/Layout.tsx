@@ -10,7 +10,7 @@ import './layout.css';
 
 interface NavItem {
   to: string;
-  labelKey: 'nav.calendar' | 'nav.workload' | 'nav.myCourse';
+  labelKey: 'nav.calendar' | 'nav.workload' | 'nav.myCourse' | 'nav.legacy';
   roles?: readonly Role[];
 }
 
@@ -18,6 +18,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: '/calendario', labelKey: 'nav.calendar' },
   { to: '/carga', labelKey: 'nav.workload', roles: ['teacher'] },
   { to: '/mi-curso', labelKey: 'nav.myCourse', roles: ['teacher'] },
+  { to: '/legado', labelKey: 'nav.legacy' },
 ];
 
 export function Layout() {

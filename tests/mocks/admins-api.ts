@@ -22,6 +22,7 @@ export function mockAdminsApi(extra: Admin[] = []) {
       status: 'active',
       locale: 'es',
       headOfStudies: false,
+      legacyManager: false,
     },
     ...extra,
   ];
@@ -51,6 +52,7 @@ export function mockAdminsApi(extra: Admin[] = []) {
         status: 'invited',
         locale: body.locale,
         headOfStudies: false,
+        legacyManager: false,
       };
       admins = [...admins, admin];
       return HttpResponse.json(

@@ -41,6 +41,11 @@ const KNOWN_CODES = [
   'TWO_FACTOR_ENABLED',
   'TWO_FACTOR_NOT_PENDING',
   'TWO_FACTOR_DISABLED',
+  'INVALID_IMAGE',
+  'PHOTO_LIMIT',
+  'PAYLOAD_TOO_LARGE',
+  'PROPOSAL_LIMIT',
+  'INVALID_STATUS',
 ] as const;
 
 type KnownCode = (typeof KNOWN_CODES)[number];

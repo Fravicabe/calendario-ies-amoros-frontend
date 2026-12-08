@@ -28,7 +28,8 @@
     "workload": "Course workload",
     "myCourse": "My course",
     "admin": "Administration",
-    "settings": "Settings"
+    "settings": "Settings",
+    "legacy": "Legacy"
   },
   "auth": {
     "login": {
@@ -191,7 +192,12 @@
     "INVALID_CODE": "The code is wrong or has already been used. Wait for the next one and try again.",
     "TWO_FACTOR_ENABLED": "Two-step verification is already on.",
     "TWO_FACTOR_NOT_PENDING": "The setup has expired. Start again.",
-    "TWO_FACTOR_DISABLED": "Two-step verification is not on."
+    "TWO_FACTOR_DISABLED": "Two-step verification is not on.",
+    "INVALID_IMAGE": "The photo is not valid. Use a JPEG, PNG or WebP image.",
+    "PHOTO_LIMIT": "This item already has 3 photos. Remove one to add another.",
+    "PAYLOAD_TOO_LARGE": "The photo is too large (1 MB maximum).",
+    "PROPOSAL_LIMIT": "You already have 5 pending proposals. Wait until they are reviewed before proposing another.",
+    "INVALID_STATUS": "The item changed status in the meantime. Reload the page."
   },
   "theme": {
     "label": "Theme",
@@ -338,6 +344,11 @@
         "active": "Active accounts",
         "invited": "Pending invitations",
         "disabled": "Disabled accounts"
+      },
+      "legacyManager": {
+        "badge": "Legacy coordinator",
+        "grant": "Make Legacy coordinator",
+        "revoke": "Remove Legacy coordinator"
       }
     },
     "newTeacher": {
@@ -918,5 +929,155 @@
     "noResults": "Nothing matches your search.",
     "count_one": "{{count}} item",
     "count_other": "{{count}} items"
+  },
+  "legacy": {
+    "nav": {
+      "label": "Legacy",
+      "catalog": "Catalogue",
+      "mine": "My things",
+      "propose": "Donate an item"
+    },
+    "photoAlt": "Photo {{n}} of {{total}}: {{name}}",
+    "promotion": "Donated by {{course}}, class of {{year}}",
+    "kinds": {
+      "loan": "Loan",
+      "gift": "Gift"
+    },
+    "kindHints": {
+      "loan": "Lent and returned at the end of the school year (books, for example).",
+      "gift": "Given away, no need to return it (material that gets used up)."
+    },
+    "conditions": {
+      "new": "New",
+      "good": "Good condition",
+      "used": "Used",
+      "worn": "Well worn"
+    },
+    "statuses": {
+      "proposed": "Awaiting approval",
+      "available": "Available",
+      "lent": "On loan",
+      "given": "Given",
+      "rejected": "Rejected",
+      "retired": "Retired",
+      "withdrawn": "Withdrawn"
+    },
+    "actions": {
+      "proposed": "Proposed",
+      "edited": "Details corrected",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn by the donor",
+      "lent": "Lent",
+      "given": "Given",
+      "returned": "Returned",
+      "retired": "Retired"
+    },
+    "fields": {
+      "name": "Item name",
+      "course": "Your course",
+      "subject": "Subject",
+      "description": "Description",
+      "kind": "Type",
+      "condition": "Condition",
+      "photos": "Photos",
+      "promotion": "Class",
+      "relatedCourses": "Useful in",
+      "location": "Where it is",
+      "donor": "Donated by",
+      "value": "Approximate value",
+      "valueEuros": "Approximate value in euros",
+      "createdAt": "Proposed on"
+    },
+    "catalog": {
+      "title": "Legacy",
+      "intro": "Material left by previous classes: books on loan until the end of the school year and material that is given away.",
+      "propose": "Donate an item",
+      "search": "Search by name",
+      "searchButton": "Search",
+      "course": "Course",
+      "allCourses": "All my courses",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "empty": "No items match these filters.",
+      "listLabel": "Items",
+      "more": "Show more"
+    },
+    "mine": {
+      "title": "My things",
+      "proposals": "What I have donated",
+      "empty": "You haven't donated anything yet."
+    },
+    "propose": {
+      "title": "Donate an item",
+      "intro": "Tell us what you want to leave. When you bring it to school, your tutor (or whoever manages Legacy) checks it and publishes it in the catalogue.",
+      "noCourses": "Only students enrolled in a course can donate items.",
+      "choose": "Choose an option",
+      "hints": {
+        "name": "For example: “IPE II textbook, publisher X”.",
+        "photos": "Up to {{max}} JPEG, PNG or WebP photos. They are resized on your device and their location data is removed before sending."
+      },
+      "preparing": "Preparing the photos…",
+      "previews": "Chosen photos",
+      "newItem": "new item",
+      "removePhoto": "Remove photo {{n}}",
+      "noPeople": "I confirm that no people appear in the photos.",
+      "handover": "Then bring the item to school so it can be checked. Until then it does not appear in the catalogue.",
+      "submit": "Send the proposal",
+      "cancel": "Cancel",
+      "uploading": "Uploading the photos…",
+      "errors": {
+        "name": "Write the item name.",
+        "course": "Choose your course.",
+        "subject": "Choose the subject.",
+        "noPeople": "Tick the box to confirm that no people appear in the photos.",
+        "tooManyPhotos": "Only 3 photos fit: the first ones were added.",
+        "photo": {
+          "type": "“{{name}}” is not a JPEG, PNG or WebP image.",
+          "decode": "“{{name}}” could not be read.",
+          "size": "“{{name}}” is still larger than 1 MB after resizing."
+        }
+      }
+    },
+    "item": {
+      "title": "Legacy item",
+      "notFound": "We can't find this item",
+      "back": "Back to the catalogue",
+      "proposedTitle": "Proposal sent",
+      "proposedBody": "Bring the item to school: once it is checked, it will appear in the catalogue.",
+      "failedPhotos_one": "{{count}} photo could not be uploaded. You can try again from here.",
+      "failedPhotos_other": "{{count}} photos could not be uploaded. You can try again from here.",
+      "noPhotos": "No photos.",
+      "addPhoto": "Add a photo",
+      "history": "History",
+      "historyBy": "by {{name}}, on {{date}}",
+      "withdraw": "Withdraw the proposal",
+      "withdrawTitle": "Withdraw the proposal?",
+      "withdrawBody": "The photos will be deleted and the item won't reach the catalogue. If you change your mind, you'll have to propose it again."
+    },
+    "manage": {
+      "title": "Manage",
+      "approveTitle": "Receive and approve",
+      "approveHint": "Do this once you have the item: it becomes available in the catalogue.",
+      "location": "Where it is",
+      "locationHint": "For example: “Library” or “Room 12, cupboard 2”.",
+      "valueHint": "Optional. Used to estimate how much families save.",
+      "approve": "Approve",
+      "rejectTitle": "Reject",
+      "rejectHint": "The donor will see the reason.",
+      "reject": "Reject",
+      "retireTitle": "Remove from the catalogue",
+      "retireHint": "For example: it was lost or is broken.",
+      "retire": "Remove",
+      "reason": "Reason",
+      "editTitle": "Correct the details",
+      "save": "Save changes",
+      "saved": "Changes saved.",
+      "errors": {
+        "location": "Write where the item is kept.",
+        "value": "Write an amount in euros, for example 12.50.",
+        "reason": "Write the reason."
+      }
+    }
   }
 }

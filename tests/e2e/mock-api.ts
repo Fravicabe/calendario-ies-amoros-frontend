@@ -9,6 +9,7 @@ export const student = {
   role: 'student',
   locale: 'es',
   headOfStudies: false,
+  legacyManager: false,
 } as const;
 
 export const course = {
@@ -26,6 +27,7 @@ export const admin = {
   role: 'admin',
   locale: 'es',
   headOfStudies: false,
+  legacyManager: false,
 } as const;
 
 export const teacher = {
@@ -35,6 +37,7 @@ export const teacher = {
   role: 'teacher',
   locale: 'es',
   headOfStudies: false,
+  legacyManager: false,
 } as const;
 
 export const teachers = [
@@ -45,6 +48,7 @@ export const teachers = [
     status: 'active',
     locale: 'es',
     headOfStudies: false,
+    legacyManager: false,
   },
 ] as const;
 
@@ -134,6 +138,7 @@ export async function mockApi(
       status: 'active',
       locale: 'es',
       headOfStudies: false,
+      legacyManager: false,
     },
   ];
   const schoolCalendar = () => ({
@@ -294,6 +299,7 @@ export async function mockApi(
           locale,
           status: 'invited',
           headOfStudies: false,
+          legacyManager: false,
         },
         invitation: {
           sent: false,
@@ -522,6 +528,7 @@ export async function mockApi(
         locale,
         status: 'active',
         headOfStudies: false,
+        legacyManager: false,
       };
       admins = [...admins, created];
       return json(route, 201, {

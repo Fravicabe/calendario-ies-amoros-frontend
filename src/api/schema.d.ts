@@ -1697,6 +1697,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teachers/{id}/legacy-manager": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Nombra responsable de Legado a un profesor (administración o jefatura)
+         * @description Puede haber varios. Gestionan todos los objetos de Legado. Un profesor desactivado o inexistente: 404.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Profesor actualizado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Teacher"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Quita a un profesor como responsable de Legado (administración o jefatura)
+         * @description Puede haber varios. Gestionan todos los objetos de Legado. Un profesor desactivado o inexistente: 404.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Profesor actualizado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Teacher"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admins": {
         parameters: {
             query?: never;
@@ -3769,6 +3889,848 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/legacy/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Catálogo de Legado
+         * @description El alumnado solo ve los objetos disponibles y los que ha propuesto, sin nombres de otros alumnos (RF-L02).
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Valor de `nextCursor` de la página anterior. */
+                    cursor?: string;
+                    limit?: number;
+                    /** @description El alumnado solo puede pedir `available` (o cualquiera con `mine=true`). */
+                    status?: "proposed" | "available" | "lent" | "given" | "rejected" | "retired" | "withdrawn";
+                    /** @description Objetos de las asignaturas que se imparten en ese curso este año. */
+                    courseId?: string;
+                    /** @description Nombre de la asignatura (sin distinguir mayúsculas ni tildes). */
+                    subject?: string;
+                    /** @description Busca en el nombre. */
+                    q?: string;
+                    /** @description Solo los que he propuesto yo. */
+                    mine?: "true" | "false";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Página de objetos. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItemPage"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Propone un objeto (alumnado, L1)
+         * @description Queda `proposed` hasta que lo apruebe quien gestiona. Errores: `INVALID_COURSE`, `INVALID_SUBJECT`, `PROPOSAL_LIMIT` (5 pendientes).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateLegacyItemRequest"];
+                };
+            };
+            responses: {
+                /** @description Objeto propuesto. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItem"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detalle de un objeto
+         * @description Un objeto no aprobado solo lo ven su donante y el personal.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description El objeto. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItem"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Corrige los datos de un objeto
+         * @description Quien gestiona, o el donante mientras está pendiente (sin ubicación ni valor).
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateLegacyItemRequest"];
+                };
+            };
+            responses: {
+                /** @description Objeto actualizado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItem"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/legacy/items/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirma que lo tiene en mano y lo aprueba (L2)
+         * @description Si el objeto ya no está en el estado necesario: `INVALID_STATUS` (409).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ApproveLegacyItemRequest"];
+                };
+            };
+            responses: {
+                /** @description Objeto actualizado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItem"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/items/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rechaza una propuesta con un motivo (L2)
+         * @description Si el objeto ya no está en el estado necesario: `INVALID_STATUS` (409).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["LegacyReasonRequest"];
+                };
+            };
+            responses: {
+                /** @description Objeto actualizado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItem"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/items/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * El donante anula su propuesta pendiente
+         * @description Si el objeto ya no está en el estado necesario: `INVALID_STATUS` (409).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Objeto actualizado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItem"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/items/{id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retira del catálogo un objeto disponible, con un motivo
+         * @description Si el objeto ya no está en el estado necesario: `INVALID_STATUS` (409).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["LegacyReasonRequest"];
+                };
+            };
+            responses: {
+                /** @description Objeto actualizado. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItem"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/items/{id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sube una foto (JPEG, PNG o WebP de hasta 1 MB)
+         * @description El cuerpo es la imagen tal cual. Se comprueba el formato por su contenido y se borran sus metadatos (GPS, dispositivo). Máximo 3 por objeto. Errores: `INVALID_IMAGE`, `PHOTO_LIMIT`, `PAYLOAD_TOO_LARGE` (413).
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "image/jpeg": string;
+                    "image/png": string;
+                    "image/webp": string;
+                };
+            };
+            responses: {
+                /** @description Objeto con la foto nueva. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItem"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/items/{id}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Quita una foto */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    photoId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Objeto sin esa foto. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItem"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Una foto de un objeto
+         * @description La ve quien puede ver el objeto.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description La imagen. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/jpeg": string;
+                        "image/png": string;
+                        "image/webp": string;
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cron/invitations": {
         parameters: {
             query?: never;
@@ -3889,6 +4851,8 @@ export interface components {
             locale: "es" | "ca-valencia" | "en";
             /** @description Profesor con permiso de jefatura de estudios: usa el panel y ve todos los cursos. */
             headOfStudies: boolean;
+            /** @description Profesor responsable de Legado: gestiona todos los objetos. */
+            legacyManager: boolean;
         };
         Error: {
             error: {
@@ -4085,6 +5049,8 @@ export interface components {
             locale: "es" | "ca-valencia" | "en";
             /** @description Tiene el permiso de jefatura de estudios. */
             headOfStudies: boolean;
+            /** @description Es responsable de Legado. */
+            legacyManager: boolean;
         };
         NewTeacherResponse: {
             teacher: components["schemas"]["Teacher"];
@@ -4121,6 +5087,8 @@ export interface components {
             locale: "es" | "ca-valencia" | "en";
             /** @description Tiene el permiso de jefatura de estudios. */
             headOfStudies: boolean;
+            /** @description Es responsable de Legado. */
+            legacyManager: boolean;
         };
         NewAdminResponse: {
             admin: components["schemas"]["Admin"];
@@ -4585,6 +5553,115 @@ export interface components {
              * @example https://calendario.example.test/api/v1/ical/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.ics
              */
             url: string;
+        };
+        LegacyItemPage: {
+            items: components["schemas"]["LegacyItem"][];
+            nextCursor: string | null;
+        };
+        /** @description El alumnado nunca recibe `donor`, `estimatedValueCents` ni `history`: solo la promoción donante. */
+        LegacyItem: {
+            id: string;
+            name: string;
+            description: string;
+            /**
+             * @description `loan`: préstamo hasta final de curso. `gift`: donación definitiva.
+             * @enum {string}
+             */
+            kind: "loan" | "gift";
+            /**
+             * @description Estado de conservación: nuevo, bueno, usado o desgastado.
+             * @enum {string}
+             */
+            condition: "new" | "good" | "used" | "worn";
+            subjectName: string;
+            /** @description Cursos de este año con una asignatura del mismo nombre. */
+            relatedCourses: {
+                id: string;
+                name: string;
+            }[];
+            promotion: {
+                courseName: string;
+                academicYear: string;
+            };
+            /** @enum {string} */
+            status: "proposed" | "available" | "lent" | "given" | "rejected" | "retired" | "withdrawn";
+            location: string | null;
+            photoIds: string[];
+            /** @description Lo propuse yo. */
+            mine: boolean;
+            /** @description Puedo aprobarlo, entregarlo, recogerlo... */
+            canManage: boolean;
+            createdAt: string;
+            donor?: {
+                id: string;
+                name: string;
+            };
+            estimatedValueCents?: number | null;
+            history?: {
+                at: string;
+                /** @enum {string} */
+                action: "proposed" | "edited" | "approved" | "rejected" | "withdrawn" | "lent" | "given" | "returned" | "retired";
+                by: {
+                    id: string;
+                    name: string;
+                };
+                note: string | null;
+            }[];
+        };
+        CreateLegacyItemRequest: {
+            name: string;
+            /** @default  */
+            description: string;
+            /**
+             * @description `loan`: préstamo hasta final de curso. `gift`: donación definitiva.
+             * @enum {string}
+             */
+            kind: "loan" | "gift";
+            /**
+             * @description Estado de conservación: nuevo, bueno, usado o desgastado.
+             * @enum {string}
+             */
+            condition: "new" | "good" | "used" | "worn";
+            /** @example 665f1c2a9b1e8a0012345678 */
+            subjectId: string;
+            /**
+             * @description Curso del donante: da la promoción («2º DAW, promoción 2025-2026»).
+             * @example 665f1c2a9b1e8a0012345678
+             */
+            courseId: string;
+            /**
+             * @description El alumno declara que en las fotos no salen personas.
+             * @enum {boolean}
+             */
+            noPeopleDeclared: true;
+        };
+        /** @description `location` y `estimatedValueCents` solo los cambia quien gestiona. */
+        UpdateLegacyItemRequest: {
+            name?: string;
+            description?: string;
+            /**
+             * @description `loan`: préstamo hasta final de curso. `gift`: donación definitiva.
+             * @enum {string}
+             */
+            kind?: "loan" | "gift";
+            /**
+             * @description Estado de conservación: nuevo, bueno, usado o desgastado.
+             * @enum {string}
+             */
+            condition?: "new" | "good" | "used" | "worn";
+            /** @example Biblioteca */
+            location?: string;
+            /** @description Valor aproximado en céntimos, para el ahorro estimado (RF-L04). */
+            estimatedValueCents?: number | null;
+        };
+        ApproveLegacyItemRequest: {
+            /** @example Biblioteca */
+            location: string;
+            /** @description Valor aproximado en céntimos, para el ahorro estimado (RF-L04). */
+            estimatedValueCents?: number;
+        };
+        LegacyReasonRequest: {
+            reason: string;
         };
         CronInvitationsReport: {
             /** @description Invitaciones fallidas que se intentaron. */

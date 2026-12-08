@@ -84,6 +84,18 @@ function TeacherItem({ teacher, canGrant }: { teacher: Teacher; canGrant: boolea
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: adminKeys.teachers }),
   });
+  // Responsables de Legado (spec 002): los nombra la administración o la jefatura.
+  const legacyManager = useMutation({
+    mutationFn: (grant: boolean) => {
+      const params = { params: { path: { id: teacher.id } } };
+      return unwrap(
+        grant
+          ? api.PUT('/teachers/{id}/legacy-manager', params)
+          : api.DELETE('/teachers/{id}/legacy-manager', params),
+      );
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: adminKeys.teachers }),
+  });
   const resend = useMutation({
     mutationFn: () =>
       unwrap(
@@ -120,6 +132,34 @@ function TeacherItem({ teacher, canGrant }: { teacher: Teacher; canGrant: boolea
             {t('admin.teachers.resendFor', { name: teacher.name })}
           </span>
         </Button>
+      )}
+      {teacher.legacyManager && (
+        <p className="course-list__meta">
+          <strong>{t('admin.teachers.legacyManager.badge')}</strong>
+        </p>
+      )}
+      {teacher.status !== 'disabled' && (
+        <Button
+          variant="secondary"
+          busy={legacyManager.isPending}
+          onClick={() => {
+            legacyManager.mutate(!teacher.legacyManager);
+          }}
+        >
+          {t(
+            teacher.legacyManager
+              ? 'admin.teachers.legacyManager.revoke'
+              : 'admin.teachers.legacyManager.grant',
+          )}{' '}
+          <span className="visually-hidden">
+            {t('admin.teachers.resendFor', { name: teacher.name })}
+          </span>
+        </Button>
+      )}
+      {legacyManager.isError && (
+        <Notice tone="error" live="assertive">
+          {errorMessage(t, legacyManager.error)}
+        </Notice>
       )}
       {canGrant && teacher.status === 'active' && (
         <ResetTwoFactor id={teacher.id} name={teacher.name} />

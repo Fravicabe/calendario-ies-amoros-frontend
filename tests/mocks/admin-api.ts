@@ -20,6 +20,7 @@ export const fakeTeachers = [
     status: 'active',
     locale: 'es',
     headOfStudies: false,
+    legacyManager: false,
   },
   {
     id: '665f0000000000000000a001',
@@ -28,6 +29,7 @@ export const fakeTeachers = [
     status: 'invited',
     locale: 'es',
     headOfStudies: false,
+    legacyManager: false,
   },
   {
     id: '665f0000000000000000a003',
@@ -36,6 +38,7 @@ export const fakeTeachers = [
     status: 'disabled',
     locale: 'es',
     headOfStudies: false,
+    legacyManager: false,
   },
 ] as const satisfies Teacher[];
 
@@ -142,6 +145,17 @@ export function mockAdminApi(
         return HttpResponse.json(updated);
       }),
     ),
+    ...(['put', 'delete'] as const).map((method) =>
+      http[method]('/api/v1/teachers/:id/legacy-manager', async ({ request, params }) => {
+        await record(request);
+        const index = teachers.findIndex((t) => t.id === params.id);
+        const found = teachers[index];
+        if (!found) return error(404, 'NOT_FOUND');
+        const updated = { ...found, legacyManager: method === 'put' };
+        teachers[index] = updated;
+        return HttpResponse.json(updated);
+      }),
+    ),
     http.get('/api/v1/teachers', async ({ request }) => {
       await record(request);
       return HttpResponse.json({ items: teachers, nextCursor: null });
@@ -157,6 +171,7 @@ export function mockAdminApi(
         status: 'invited',
         locale: body.locale,
         headOfStudies: false,
+        legacyManager: false,
       };
       teachers.push(teacher);
       return HttpResponse.json({ teacher, invitation: invitation(false) }, { status: 201 });
