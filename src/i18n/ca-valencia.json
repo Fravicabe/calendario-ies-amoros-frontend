@@ -196,7 +196,8 @@
       "archived": "Curs «{{name}}» arxivat.",
       "restored": "Curs «{{name}}» recuperat.",
       "students": "Alumnat",
-      "studentsOf": "de {{name}}"
+      "studentsOf": "de {{name}}",
+      "search": "Cerca cursos"
     },
     "newCourse": {
       "title": "Afegir un curs",
@@ -295,6 +296,12 @@
         "badge": "Prefectura d'estudis",
         "grant": "Donar prefectura d'estudis",
         "revoke": "Llevar prefectura d'estudis"
+      },
+      "search": "Cerca professorat",
+      "groups": {
+        "active": "Comptes actius",
+        "invited": "Invitacions pendents",
+        "disabled": "Comptes desactivats"
       }
     },
     "newTeacher": {
@@ -324,7 +331,9 @@
       "courses": "Cursos: {{names}}",
       "teachers": "Professorat: {{names}}",
       "none": "cap",
-      "saved": "Assignatura «{{name}}» guardada."
+      "saved": "Assignatura «{{name}}» guardada.",
+      "search": "Cerca assignatures",
+      "noCourse": "Sense curs assignat"
     },
     "subjectForm": {
       "newTitle": "Afegir una assignatura",
@@ -858,5 +867,14 @@
       "level3": "Dia carregat",
       "none": "Sense classe"
     }
+  },
+  "foldable": {
+    "openAll": "Obri tots",
+    "closeAll": "Tanca tots",
+    "results_one": "{{count}} resultat",
+    "results_other": "{{count}} resultats",
+    "noResults": "No hi ha res que coincidisca amb la cerca.",
+    "count_one": "{{count}} element",
+    "count_other": "{{count}} elements"
   }
 }

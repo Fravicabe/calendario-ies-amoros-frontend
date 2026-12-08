@@ -196,7 +196,8 @@
       "archived": "Course “{{name}}” archived.",
       "restored": "Course “{{name}}” restored.",
       "students": "Students",
-      "studentsOf": "of {{name}}"
+      "studentsOf": "of {{name}}",
+      "search": "Search courses"
     },
     "newCourse": {
       "title": "Add a course",
@@ -295,6 +296,12 @@
         "badge": "Head of studies",
         "grant": "Make head of studies",
         "revoke": "Remove head of studies"
+      },
+      "search": "Search teachers",
+      "groups": {
+        "active": "Active accounts",
+        "invited": "Pending invitations",
+        "disabled": "Disabled accounts"
       }
     },
     "newTeacher": {
@@ -324,7 +331,9 @@
       "courses": "Courses: {{names}}",
       "teachers": "Teachers: {{names}}",
       "none": "none",
-      "saved": "Subject “{{name}}” saved."
+      "saved": "Subject “{{name}}” saved.",
+      "search": "Search subjects",
+      "noCourse": "No course assigned"
     },
     "subjectForm": {
       "newTitle": "Add a subject",
@@ -858,5 +867,14 @@
       "level3": "Busy day",
       "none": "No classes"
     }
+  },
+  "foldable": {
+    "openAll": "Open all",
+    "closeAll": "Close all",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "noResults": "Nothing matches your search.",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items"
   }
 }

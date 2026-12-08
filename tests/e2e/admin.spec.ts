@@ -92,7 +92,7 @@ test.describe('P7 · profesorado, asignaturas y archivar', () => {
     await mockApi(page, { signedIn: true, as: admin });
     await page.goto('/admin/profesorado');
     await expect(
-      page.getByRole('heading', { level: 2, name: 'Marta Tutora Prueba' }),
+      page.getByRole('heading', { level: 3, name: 'Marta Tutora Prueba' }),
     ).toBeVisible();
     await expectAccessible(page);
 
@@ -137,9 +137,9 @@ test.describe('P7 · profesorado, asignaturas y archivar', () => {
     await dialog.getByRole('button', { name: 'Sí, archivar' }).click();
 
     await expect(page.getByText('Curso «2º DAW» archivado.')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: '2º DAW' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 3, name: '2º DAW' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Deshacer' }).click();
     await expect(page.getByText('Curso «2º DAW» recuperado.')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: '2º DAW' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: '2º DAW' })).toBeVisible();
   });
 });

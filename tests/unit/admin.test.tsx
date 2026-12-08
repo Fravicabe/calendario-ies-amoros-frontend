@@ -60,9 +60,9 @@ describe('cursos', () => {
     });
     await screen.findByRole('heading', { level: 1, name: 'Cursos' });
 
-    const list = await screen.findByRole('list', { name: `Cursos de ${YEAR}` });
+    const list = await screen.findByRole('group', { name: `Cursos de ${YEAR}` });
     const names = within(list)
-      .getAllByRole('heading', { level: 2 })
+      .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent);
     expect(names).toEqual(['1º DAW', '2º DAW']);
     expect(await within(list).findByText('Tutoría: Pablo Bases Prueba')).toBeInTheDocument();

@@ -73,7 +73,7 @@ describe('jefatura de estudios (P9)', () => {
     signInAs({ ...fakeTeacher, headOfStudies: true }, []);
     mockAdminApi();
     renderApp('/admin/profesorado');
-    const list = await screen.findByRole('list', { name: 'Profesorado' });
+    const list = await screen.findByRole('group', { name: 'Profesorado' });
     expect(within(list).queryByRole('button', { name: /jefatura/ })).not.toBeInTheDocument();
     const menu = screen.getByRole('navigation', { name: 'Secciones del panel' });
     expect(within(menu).queryByRole('link', { name: /Administración/ })).not.toBeInTheDocument();
@@ -84,8 +84,8 @@ describe('jefatura de estudios (P9)', () => {
 describe('profesorado', () => {
   it('lista el profesorado con su estado y pasa axe', async () => {
     const { container } = openAdmin('/admin/profesorado');
-    const list = await screen.findByRole('list', { name: 'Profesorado' });
-    expect(within(list).getAllByRole('heading', { level: 2 })).toHaveLength(3);
+    const list = await screen.findByRole('group', { name: 'Profesorado' });
+    expect(within(list).getAllByRole('heading', { level: 3 })).toHaveLength(3);
     expect(within(list).getByText(/^Invitación pendiente/)).toBeInTheDocument();
     expect(within(list).getByText('Cuenta activa')).toBeInTheDocument();
     expect(within(list).getByText('Cuenta desactivada')).toBeInTheDocument();
@@ -151,7 +151,7 @@ describe('profesorado', () => {
     expect(await screen.findByText(/^Invitación enviada a Luisa Nueva Prueba/)).toBeVisible();
     expect(router.state.location.pathname).toBe('/admin/profesorado');
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Luisa Nueva Prueba' }),
+      await screen.findByRole('heading', { level: 3, name: 'Luisa Nueva Prueba' }),
     ).toBeVisible();
     expect(api.requests.find((r) => r.method === 'POST')?.body).toEqual({
       name: 'Luisa Nueva Prueba',
@@ -184,7 +184,7 @@ describe('asignaturas', () => {
       courses: [DAW1, DAW2],
       subjects: [subject],
     });
-    const list = await screen.findByRole('list', { name: `Asignaturas de ${YEAR}` });
+    const list = await screen.findByRole('group', { name: `Asignaturas de ${YEAR}` });
     expect(await within(list).findByText('Cursos: 1º DAW')).toBeInTheDocument();
     expect(
       await within(list).findByText('Profesorado: Pablo Bases Prueba y Marta Tutora Prueba'),
@@ -294,11 +294,11 @@ describe('cambiar y archivar un curso', () => {
     await user.click(await screen.findByRole('button', { name: 'Sí, archivar' }));
 
     expect(await screen.findByText('Curso «2º DAW» archivado.')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 2, name: '2º DAW' })).toBeNull();
+    expect(screen.queryByRole('heading', { level: 3, name: '2º DAW' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Deshacer' }));
 
     expect(await screen.findByText('Curso «2º DAW» recuperado.')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 2, name: '2º DAW' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 3, name: '2º DAW' })).toBeInTheDocument();
     expect(api.requests.filter((r) => r.method === 'PATCH').map((r) => r.body)).toEqual([
       { archived: true },
       { archived: false },
