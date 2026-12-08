@@ -4,6 +4,9 @@ import { fakeCourse, fakeTeacher } from './data';
 import { server } from './server';
 
 type Item = Schemas['LegacyItem'];
+type Me = Schemas['LegacyMe'];
+type Request_ = Schemas['LegacyRequest'];
+type Loan = Schemas['LegacyLoan'];
 
 // Datos inventados para Legado.
 export const LEGACY_SUBJECT = {
@@ -34,6 +37,55 @@ export function fakeItem(overrides: Partial<Item> = {}): Item {
   };
 }
 
+export const LEGACY_STUDENT_2 = { id: '665f0000000000000000a0b2', name: 'Alumno Dos Prueba' };
+
+export function fakeRequest(overrides: Partial<Request_> = {}): Request_ {
+  return {
+    id: '665f0000000000000000d001',
+    item: { id: '665f0000000000000000e001', name: 'Libro de IPE II', kind: 'loan' },
+    status: 'pending',
+    reason: 'Empiezo 2º DAW',
+    createdAt: '2026-11-03T10:00:00.000Z',
+    position: 1,
+    ...overrides,
+  };
+}
+
+export function fakeLoan(overrides: Partial<Loan> = {}): Loan {
+  return {
+    id: '665f0000000000000000a901',
+    item: { id: '665f0000000000000000e001', name: 'Libro de IPE II', kind: 'loan' },
+    kind: 'loan',
+    handedAt: '2026-11-04T10:00:00.000Z',
+    dueDate: '2027-06-30',
+    overdue: false,
+    returnedAt: null,
+    returnCondition: null,
+    note: null,
+    ...overrides,
+  };
+}
+
+export function fakeMe(overrides: Partial<Me> = {}): Me {
+  return {
+    items: [],
+    requests: [],
+    loans: [],
+    activeLoans: 0,
+    maxActiveLoans: 3,
+    pendingRequests: 0,
+    maxPendingRequests: 3,
+    overdue: false,
+    ...overrides,
+  };
+}
+
+export interface LegacyExtras {
+  me?: Me;
+  queue?: Request_[];
+  loans?: Loan[];
+}
+
 export interface LegacyCall {
   method: string;
   path: string;
@@ -43,8 +95,11 @@ export interface LegacyCall {
 }
 
 /** API de Legado en memoria: guarda las llamadas para comprobar qué se envió. */
-export function mockLegacyApi(initial: Item[] = [fakeItem()]) {
+export function mockLegacyApi(initial: Item[] = [fakeItem()], extras: LegacyExtras = {}) {
   const items = initial.map((item) => ({ ...item }));
+  const me = extras.me ?? fakeMe();
+  const queue = extras.queue ?? [];
+  const loans = extras.loans ?? [];
   const calls: LegacyCall[] = [];
   let photoSeq = 0;
 
@@ -151,6 +206,73 @@ export function mockLegacyApi(initial: Item[] = [fakeItem()]) {
       await record(request);
       return update(params.id, { status: 'withdrawn', photoIds: [] });
     }),
+    http.get('/api/v1/legacy/me', () => HttpResponse.json(me)),
+    http.post('/api/v1/legacy/items/:id/requests', async ({ request, params }) => {
+      await record(request);
+      const item = find(params.id);
+      if (!item) return notFound();
+      const body = (await request.json()) as { reason: string };
+      const created = fakeRequest({
+        id: `665f0000000000000000d9${String(me.requests.length).padStart(2, '0')}`,
+        item: { id: item.id, name: item.name, kind: item.kind },
+        reason: body.reason,
+        position: 2,
+      });
+      me.requests.push(created);
+      me.pendingRequests += 1;
+      return HttpResponse.json(created, { status: 201 });
+    }),
+    http.delete('/api/v1/legacy/requests/:id', async ({ request, params }) => {
+      await record(request);
+      me.requests = me.requests.filter((r) => r.id !== params.id);
+      me.pendingRequests = me.requests.length;
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.get('/api/v1/legacy/items/:id/requests', () => HttpResponse.json({ items: queue })),
+    http.post('/api/v1/legacy/items/:id/handover', async ({ request, params }) => {
+      await record(request);
+      const item = find(params.id);
+      if (!item) return notFound();
+      const body = (await request.json()) as { requestId: string; dueDate?: string };
+      item.status = item.kind === 'loan' ? 'lent' : 'given';
+      const loan = fakeLoan({
+        item: { id: item.id, name: item.name, kind: item.kind },
+        kind: item.kind,
+        dueDate: item.kind === 'loan' ? (body.dueDate ?? '2027-06-30') : null,
+      });
+      loans.push(loan);
+      return HttpResponse.json(loan, { status: 201 });
+    }),
+    http.post('/api/v1/legacy/loans/:id/return', async ({ request, params }) => {
+      await record(request);
+      const loan = loans.find((l) => l.id === params.id);
+      if (!loan) return notFound();
+      const body = (await request.json()) as { condition: 'ok' | 'damaged' };
+      loan.returnedAt = '2026-12-08T10:00:00.000Z';
+      loan.returnCondition = body.condition;
+      const item = find(loan.item.id);
+      if (item) item.status = body.condition === 'ok' ? 'available' : 'retired';
+      return HttpResponse.json(loan);
+    }),
+    http.get('/api/v1/legacy/loans', ({ request }) => {
+      const status = new URL(request.url).searchParams.get('status');
+      const open = loans.filter((l) => !l.returnedAt);
+      return HttpResponse.json({
+        items: status === 'overdue' ? open.filter((l) => l.overdue) : open,
+      });
+    }),
+    http.get('/api/v1/legacy/students/:id/history', ({ params }) =>
+      params.id === LEGACY_STUDENT_2.id
+        ? HttpResponse.json({
+            student: LEGACY_STUDENT_2,
+            items: [],
+            requests: [
+              fakeRequest({ student: LEGACY_STUDENT_2, status: 'fulfilled', position: null }),
+            ],
+            loans: loans.filter((l) => l.student?.id === LEGACY_STUDENT_2.id),
+          })
+        : notFound(),
+    ),
   );
-  return { items, calls };
+  return { items, calls, me, loans };
 }

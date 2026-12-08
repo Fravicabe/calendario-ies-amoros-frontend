@@ -15,6 +15,16 @@ export const legacyRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./MinePage')).MinePage }),
   },
   {
+    path: 'gestion',
+    lazy: async () => ({ Component: (await import('./ManagementPage')).ManagementPage }),
+  },
+  {
+    path: 'alumnado/:id',
+    lazy: async () => ({
+      Component: (await import('./StudentHistoryPage')).StudentHistoryPage,
+    }),
+  },
+  {
     path: ':id',
     lazy: async () => ({ Component: (await import('./ItemPage')).ItemPage }),
   },

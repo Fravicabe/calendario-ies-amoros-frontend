@@ -1,13 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { useSession } from '../auth/session';
+import { seesLegacyManagement } from './access';
 
-/** Pestañas de Legado: el catálogo para todo el mundo; proponer y lo mío para el alumnado. */
+/**
+ * Pestañas de Legado: el catálogo para todo el mundo; proponer y lo mío para el alumnado; la
+ * gestión para quien gestiona.
+ */
 export function LegacyNav() {
   const { t } = useTranslation();
   const session = useSession();
-  const user = session.data?.status === 'authenticated' ? session.data.user : null;
-  const isStudent = user?.role === 'student';
+  const auth = session.data?.status === 'authenticated' ? session.data : null;
+  const isStudent = auth?.user.role === 'student';
+  const manages = auth ? seesLegacyManagement(auth.user, auth.courses) : false;
   return (
     <nav aria-label={t('legacy.nav.label')} className="legacy-nav">
       <ul>
@@ -25,6 +30,11 @@ export function LegacyNav() {
               <NavLink to="/legado/nuevo">{t('legacy.nav.propose')}</NavLink>
             </li>
           </>
+        )}
+        {manages && (
+          <li>
+            <NavLink to="/legado/gestion">{t('legacy.nav.management')}</NavLink>
+          </li>
         )}
       </ul>
     </nav>

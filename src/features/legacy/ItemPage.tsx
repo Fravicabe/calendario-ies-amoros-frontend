@@ -16,8 +16,10 @@ import {
   useWithdrawItem,
   type LegacyItem,
 } from './api';
+import { useSession } from '../auth/session';
 import { LegacyNav } from './LegacyNav';
 import { ManagePanel } from './ManagePanel';
+import { RequestPanel } from './RequestPanel';
 import type { ItemPageState } from './ProposePage';
 import { ACCEPTED_TYPES, ImageError, resizeImage } from './resize-image';
 import { StatusBadge } from './StatusBadge';
@@ -52,6 +54,9 @@ export function ItemPage() {
 
 function ItemDetail({ item }: { item: LegacyItem }) {
   const { t, i18n } = useTranslation();
+  const session = useSession();
+  const isStudent =
+    session.data?.status === 'authenticated' && session.data.user.role === 'student';
   const location = useLocation();
   const proposed = (location.state as ItemPageState | null)?.proposed;
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
@@ -128,6 +133,7 @@ function ItemDetail({ item }: { item: LegacyItem }) {
         <dd>{date.format(new Date(item.createdAt))}</dd>
       </dl>
       {item.mine && item.status === 'proposed' && <Withdraw item={item} />}
+      {isStudent && !item.mine && item.status === 'available' && <RequestPanel item={item} />}
       {item.canManage && <ManagePanel item={item} />}
       {item.history && item.history.length > 0 && (
         <section aria-labelledby="legacy-history">

@@ -14,6 +14,7 @@ import {
   type LegacyCondition,
   type LegacyItem,
 } from './api';
+import { HandoverForm, ReturnForm } from './LoanPanels';
 
 const centsToText = (cents: number | null | undefined) =>
   typeof cents === 'number' ? (cents / 100).toFixed(2).replace('.', ',') : '';
@@ -24,6 +25,14 @@ const centsToText = (cents: number | null | undefined) =>
  */
 export function ManagePanel({ item }: { item: LegacyItem }) {
   const { t } = useTranslation();
+  if (item.status === 'lent') {
+    return (
+      <section aria-labelledby="legacy-manage" className="legacy-manage">
+        <h2 id="legacy-manage">{t('legacy.manage.title')}</h2>
+        <ReturnForm item={item} />
+      </section>
+    );
+  }
   if (item.status !== 'proposed' && item.status !== 'available') return null;
   return (
     <section aria-labelledby="legacy-manage" className="legacy-manage">
@@ -34,7 +43,12 @@ export function ManagePanel({ item }: { item: LegacyItem }) {
           <ReasonForm item={item} kind="reject" />
         </>
       )}
-      {item.status === 'available' && <ReasonForm item={item} kind="retire" />}
+      {item.status === 'available' && (
+        <>
+          <HandoverForm item={item} />
+          <ReasonForm item={item} kind="retire" />
+        </>
+      )}
       <EditForm item={item} />
     </section>
   );
