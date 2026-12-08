@@ -1007,15 +1007,14 @@
       "title": "Legacy",
       "intro": "Material left by previous classes: books on loan until the end of the school year and material that is given away.",
       "propose": "Donate an item",
-      "search": "Search by name",
-      "searchButton": "Search",
+      "search": "Search items",
       "course": "Course",
       "allCourses": "All my courses",
       "status": "Status",
       "allStatuses": "All statuses",
       "empty": "No items match these filters.",
       "listLabel": "Items",
-      "more": "Show more"
+      "otherCourses": "Other"
     },
     "mine": {
       "title": "My things",
@@ -1184,7 +1183,8 @@
       "active_one": "{{count}} loan on time",
       "active_other": "{{count}} loans on time",
       "activeLabel": "Loans on time",
-      "noActive": "No loans on time."
+      "noActive": "No loans on time.",
+      "searchPending": "Search pending items"
     },
     "history": {
       "title": "{{name}}'s history",

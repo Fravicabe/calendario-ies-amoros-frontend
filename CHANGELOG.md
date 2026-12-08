@@ -4,6 +4,7 @@ Resumen de lo que se ha ido añadiendo, de lo más reciente a lo más antiguo. C
 
 ## 2026-12-08
 
+- Legado: catálogo y pendientes de gestión en bloques plegables por curso, con buscador.
 - Legado: quien gestiona registra objetos entregados en persona, a nombre de un alumno del curso o sin donante.
 - Legado: catálogo y propuestas con fotos (#44); pedir, cola, entregar y recoger, «Mis cosas», gestión e historial (#45); avisos en el calendario, ranking de promociones y cifras de gestión.
 - Verificación en dos pasos del personal (#42).

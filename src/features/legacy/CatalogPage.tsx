@@ -1,18 +1,19 @@
-import { useId, useState, type SubmitEvent } from 'react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/error-message';
 import { usePageTitle } from '../../app/usePageTitle';
-import { Button } from '../../components/Button';
+import { FoldableList } from '../../components/FoldableList';
 import { Notice } from '../../components/Notice';
 import { useSession } from '../auth/session';
 import {
   LEGACY_STATUSES,
-  useLegacyItems,
+  useAllLegacyItems,
   useLegacyRanking,
   type CatalogFilters,
   type LegacyStatus,
 } from './api';
+import { groupByCourse } from './group-by-course';
 import { ItemCard } from './ItemCard';
 import { LegacyNav } from './LegacyNav';
 import './legacy.css';
@@ -25,28 +26,27 @@ function readStatus(value: string | null): LegacyStatus | undefined {
 }
 
 /**
- * Catálogo de Legado: lo que hay disponible, con buscador y filtro por curso. El profesorado
- * ve también los demás estados (pendientes de aprobar, prestados…) con su filtro.
+ * Catálogo de Legado: lo que hay disponible, en bloques plegables por curso (como las listas
+ * del panel), con buscador y filtro por curso. El profesorado ve también los demás estados
+ * (pendientes de aprobar, prestados…) con su filtro.
  */
 export function CatalogPage() {
   const { t } = useTranslation();
   usePageTitle(t('legacy.catalog.title'));
-  const ids = { q: useId(), course: useId(), status: useId() };
+  const ids = { course: useId(), status: useId() };
   const session = useSession();
   const auth = session.data?.status === 'authenticated' ? session.data : null;
   const isStudent = auth?.user.role === 'student';
   const [params, setParams] = useSearchParams();
-  const [text, setText] = useState(params.get('q') ?? '');
 
   const statusParam = isStudent ? 'available' : (params.get('estado') ?? 'available');
   const filters: CatalogFilters = {
-    ...(params.get('q') ? { q: params.get('q') ?? '' } : {}),
     ...(params.get('curso') ? { courseId: params.get('curso') ?? '' } : {}),
   };
   const status = readStatus(statusParam);
   if (status) filters.status = status;
-  const items = useLegacyItems(filters);
-  const list = items.data?.pages.flatMap((page) => page.items) ?? [];
+  const items = useAllLegacyItems(filters);
+  const list = items.items;
 
   const setParam = (name: string, value: string) => {
     setParams(
@@ -58,11 +58,6 @@ export function CatalogPage() {
       },
       { replace: true },
     );
-  };
-
-  const onSearch = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setParam('q', text.trim());
   };
 
   return (
@@ -78,26 +73,6 @@ export function CatalogPage() {
         </p>
       )}
       <div className="legacy-filters">
-        <form role="search" className="legacy-filters__search" onSubmit={onSearch}>
-          <label htmlFor={ids.q} className="field__label">
-            {t('legacy.catalog.search')}
-          </label>
-          <div className="legacy-filters__row">
-            <input
-              id={ids.q}
-              type="search"
-              className="field__input"
-              maxLength={100}
-              value={text}
-              onChange={(event) => {
-                setText(event.target.value);
-              }}
-            />
-            <Button type="submit" variant="secondary">
-              {t('legacy.catalog.searchButton')}
-            </Button>
-          </div>
-        </form>
         {auth && auth.courses.length > 0 && (
           <div className="field">
             <label htmlFor={ids.course} className="field__label">
@@ -149,26 +124,18 @@ export function CatalogPage() {
           {errorMessage(t, items.error)}
         </Notice>
       )}
-      {items.isSuccess && list.length === 0 && <p role="status">{t('legacy.catalog.empty')}</p>}
-      {list.length > 0 && (
-        <ul className="legacy-grid" aria-label={t('legacy.catalog.listLabel')}>
-          {list.map((item) => (
-            <ItemCard key={item.id} item={item} showStatus={!isStudent} />
-          ))}
-        </ul>
-      )}
-      {items.hasNextPage && (
-        <p>
-          <Button
-            variant="secondary"
-            busy={items.isFetchingNextPage}
-            onClick={() => {
-              void items.fetchNextPage();
-            }}
-          >
-            {t('legacy.catalog.more')}
-          </Button>
-        </p>
+      {items.complete && list.length === 0 && <p role="status">{t('legacy.catalog.empty')}</p>}
+      {items.complete && list.length > 0 && (
+        <FoldableList
+          storageKey="legacy-catalog"
+          searchLabel={t('legacy.catalog.search')}
+          listLabel={t('legacy.catalog.listLabel')}
+          listClassName="legacy-grid"
+          groups={groupByCourse(list, t('legacy.catalog.otherCourses'))}
+          itemKey={(item) => item.id}
+          searchText={(item) => [item.name, item.subjectName, item.description].join(' ')}
+          renderItem={(item) => <ItemCard item={item} showStatus={!isStudent} level={3} />}
+        />
       )}
       <Ranking />
     </div>

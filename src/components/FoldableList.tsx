@@ -27,6 +27,10 @@ interface Props<T> {
   renderItem: (item: T) => ReactNode;
   /** Con pocos grupos se muestran abiertos de entrada. */
   openByDefaultUpTo?: number;
+  /** Nivel del título de cada grupo: 3 si la lista va bajo un subtítulo de la página. */
+  headingLevel?: 2 | 3;
+  /** Clase de la lista de cada grupo (por defecto, la lista de fichas del panel). */
+  listClassName?: string;
 }
 
 function loadOpen(key: string): Set<string> | null {
@@ -61,7 +65,10 @@ export function FoldableList<T>({
   searchText,
   renderItem,
   openByDefaultUpTo = 3,
+  headingLevel = 2,
+  listClassName = 'course-list',
 }: Props<T>) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const { t } = useTranslation();
   const baseId = useId();
   const [query, setQuery] = useState('');
@@ -137,7 +144,7 @@ export function FoldableList<T>({
           const panelId = `${baseId}-${group.id}`;
           return (
             <section key={group.id} className="foldable__group">
-              <h2 className="foldable__heading">
+              <Heading className="foldable__heading">
                 <button
                   type="button"
                   className="foldable__toggle"
@@ -155,8 +162,8 @@ export function FoldableList<T>({
                     {t('foldable.count', { count: group.items.length })}
                   </span>
                 </button>
-              </h2>
-              <ul id={panelId} className="course-list foldable__items" hidden={!open}>
+              </Heading>
+              <ul id={panelId} className={`${listClassName} foldable__items`} hidden={!open}>
                 {group.items.map((item) => (
                   <Fragment key={itemKey(item)}>{renderItem(item)}</Fragment>
                 ))}
