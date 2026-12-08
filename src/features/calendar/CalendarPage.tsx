@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/error-message';
 import { usePageTitle } from '../../app/usePageTitle';
 import { Button } from '../../components/Button';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '../../components/icons';
 import { Notice } from '../../components/Notice';
 import type { Language } from '../../i18n';
@@ -11,14 +12,17 @@ import { useSession } from '../auth/session';
 import {
   ENTRY_TYPES,
   isEntryType,
-  useAllCourses,
   useCalendar,
+  saveWarning,
+  useAllCourses,
+  useUpdateEntry,
   useMySubjects,
   useSchoolCalendar,
   type Entry,
+  type SaveWarning,
 } from './api';
 import { AgendaView } from './AgendaView';
-import { academicYearOfIso, daysInRange, isIsoDate, todayIso } from './dates';
+import { addDays, academicYearOfIso, daysInRange, diffDays, isIsoDate, todayIso } from './dates';
 import { EntryDialog } from './EntryDialog';
 import { EntryFormDialog } from './EntryFormDialog';
 import { useDateFormat } from './format';
@@ -40,6 +44,11 @@ function defaultView(): CalendarView {
   return narrow ? 'lista' : 'mes';
 }
 
+interface MoveConfirm {
+  confirmNonLective?: true;
+  confirmOverload?: true;
+}
+
 type Open =
   | { kind: 'detail'; entry: Entry; subject?: string | undefined }
   | { kind: 'edit'; entry: Entry }
@@ -59,7 +68,38 @@ export function CalendarPage() {
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState<Open>(null);
   const [status, setStatus] = useState('');
+  const updateEntry = useUpdateEntry();
+  const [move, setMove] = useState<{
+    entry: Entry;
+    date: string;
+    warning: SaveWarning;
+    confirm: MoveConfirm;
+  } | null>(null);
   const today = todayIso();
+
+  /** Cambia la fecha de una entrada arrastrada; una duración de varios días se conserva. */
+  const moveEntry = (entry: Entry, date: string, confirm: MoveConfirm = {}) => {
+    const endDate =
+      entry.endDate !== entry.date ? addDays(entry.endDate, diffDays(entry.date, date)) : null;
+    updateEntry.mutate(
+      { id: entry.id, body: { date, endDate, ...confirm } },
+      {
+        onSuccess: () => {
+          setMove(null);
+          setStatus(t('calendar.move.moved', { title: entry.title, date: format.full(date) }));
+        },
+        onError: (error) => {
+          const warning = saveWarning(error);
+          if (warning) {
+            setMove({ entry, date, warning, confirm });
+          } else {
+            setMove(null);
+            setStatus(t('calendar.move.failed', { title: entry.title }));
+          }
+        },
+      },
+    );
+  };
 
   const viewParam = params.get('vista');
   const view: CalendarView = isView(viewParam) ? viewParam : defaultView();
@@ -327,6 +367,9 @@ export function CalendarPage() {
               onOpen={(entry) => {
                 setOpen({ kind: 'detail', entry });
               }}
+              onMove={(entry, day) => {
+                moveEntry(entry, day);
+              }}
             />
           ) : (
             <AgendaView
@@ -382,6 +425,43 @@ export function CalendarPage() {
             setStatus(message);
           }}
         />
+      )}
+      {move && (
+        <ConfirmDialog
+          open
+          title={t('calendar.move.title', { title: move.entry.title })}
+          confirmLabel={t('calendar.move.confirm')}
+          busy={updateEntry.isPending}
+          onCancel={() => {
+            setMove(null);
+          }}
+          onConfirm={() => {
+            moveEntry(move.entry, move.date, {
+              ...move.confirm,
+              ...(move.warning.code === 'NON_LECTIVE_DAY'
+                ? { confirmNonLective: true }
+                : { confirmOverload: true }),
+            });
+          }}
+        >
+          {move.warning.code === 'NON_LECTIVE_DAY' ? (
+            <p>
+              {t(`calendar.form.warning.${move.warning.reason}`, {
+                date: format.full(move.warning.date),
+                name: move.warning.name ?? '',
+              })}
+            </p>
+          ) : (
+            move.warning.overloads.map((overload) => (
+              <p key={overload.limit}>
+                {t(`calendar.form.warning.${overload.limit}`, {
+                  count: overload.count,
+                  max: overload.max,
+                })}
+              </p>
+            ))
+          )}
+        </ConfirmDialog>
       )}
       {open?.kind === 'edit' && (
         <EntryFormDialog

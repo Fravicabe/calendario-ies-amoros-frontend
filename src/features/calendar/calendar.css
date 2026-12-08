@@ -719,3 +719,12 @@
   font-size: 0.8125rem;
   font-weight: 600;
 }
+
+.month__day--drop {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: -2px;
+}
+
+.entry-chip[draggable='true'] {
+  cursor: grab;
+}
