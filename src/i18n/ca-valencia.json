@@ -205,7 +205,8 @@
     "ALREADY_REQUESTED": "Ja havies demanat este objecte.",
     "REQUEST_NOT_FOUND": "Eixa petició ja no està pendent. Torna a carregar la pàgina.",
     "SKIP_REASON_REQUIRED": "Per a lliurar-lo a una altra persona abans que a la primera de la cua, escriu el motiu.",
-    "INVALID_DUE_DATE": "La data de devolució no és vàlida: ha de ser posterior a hui."
+    "INVALID_DUE_DATE": "La data de devolució no és vàlida: ha de ser posterior a hui.",
+    "INVALID_DONOR": "Eixe alumne no està matriculat en el curs triat."
   },
   "theme": {
     "label": "Tema",
@@ -944,7 +945,8 @@
       "catalog": "Catàleg",
       "mine": "Les meues coses",
       "propose": "Donar un objecte",
-      "management": "Gestió"
+      "management": "Gestió",
+      "register": "Registrar objecte"
     },
     "photoAlt": "Foto {{n}} de {{total}}: {{name}}",
     "promotion": "Donat per {{course}}, promoció {{year}}",
@@ -980,7 +982,8 @@
       "lent": "Prestat",
       "given": "Lliurat",
       "returned": "Tornat",
-      "retired": "Retirat"
+      "retired": "Retirat",
+      "registered": "Registrat per qui gestiona"
     },
     "fields": {
       "name": "Nom de l'objecte",
@@ -1068,7 +1071,9 @@
       "historyBy": "per {{name}}, el {{date}}",
       "withdraw": "Anul·lar la proposta",
       "withdrawTitle": "Vols anul·lar la proposta?",
-      "withdrawBody": "S'esborraran les fotos i l'objecte no arribarà al catàleg. Si canvies d'idea, l'hauràs de tornar a proposar."
+      "withdrawBody": "S'esborraran les fotos i l'objecte no arribarà al catàleg. Si canvies d'idea, l'hauràs de tornar a proposar.",
+      "registeredTitle": "Objecte registrat",
+      "registeredBody": "Ja està disponible al catàleg."
     },
     "manage": {
       "title": "Gestionar",
@@ -1213,6 +1218,20 @@
       "overdueLoans": "Vençuts",
       "savings": "Estalvi estimat",
       "savingsHint": "L'estalvi suma el valor aproximat de cada objecte cada vegada que es lliura."
+    },
+    "noPromotion": "Donat al centre",
+    "noDonor": "Sense donant",
+    "register": {
+      "title": "Registrar un objecte",
+      "intro": "Per a objectes que ja tens a la mà perquè te’ls han donat en persona. Queda disponible al catàleg al moment.",
+      "noCourses": "No hi ha cursos en què pugues registrar objectes.",
+      "submit": "Registrar l’objecte",
+      "donorHint": "Si tries un alumne, compta per a la seua promoció i li apareix a «Les meues coses». Si no se sap o el dona el centre, tria «Sense donant».",
+      "noDonor": "Sense donant (no se sap o el dona el centre)",
+      "errors": {
+        "donor": "Tria qui l’ha donat, o «Sense donant»."
+      },
+      "course": "Curs"
     }
   }
 }

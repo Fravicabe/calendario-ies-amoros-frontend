@@ -168,6 +168,41 @@ export function mockLegacyApi(initial: Item[] = [fakeItem()], extras: LegacyExtr
       items.push(item);
       return HttpResponse.json(item, { status: 201 });
     }),
+    http.get('/api/v1/legacy/register/courses', () =>
+      HttpResponse.json({
+        items: [
+          {
+            id: fakeCourse.id,
+            name: fakeCourse.name,
+            academicYear: fakeCourse.academicYear,
+            subjects: [{ id: LEGACY_SUBJECT.id, name: LEGACY_SUBJECT.name }],
+          },
+        ],
+      }),
+    ),
+    http.get('/api/v1/legacy/register/courses/:id/students', () =>
+      HttpResponse.json({ items: [LEGACY_STUDENT_2] }),
+    ),
+    http.post('/api/v1/legacy/items/register', async ({ request }) => {
+      await record(request);
+      const body = (await request.json()) as Schemas['RegisterLegacyItemRequest'];
+      const item = fakeItem({
+        id: `665f0000000000000000e9${String(items.length).padStart(2, '0')}`,
+        name: body.name,
+        description: body.description,
+        kind: body.kind,
+        condition: body.condition,
+        status: 'available',
+        location: body.location,
+        canManage: true,
+        promotion: body.donorId
+          ? { courseName: fakeCourse.name, academicYear: fakeCourse.academicYear }
+          : null,
+        donor: body.donorId ? LEGACY_STUDENT_2 : null,
+      });
+      items.push(item);
+      return HttpResponse.json(item, { status: 201 });
+    }),
     http.put('/api/v1/legacy/items/:id/photos', async ({ request, params }) => {
       await record(request);
       const item = find(params.id);

@@ -205,7 +205,8 @@
     "ALREADY_REQUESTED": "Ya habías pedido este objeto.",
     "REQUEST_NOT_FOUND": "Esa petición ya no está pendiente. Recarga la página.",
     "SKIP_REASON_REQUIRED": "Para entregarlo a otra persona antes que a la primera de la cola, escribe el motivo.",
-    "INVALID_DUE_DATE": "La fecha de devolución no es válida: tiene que ser posterior a hoy."
+    "INVALID_DUE_DATE": "La fecha de devolución no es válida: tiene que ser posterior a hoy.",
+    "INVALID_DONOR": "Ese alumno no está matriculado en el curso elegido."
   },
   "theme": {
     "label": "Tema",
@@ -944,7 +945,8 @@
       "catalog": "Catálogo",
       "mine": "Mis cosas",
       "propose": "Donar un objeto",
-      "management": "Gestión"
+      "management": "Gestión",
+      "register": "Registrar objeto"
     },
     "photoAlt": "Foto {{n}} de {{total}}: {{name}}",
     "promotion": "Donado por {{course}}, promoción {{year}}",
@@ -980,7 +982,8 @@
       "lent": "Prestado",
       "given": "Entregado",
       "returned": "Devuelto",
-      "retired": "Retirado"
+      "retired": "Retirado",
+      "registered": "Registrado por quien gestiona"
     },
     "fields": {
       "name": "Nombre del objeto",
@@ -1068,7 +1071,9 @@
       "historyBy": "por {{name}}, el {{date}}",
       "withdraw": "Anular la propuesta",
       "withdrawTitle": "¿Anular la propuesta?",
-      "withdrawBody": "Se borrarán las fotos y el objeto no llegará al catálogo. Si cambias de idea, tendrás que proponerlo otra vez."
+      "withdrawBody": "Se borrarán las fotos y el objeto no llegará al catálogo. Si cambias de idea, tendrás que proponerlo otra vez.",
+      "registeredTitle": "Objeto registrado",
+      "registeredBody": "Ya está disponible en el catálogo."
     },
     "manage": {
       "title": "Gestionar",
@@ -1213,6 +1218,20 @@
       "overdueLoans": "Vencidos",
       "savings": "Ahorro estimado",
       "savingsHint": "El ahorro suma el valor aproximado de cada objeto cada vez que se entrega."
+    },
+    "noPromotion": "Donado al centro",
+    "noDonor": "Sin donante",
+    "register": {
+      "title": "Registrar un objeto",
+      "intro": "Para objetos que ya tienes en la mano porque te los han dado en persona. Queda disponible en el catálogo al momento.",
+      "noCourses": "No hay cursos en los que puedas registrar objetos.",
+      "submit": "Registrar el objeto",
+      "donorHint": "Si eliges a un alumno, cuenta para su promoción y le aparece en «Mis cosas». Si no se sabe o lo da el centro, elige «Sin donante».",
+      "noDonor": "Sin donante (no se sabe o lo da el centro)",
+      "errors": {
+        "donor": "Elige quién lo ha donado, o «Sin donante»."
+      },
+      "course": "Curso"
     }
   }
 }

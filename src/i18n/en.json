@@ -205,7 +205,8 @@
     "ALREADY_REQUESTED": "You had already requested this item.",
     "REQUEST_NOT_FOUND": "That request is no longer pending. Reload the page.",
     "SKIP_REASON_REQUIRED": "To hand it to someone before the first person in the queue, write the reason.",
-    "INVALID_DUE_DATE": "The return date is not valid: it must be after today."
+    "INVALID_DUE_DATE": "The return date is not valid: it must be after today.",
+    "INVALID_DONOR": "That student is not enrolled in the chosen course."
   },
   "theme": {
     "label": "Theme",
@@ -944,7 +945,8 @@
       "catalog": "Catalogue",
       "mine": "My things",
       "propose": "Donate an item",
-      "management": "Management"
+      "management": "Management",
+      "register": "Register item"
     },
     "photoAlt": "Photo {{n}} of {{total}}: {{name}}",
     "promotion": "Donated by {{course}}, class of {{year}}",
@@ -980,7 +982,8 @@
       "lent": "Lent",
       "given": "Given",
       "returned": "Returned",
-      "retired": "Retired"
+      "retired": "Retired",
+      "registered": "Registered by a manager"
     },
     "fields": {
       "name": "Item name",
@@ -1068,7 +1071,9 @@
       "historyBy": "by {{name}}, on {{date}}",
       "withdraw": "Withdraw the proposal",
       "withdrawTitle": "Withdraw the proposal?",
-      "withdrawBody": "The photos will be deleted and the item won't reach the catalogue. If you change your mind, you'll have to propose it again."
+      "withdrawBody": "The photos will be deleted and the item won't reach the catalogue. If you change your mind, you'll have to propose it again.",
+      "registeredTitle": "Item registered",
+      "registeredBody": "It is now available in the catalogue."
     },
     "manage": {
       "title": "Manage",
@@ -1213,6 +1218,20 @@
       "overdueLoans": "Overdue",
       "savings": "Estimated savings",
       "savingsHint": "Savings add up the approximate value of each item every time it is handed over."
+    },
+    "noPromotion": "Donated to the school",
+    "noDonor": "No donor",
+    "register": {
+      "title": "Register an item",
+      "intro": "For items you already have because someone handed them to you in person. It becomes available in the catalogue straight away.",
+      "noCourses": "There are no courses where you can register items.",
+      "submit": "Register the item",
+      "donorHint": "If you choose a student, it counts for their class and shows up in “My things”. If you don’t know or the school gives it, choose “No donor”.",
+      "noDonor": "No donor (unknown or given by the school)",
+      "errors": {
+        "donor": "Choose who donated it, or “No donor”."
+      },
+      "course": "Course"
     }
   }
 }

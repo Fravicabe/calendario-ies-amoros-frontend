@@ -2680,7 +2680,10 @@
             "description": "Cursos de este año con una asignatura del mismo nombre."
           },
           "promotion": {
-            "type": "object",
+            "type": [
+              "object",
+              "null"
+            ],
             "properties": {
               "courseName": {
                 "type": "string"
@@ -2692,7 +2695,8 @@
             "required": [
               "courseName",
               "academicYear"
-            ]
+            ],
+            "description": "`null` si lo registró quien gestiona sin donante."
           },
           "status": {
             "type": "string",
@@ -2731,7 +2735,10 @@
             "type": "string"
           },
           "donor": {
-            "type": "object",
+            "type": [
+              "object",
+              "null"
+            ],
             "properties": {
               "id": {
                 "type": "string"
@@ -2763,6 +2770,7 @@
                   "type": "string",
                   "enum": [
                     "proposed",
+                    "registered",
                     "edited",
                     "approved",
                     "rejected",
@@ -2881,6 +2889,167 @@
           "noPeopleDeclared"
         ],
         "additionalProperties": false
+      },
+      "RegisterLegacyItemRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "loan",
+              "gift"
+            ],
+            "description": "`loan`: préstamo hasta final de curso. `gift`: donación definitiva."
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "new",
+              "good",
+              "used",
+              "worn"
+            ],
+            "description": "Estado de conservación: nuevo, bueno, usado o desgastado."
+          },
+          "subjectId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$/i",
+            "example": "665f1c2a9b1e8a0012345678"
+          },
+          "courseId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$/i",
+            "example": "665f1c2a9b1e8a0012345678",
+            "description": "Curso en el que se imparte la asignatura (y del donante, si lo hay)."
+          },
+          "donorId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{24}$/i",
+            "default": null,
+            "example": "665f1c2a9b1e8a0012345678",
+            "description": "Alumno del curso que lo ha donado. `null` si no se sabe o lo da el centro: entonces no hay promoción ni cuenta para el ranking."
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Biblioteca"
+          },
+          "estimatedValueCents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "Valor aproximado en céntimos, para el ahorro estimado (RF-L04)."
+          },
+          "noPeopleDeclared": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Quien lo registra declara que en las fotos no salen personas."
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "condition",
+          "subjectId",
+          "courseId",
+          "location",
+          "noPeopleDeclared"
+        ],
+        "additionalProperties": false,
+        "description": "Quien gestiona registra un objeto que ya tiene: queda disponible al momento."
+      },
+      "LegacyRegisterCourses": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "academicYear": {
+                  "type": "string"
+                },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "academicYear",
+                "subjects"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "Cursos (y sus asignaturas) en los que puedo registrar objetos."
+      },
+      "LegacyCourseStudents": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "description": "Alumnado del curso, para elegir donante."
       },
       "UpdateLegacyItemRequest": {
         "type": "object",
@@ -7844,6 +8013,174 @@
           },
           "409": {
             "description": "Conflicto con el estado actual.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/legacy/items/register": {
+      "post": {
+        "tags": [
+          "Legado"
+        ],
+        "summary": "Registra un objeto entregado en persona (quien gestiona)",
+        "description": "Queda `available` al momento, con su ubicación. `donorId` es un alumno del curso o `null` (sin promoción ni ranking). Errores: `INVALID_SUBJECT`, `INVALID_DONOR`.",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterLegacyItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Objeto registrado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/legacy/register/courses": {
+      "get": {
+        "tags": [
+          "Legado"
+        ],
+        "summary": "Cursos y asignaturas en los que puedo registrar objetos",
+        "description": "Administración, jefatura y responsables de Legado: todos los cursos activos. Tutoría: sus cursos.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cursos con sus asignaturas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRegisterCourses"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/legacy/register/courses/{id}/students": {
+      "get": {
+        "tags": [
+          "Legado"
+        ],
+        "summary": "Alumnado de un curso, para elegir donante",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alumnado (id y nombre).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyCourseStudents"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`).",
             "content": {
               "application/json": {
                 "schema": {

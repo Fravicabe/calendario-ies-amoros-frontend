@@ -213,6 +213,78 @@ describe('Legado: donar un objeto', () => {
   });
 });
 
+describe('Legado: registrar un objeto entregado en persona', () => {
+  it('la tutoría lo registra sin donante y queda disponible al momento', async () => {
+    const user = userEvent.setup();
+    const { calls } = mockLegacyApi([]);
+    signInAs(fakeTeacher, [{ ...fakeCourse, roles: ['tutor'] }]);
+    const { container } = renderApp('/legado/nuevo');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Registrar un objeto' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Registrar objeto' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await user.click(await screen.findByRole('button', { name: 'Registrar el objeto' }));
+    expect(screen.getByLabelText(/Lo donó/)).toHaveAccessibleDescription(
+      /Elige quién lo ha donado/,
+    );
+    expect(screen.getByLabelText(/Dónde está/)).toBeInvalid();
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
+    await expectNoA11yViolations(container);
+
+    await user.type(screen.getByLabelText(/Nombre del objeto/), 'Calculadora científica');
+    await user.selectOptions(screen.getByLabelText(/Asignatura/), 'IPE II');
+    await user.selectOptions(
+      screen.getByLabelText(/Lo donó/),
+      'Sin donante (no se sabe o lo da el centro)',
+    );
+    await user.type(screen.getByLabelText(/Dónde está/), 'Departamento de informática');
+    await user.type(screen.getByLabelText(/Valor aproximado/), '12,50');
+    await user.click(screen.getByRole('checkbox', { name: /no sale ninguna persona/ }));
+    await user.click(screen.getByRole('button', { name: 'Registrar el objeto' }));
+
+    expect(await screen.findByText('Objeto registrado')).toBeInTheDocument();
+    expect(screen.getByText('Donado al centro')).toBeInTheDocument();
+    expect(screen.getByText('Sin donante')).toBeInTheDocument();
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+      name: 'Calculadora científica',
+      description: '',
+      kind: 'loan',
+      condition: 'good',
+      courseId: fakeCourse.id,
+      subjectId: LEGACY_SUBJECT.id,
+      noPeopleDeclared: true,
+      donorId: null,
+      location: 'Departamento de informática',
+      estimatedValueCents: 1250,
+    });
+  });
+
+  it('a nombre de un alumno del curso', async () => {
+    const user = userEvent.setup();
+    const { calls } = mockLegacyApi([]);
+    signInAs(fakeAdmin, []);
+    renderApp('/legado/nuevo');
+
+    await user.type(await screen.findByLabelText(/Nombre del objeto/), 'Libro de IPE II');
+    await user.selectOptions(screen.getByLabelText(/^Curso/), fakeCourse.name);
+    await user.selectOptions(screen.getByLabelText(/Asignatura/), 'IPE II');
+    await user.selectOptions(await screen.findByLabelText(/Lo donó/), LEGACY_STUDENT_2.name);
+    await user.type(screen.getByLabelText(/Dónde está/), 'Biblioteca');
+    await user.click(screen.getByRole('checkbox', { name: /no sale ninguna persona/ }));
+    await user.click(screen.getByRole('button', { name: 'Registrar el objeto' }));
+
+    expect(await screen.findByText('Objeto registrado')).toBeInTheDocument();
+    expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+      donorId: LEGACY_STUDENT_2.id,
+      location: 'Biblioteca',
+    });
+  });
+});
+
 describe('Legado: detalle y gestión', () => {
   it('quien gestiona recibe y aprueba con la ubicación y el valor', async () => {
     const user = userEvent.setup();

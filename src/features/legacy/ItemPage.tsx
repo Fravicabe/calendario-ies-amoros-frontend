@@ -73,8 +73,16 @@ function ItemDetail({ item }: { item: LegacyItem }) {
       <h1>{item.name}</h1>
       <LegacyNav />
       {proposed && (
-        <Notice tone="success" title={t('legacy.item.proposedTitle')} live="polite">
-          <p>{t('legacy.item.proposedBody')}</p>
+        <Notice
+          tone="success"
+          title={t(
+            proposed.registered ? 'legacy.item.registeredTitle' : 'legacy.item.proposedTitle',
+          )}
+          live="polite"
+        >
+          <p>
+            {t(proposed.registered ? 'legacy.item.registeredBody' : 'legacy.item.proposedBody')}
+          </p>
           {proposed.failedPhotos > 0 && (
             <p>{t('legacy.item.failedPhotos', { count: proposed.failedPhotos })}</p>
           )}
@@ -94,10 +102,12 @@ function ItemDetail({ item }: { item: LegacyItem }) {
         <dd>{t(`legacy.conditions.${item.condition}`)}</dd>
         <dt>{t('legacy.fields.promotion')}</dt>
         <dd>
-          {t('legacy.promotion', {
-            course: item.promotion.courseName,
-            year: item.promotion.academicYear,
-          })}
+          {item.promotion
+            ? t('legacy.promotion', {
+                course: item.promotion.courseName,
+                year: item.promotion.academicYear,
+              })
+            : t('legacy.noPromotion')}
         </dd>
         {item.relatedCourses.length > 0 && (
           <>
@@ -117,10 +127,10 @@ function ItemDetail({ item }: { item: LegacyItem }) {
             <dd className="legacy-data__text">{item.description}</dd>
           </>
         )}
-        {item.donor && (
+        {item.donor !== undefined && (
           <>
             <dt>{t('legacy.fields.donor')}</dt>
-            <dd>{item.donor.name}</dd>
+            <dd>{item.donor?.name ?? t('legacy.noDonor')}</dd>
           </>
         )}
         {typeof item.estimatedValueCents === 'number' && (

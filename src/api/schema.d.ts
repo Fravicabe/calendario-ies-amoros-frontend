@@ -4023,6 +4023,189 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/legacy/items/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registra un objeto entregado en persona (quien gestiona)
+         * @description Queda `available` al momento, con su ubicación. `donorId` es un alumno del curso o `null` (sin promoción ni ranking). Errores: `INVALID_SUBJECT`, `INVALID_DONOR`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RegisterLegacyItemRequest"];
+                };
+            };
+            responses: {
+                /** @description Objeto registrado. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyItem"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/register/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cursos y asignaturas en los que puedo registrar objetos
+         * @description Administración, jefatura y responsables de Legado: todos los cursos activos. Tutoría: sus cursos.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cursos con sus asignaturas. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyRegisterCourses"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/register/courses/{id}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Alumnado de un curso, para elegir donante */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Alumnado (id y nombre). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyCourseStudents"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/legacy/items/{id}": {
         parameters: {
             query?: never;
@@ -6298,10 +6481,11 @@ export interface components {
                 id: string;
                 name: string;
             }[];
+            /** @description `null` si lo registró quien gestiona sin donante. */
             promotion: {
                 courseName: string;
                 academicYear: string;
-            };
+            } | null;
             /** @enum {string} */
             status: "proposed" | "available" | "lent" | "given" | "rejected" | "retired" | "withdrawn";
             location: string | null;
@@ -6314,12 +6498,12 @@ export interface components {
             donor?: {
                 id: string;
                 name: string;
-            };
+            } | null;
             estimatedValueCents?: number | null;
             history?: {
                 at: string;
                 /** @enum {string} */
-                action: "proposed" | "edited" | "approved" | "rejected" | "withdrawn" | "lent" | "given" | "returned" | "retired";
+                action: "proposed" | "registered" | "edited" | "approved" | "rejected" | "withdrawn" | "lent" | "given" | "returned" | "retired";
                 by: {
                     id: string;
                     name: string;
@@ -6353,6 +6537,63 @@ export interface components {
              * @enum {boolean}
              */
             noPeopleDeclared: true;
+        };
+        /** @description Quien gestiona registra un objeto que ya tiene: queda disponible al momento. */
+        RegisterLegacyItemRequest: {
+            name: string;
+            /** @default  */
+            description: string;
+            /**
+             * @description `loan`: préstamo hasta final de curso. `gift`: donación definitiva.
+             * @enum {string}
+             */
+            kind: "loan" | "gift";
+            /**
+             * @description Estado de conservación: nuevo, bueno, usado o desgastado.
+             * @enum {string}
+             */
+            condition: "new" | "good" | "used" | "worn";
+            /** @example 665f1c2a9b1e8a0012345678 */
+            subjectId: string;
+            /**
+             * @description Curso en el que se imparte la asignatura (y del donante, si lo hay).
+             * @example 665f1c2a9b1e8a0012345678
+             */
+            courseId: string;
+            /**
+             * @description Alumno del curso que lo ha donado. `null` si no se sabe o lo da el centro: entonces no hay promoción ni cuenta para el ranking.
+             * @default null
+             * @example 665f1c2a9b1e8a0012345678
+             */
+            donorId: string | null;
+            /** @example Biblioteca */
+            location: string;
+            /** @description Valor aproximado en céntimos, para el ahorro estimado (RF-L04). */
+            estimatedValueCents?: number;
+            /**
+             * @description Quien lo registra declara que en las fotos no salen personas.
+             * @enum {boolean}
+             */
+            noPeopleDeclared: true;
+        };
+        /** @description Cursos (y sus asignaturas) en los que puedo registrar objetos. */
+        LegacyRegisterCourses: {
+            items: {
+                id: string;
+                name: string;
+                academicYear: string;
+                subjects: {
+                    id: string;
+                    name: string;
+                }[];
+            }[];
+        };
+        /** @description Alumnado del curso, para elegir donante. */
+        LegacyCourseStudents: {
+            items: {
+                id: string;
+                name: string;
+            }[];
         };
         /** @description `location` y `estimatedValueCents` solo los cambia quien gestiona. */
         UpdateLegacyItemRequest: {
