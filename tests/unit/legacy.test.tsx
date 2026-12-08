@@ -6,7 +6,15 @@ import { expectNoA11yViolations } from '../helpers/axe';
 import { renderApp, signInAs } from '../helpers/render-app';
 import { mockAdminApi } from '../mocks/admin-api';
 import { fakeAdmin, fakeCourse, fakeStudent, fakeTeacher } from '../mocks/data';
-import { fakeItem, LEGACY_SUBJECT, mockLegacyApi } from '../mocks/legacy-api';
+import {
+  fakeItem,
+  fakeLoan,
+  fakeMe,
+  fakeRequest,
+  LEGACY_STUDENT_2,
+  LEGACY_SUBJECT,
+  mockLegacyApi,
+} from '../mocks/legacy-api';
 import { server } from '../mocks/server';
 import type * as ResizeModule from '../../src/features/legacy/resize-image';
 
@@ -322,17 +330,13 @@ describe('Legado: detalle y gestión', () => {
     ).toBeInTheDocument();
   });
 
-  it('«Mis cosas» lista lo que he donado', async () => {
-    const { calls } = mockLegacyApi([
-      fakeItem({ mine: true, status: 'proposed', name: 'Mi libro' }),
-      fakeItem({ id: '665f0000000000000000e002', name: 'De otra persona' }),
-    ]);
+  it('un objeto que nadie puede ver a medias: sin sesión de gestión no hay panel', async () => {
+    mockLegacyApi([fakeItem({ status: 'lent' })]);
     signInAs(fakeStudent, [fakeCourse]);
-    const { container } = renderApp('/legado/mis-cosas');
-    expect(await screen.findByRole('heading', { level: 3, name: 'Mi libro' })).toBeInTheDocument();
-    expect(screen.queryByText('De otra persona')).not.toBeInTheDocument();
-    expect(calls[0]?.search).toContain('mine=true');
-    await expectNoA11yViolations(container);
+    renderApp('/legado/665f0000000000000000e001');
+    expect(await screen.findByText('Prestado', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Gestionar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Pedirlo' })).not.toBeInTheDocument();
   });
 });
 
@@ -352,5 +356,209 @@ describe('Legado: responsables en Profesorado', () => {
     expect(api.requests.some((r) => r.method === 'PUT' && r.path.endsWith('/legacy-manager'))).toBe(
       true,
     );
+  });
+});
+
+describe('Legado: pedir', () => {
+  it('pide un objeto con un motivo, ve su puesto en la cola y puede cancelar', async () => {
+    const user = userEvent.setup();
+    const { calls } = mockLegacyApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/legado/665f0000000000000000e001');
+
+    const submit = await screen.findByRole('button', { name: 'Pedir' });
+    expect(screen.getByText(/tendrás que devolverlo al acabar el curso/)).toBeInTheDocument();
+    await user.click(submit);
+    expect(screen.getByLabelText(/¿Para qué lo necesitas\?/)).toHaveAccessibleDescription(
+      /Escribe para qué lo necesitas/,
+    );
+    await expectNoA11yViolations(container);
+    await user.type(screen.getByLabelText(/¿Para qué lo necesitas\?/), 'No tengo el libro');
+    await user.click(submit);
+
+    expect(await screen.findByText('Puesto en la cola: 2')).toBeInTheDocument();
+    expect(calls.find((c) => c.path.endsWith('/requests'))?.body).toEqual({
+      reason: 'No tengo el libro',
+    });
+    await user.click(screen.getByRole('button', { name: 'Cancelar la petición' }));
+    expect(await screen.findByRole('button', { name: 'Pedir' })).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'DELETE' && c.path.startsWith('/legacy/requests/'))).toBe(
+      true,
+    );
+  });
+
+  it('con un préstamo vencido no deja pedir y explica por qué', async () => {
+    mockLegacyApi([fakeItem()], { me: fakeMe({ overdue: true }) });
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/legado/665f0000000000000000e001');
+    expect(await screen.findByText(/Tienes un préstamo vencido/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pedir' })).not.toBeInTheDocument();
+  });
+
+  it('con el máximo de préstamos no deja pedir otro préstamo', async () => {
+    mockLegacyApi([fakeItem()], { me: fakeMe({ activeLoans: 3 }) });
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/legado/665f0000000000000000e001');
+    expect(await screen.findByText(/Ya tienes 3 préstamos a la vez/)).toBeInTheDocument();
+  });
+
+  it('«Mis cosas»: peticiones con su puesto, préstamos y lo donado', async () => {
+    const user = userEvent.setup();
+    const { calls } = mockLegacyApi([], {
+      me: fakeMe({
+        requests: [fakeRequest({ position: 3 })],
+        pendingRequests: 1,
+        loans: [
+          fakeLoan({
+            item: { id: '665f0000000000000000e005', name: 'Diccionario', kind: 'loan' },
+            dueDate: '2026-11-30',
+            overdue: true,
+          }),
+        ],
+        activeLoans: 1,
+        overdue: true,
+        items: [fakeItem({ mine: true, status: 'proposed', name: 'Mi calculadora' })],
+      }),
+    });
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/legado/mis-cosas');
+
+    const requests = await screen.findByRole('list', { name: 'Lo que he pedido' });
+    expect(within(requests).getByText('Puesto en la cola: 3')).toBeInTheDocument();
+    const loans = screen.getByRole('list', { name: 'Lo que me han dejado' });
+    expect(
+      within(loans).getByText('Devolver antes del 30 de noviembre de 2026'),
+    ).toBeInTheDocument();
+    expect(within(loans).getByText('Vencido')).toBeInTheDocument();
+    expect(screen.getByText('Tienes algo pendiente de devolver')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Préstamos: 1 de 3\. Peticiones pendientes: 1 de 3\./),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Mi calculadora' })).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+
+    await user.click(
+      within(requests).getByRole('button', { name: 'Cancelar la petición Libro de IPE II' }),
+    );
+    expect(await screen.findByText('No tienes peticiones pendientes. Mira el')).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(true);
+  });
+});
+
+describe('Legado: entregar y recoger', () => {
+  it('entrega a otra persona de la cola solo con motivo, y con fecha de devolución', async () => {
+    const user = userEvent.setup();
+    const item = fakeItem({ canManage: true });
+    const { calls } = mockLegacyApi([item], {
+      queue: [
+        fakeRequest({ student: { id: fakeStudent.id, name: fakeStudent.name }, activeLoans: 0 }),
+        fakeRequest({
+          id: '665f0000000000000000d002',
+          student: LEGACY_STUDENT_2,
+          activeLoans: 1,
+          position: 2,
+        }),
+      ],
+    });
+    signInAs(fakeTeacher, [{ ...fakeCourse, roles: ['tutor'] }]);
+    const { container } = renderApp(`/legado/${item.id}`);
+
+    const form = within(await screen.findByRole('form', { name: 'Entregar' }));
+    expect(await form.findByRole('radio', { name: /1\. Alumna de Prueba/ })).toBeChecked();
+    await expectNoA11yViolations(container);
+    await user.click(form.getByRole('radio', { name: /2\. Alumno Dos Prueba/ }));
+    await user.click(form.getByRole('button', { name: 'Prestar' }));
+    expect(form.getByLabelText(/Motivo para saltarte la cola/)).toHaveAccessibleDescription(
+      /Escribe por qué/,
+    );
+    await user.type(form.getByLabelText(/Motivo para saltarte la cola/), 'Repite curso');
+    await user.type(form.getByLabelText('Fecha de devolución'), '2027-06-15');
+    await user.click(form.getByRole('button', { name: 'Prestar' }));
+
+    expect(await screen.findByText('Prestado', { selector: 'p' })).toBeInTheDocument();
+    expect(calls.find((c) => c.path.endsWith('/handover'))?.body).toEqual({
+      requestId: '665f0000000000000000d002',
+      dueDate: '2027-06-15',
+      skipReason: 'Repite curso',
+    });
+  });
+
+  it('recoge un préstamo deteriorado', async () => {
+    const user = userEvent.setup();
+    const item = fakeItem({ canManage: true, status: 'lent' });
+    const { calls } = mockLegacyApi([item], {
+      loans: [fakeLoan({ student: LEGACY_STUDENT_2, overdue: true })],
+    });
+    signInAs(fakeAdmin);
+    renderApp(`/legado/${item.id}`);
+
+    const form = within(await screen.findByRole('form', { name: 'Recoger' }));
+    expect(
+      await form.findByText(/Prestado a Alumno Dos Prueba hasta el 30 de junio de 2027/),
+    ).toBeInTheDocument();
+    expect(form.getByText('Este préstamo está vencido.')).toBeInTheDocument();
+    await user.click(form.getByRole('radio', { name: /Deteriorado/ }));
+    await user.type(form.getByLabelText('Nota (opcional)'), 'Tapa rota');
+    await user.click(form.getByRole('button', { name: 'Recoger' }));
+    expect(await screen.findByText('Retirado', { selector: 'p' })).toBeInTheDocument();
+    expect(calls.find((c) => c.path.endsWith('/return'))?.body).toEqual({
+      condition: 'damaged',
+      note: 'Tapa rota',
+    });
+  });
+});
+
+describe('Legado: gestión', () => {
+  it('lista lo pendiente que me toca, los vencidos y los préstamos en plazo', async () => {
+    const user = userEvent.setup();
+    mockLegacyApi(
+      [
+        fakeItem({
+          id: '665f0000000000000000e010',
+          name: 'Apuntes',
+          status: 'proposed',
+          canManage: true,
+        }),
+        fakeItem({ id: '665f0000000000000000e011', name: 'De otro curso', status: 'proposed' }),
+      ],
+      {
+        loans: [
+          fakeLoan({ student: LEGACY_STUDENT_2, overdue: true }),
+          fakeLoan({
+            id: '665f0000000000000000a902',
+            item: { id: '665f0000000000000000e012', name: 'Regla', kind: 'loan' },
+            student: { id: fakeStudent.id, name: fakeStudent.name },
+          }),
+        ],
+      },
+    );
+    signInAs(fakeTeacher, [{ ...fakeCourse, roles: ['tutor'] }]);
+    const { container } = renderApp('/legado/gestion');
+
+    expect(
+      await screen.findByRole('heading', { name: '1 pendiente de aprobar' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Apuntes' })).toBeInTheDocument();
+    expect(screen.queryByText('De otro curso')).not.toBeInTheDocument();
+    const overdue = await screen.findByRole('list', { name: 'Préstamos vencidos' });
+    expect(within(overdue).getByRole('link', { name: 'Alumno Dos Prueba' })).toBeInTheDocument();
+    const onTime = screen.getByRole('list', { name: 'Préstamos en plazo' });
+    expect(within(onTime).getByRole('link', { name: 'Regla' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Gestión' })).toHaveAttribute('aria-current', 'page');
+    await expectNoA11yViolations(container);
+
+    await user.click(within(overdue).getByRole('link', { name: 'Alumno Dos Prueba' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Historial de Alumno Dos Prueba' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Peticiones' })).toHaveTextContent('Entregado');
+  });
+
+  it('el alumnado no ve la pestaña de gestión', async () => {
+    mockLegacyApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/legado');
+    await screen.findByRole('link', { name: 'Libro de IPE II' });
+    expect(screen.queryByRole('link', { name: 'Gestión' })).not.toBeInTheDocument();
   });
 });

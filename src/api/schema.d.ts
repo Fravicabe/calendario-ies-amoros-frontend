@@ -4731,6 +4731,561 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/legacy/items/{id}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cola de espera de un objeto (quien lo gestiona)
+         * @description Primero quien no tiene préstamos activos; dentro de cada grupo, por orden.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Peticiones pendientes en orden. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["LegacyRequest"][];
+                        };
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Pide un objeto disponible (alumnado, L3)
+         * @description Errores (409): `INVALID_STATUS`, `OWN_ITEM`, `OVERDUE_LOAN`, `LOAN_LIMIT` (solo préstamos), `REQUEST_LIMIT` (3 pendientes), `ALREADY_REQUESTED`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RequestLegacyItemRequest"];
+                };
+            };
+            responses: {
+                /** @description Petición creada, con su puesto en la cola. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyRequest"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancela una petición pendiente propia */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cancelada. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/items/{id}/handover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Entrega el objeto a una petición (L4)
+         * @description Préstamo hasta `dueDate` (por defecto, 30 de junio) o donación definitiva según el tipo. Errores: `REQUEST_NOT_FOUND` (404), `SKIP_REASON_REQUIRED`, `INVALID_DUE_DATE` (400), `INVALID_STATUS`, `OVERDUE_LOAN`, `LOAN_LIMIT` (409).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["HandoverLegacyItemRequest"];
+                };
+            };
+            responses: {
+                /** @description Entrega registrada. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyLoan"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/loans/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recoge un préstamo (L4)
+         * @description En buen estado vuelve al catálogo; deteriorado, se retira.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReturnLegacyLoanRequest"];
+                };
+            };
+            responses: {
+                /** @description Devolución registrada. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyLoan"];
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflicto con el estado actual. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/loans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Préstamos activos o vencidos de todo el centro */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "active" | "overdue";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Préstamos (máximo 500). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["LegacyLoan"][];
+                        };
+                    };
+                };
+                /** @description Datos no válidos (`VALIDATION_ERROR` u otro código concreto). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lo mío en Legado: propuestas, peticiones y préstamos */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Mi situación. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyMe"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legacy/students/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Historial de un alumno en Legado (profesorado, RF-L03) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Donados, peticiones y préstamos. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LegacyStudentHistory"];
+                    };
+                };
+                /** @description Sin sesión o credenciales incorrectas. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No existe o no tienes acceso. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cron/invitations": {
         parameters: {
             query?: never;
@@ -5662,6 +6217,105 @@ export interface components {
         };
         LegacyReasonRequest: {
             reason: string;
+        };
+        LegacyRequest: {
+            id: string;
+            item: {
+                id: string;
+                name: string;
+                /**
+                 * @description `loan`: préstamo hasta final de curso. `gift`: donación definitiva.
+                 * @enum {string}
+                 */
+                kind: "loan" | "gift";
+            };
+            /** @enum {string} */
+            status: "pending" | "fulfilled" | "cancelled" | "closed";
+            reason: string;
+            createdAt: string;
+            /** @description Puesto en la cola (1 = la siguiente). Solo si está pendiente. */
+            position: number | null;
+            /** @description Préstamos activos de quien pide (solo para quien gestiona). */
+            activeLoans?: number;
+            student?: {
+                id: string;
+                name: string;
+            };
+        };
+        RequestLegacyItemRequest: {
+            /** @example No tengo el libro y empiezo 2º DAW */
+            reason: string;
+        };
+        LegacyLoan: {
+            id: string;
+            item: {
+                id: string;
+                name: string;
+                /**
+                 * @description `loan`: préstamo hasta final de curso. `gift`: donación definitiva.
+                 * @enum {string}
+                 */
+                kind: "loan" | "gift";
+            };
+            /**
+             * @description `loan`: préstamo hasta final de curso. `gift`: donación definitiva.
+             * @enum {string}
+             */
+            kind: "loan" | "gift";
+            handedAt: string;
+            dueDate: string | null;
+            overdue: boolean;
+            returnedAt: string | null;
+            /** @enum {string|null} */
+            returnCondition: "ok" | "damaged" | null;
+            note: string | null;
+            student?: {
+                id: string;
+                name: string;
+            };
+            handedBy?: {
+                id: string;
+                name: string;
+            };
+        };
+        HandoverLegacyItemRequest: {
+            /** @example 665f1c2a9b1e8a0012345678 */
+            requestId: string;
+            /** @description Solo préstamos. Por defecto, el 30 de junio del curso académico. */
+            dueDate?: string;
+            /** @description Obligatorio si la petición no es la primera de la cola. */
+            skipReason?: string;
+        };
+        ReturnLegacyLoanRequest: {
+            /**
+             * @description `ok`: vuelve al catálogo. `damaged`: se retira.
+             * @enum {string}
+             */
+            condition: "ok" | "damaged";
+            note?: string;
+        };
+        LegacyMe: {
+            /** @description Lo que he propuesto. */
+            items: components["schemas"]["LegacyItem"][];
+            /** @description Mis peticiones pendientes. */
+            requests: components["schemas"]["LegacyRequest"][];
+            /** @description Lo que he recibido. */
+            loans: components["schemas"]["LegacyLoan"][];
+            activeLoans: number;
+            maxActiveLoans: number;
+            pendingRequests: number;
+            maxPendingRequests: number;
+            /** @description Tengo un préstamo vencido: no puedo pedir. */
+            overdue: boolean;
+        };
+        LegacyStudentHistory: {
+            student: {
+                id: string;
+                name: string;
+            };
+            items: components["schemas"]["LegacyItem"][];
+            requests: components["schemas"]["LegacyRequest"][];
+            loans: components["schemas"]["LegacyLoan"][];
         };
         CronInvitationsReport: {
             /** @description Invitaciones fallidas que se intentaron. */

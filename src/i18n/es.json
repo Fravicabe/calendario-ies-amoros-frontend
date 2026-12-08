@@ -197,7 +197,15 @@
     "PHOTO_LIMIT": "Este objeto ya tiene 3 fotos. Quita una para añadir otra.",
     "PAYLOAD_TOO_LARGE": "La foto pesa demasiado (máximo 1 MB).",
     "PROPOSAL_LIMIT": "Ya tienes 5 propuestas pendientes. Espera a que las revisen antes de proponer otra.",
-    "INVALID_STATUS": "El objeto ha cambiado de estado mientras tanto. Recarga la página."
+    "INVALID_STATUS": "El objeto ha cambiado de estado mientras tanto. Recarga la página.",
+    "OWN_ITEM": "No puedes pedir algo que has donado tú.",
+    "OVERDUE_LOAN": "Tienes un préstamo de Legado vencido. Devuélvelo para poder pedir más.",
+    "LOAN_LIMIT": "Ya tienes el máximo de préstamos de Legado a la vez.",
+    "REQUEST_LIMIT": "Ya tienes 3 peticiones pendientes. Cancela alguna para pedir otra cosa.",
+    "ALREADY_REQUESTED": "Ya habías pedido este objeto.",
+    "REQUEST_NOT_FOUND": "Esa petición ya no está pendiente. Recarga la página.",
+    "SKIP_REASON_REQUIRED": "Para entregarlo a otra persona antes que a la primera de la cola, escribe el motivo.",
+    "INVALID_DUE_DATE": "La fecha de devolución no es válida: tiene que ser posterior a hoy."
   },
   "theme": {
     "label": "Tema",
@@ -935,7 +943,8 @@
       "label": "Legado",
       "catalog": "Catálogo",
       "mine": "Mis cosas",
-      "propose": "Donar un objeto"
+      "propose": "Donar un objeto",
+      "management": "Gestión"
     },
     "photoAlt": "Foto {{n}} de {{total}}: {{name}}",
     "promotion": "Donado por {{course}}, promoción {{year}}",
@@ -1006,7 +1015,13 @@
     "mine": {
       "title": "Mis cosas",
       "proposals": "Lo que he donado",
-      "empty": "Todavía no has donado nada."
+      "empty": "Todavía no has donado nada.",
+      "requests": "Lo que he pedido",
+      "loans": "Lo que me han dejado",
+      "noRequests": "No tienes peticiones pendientes. Mira el",
+      "noLoans": "Todavía no te han dejado nada.",
+      "overdueTitle": "Tienes algo pendiente de devolver",
+      "limits": "Préstamos: {{loans}} de {{maxLoans}}. Peticiones pendientes: {{requests}} de {{maxRequests}}."
     },
     "propose": {
       "title": "Donar un objeto",
@@ -1078,6 +1093,100 @@
         "value": "Escribe un importe en euros, por ejemplo 12,50.",
         "reason": "Escribe el motivo."
       }
+    },
+    "requestStatuses": {
+      "pending": "Pendiente",
+      "fulfilled": "Entregado",
+      "cancelled": "Cancelada",
+      "closed": "Cerrada: el objeto ya no está disponible"
+    },
+    "request": {
+      "title": "Pedirlo",
+      "loanHint": "Es un préstamo: tendrás que devolverlo al acabar el curso.",
+      "giftHint": "Es una donación: te lo quedas.",
+      "reason": "¿Para qué lo necesitas?",
+      "reasonHint": "Lo leerá quien gestiona Legado. Por ejemplo: «Empiezo 2º DAW y no tengo el libro».",
+      "submit": "Pedir",
+      "done": "Lo has pedido. Te avisarán cuando puedas recogerlo.",
+      "position": "Puesto en la cola: {{position}}",
+      "cancel": "Cancelar la petición",
+      "errors": {
+        "reason": "Escribe para qué lo necesitas."
+      },
+      "blocked": {
+        "overdue": "Tienes un préstamo vencido. Devuélvelo para poder pedir más cosas.",
+        "requests": "Ya tienes {{max}} peticiones pendientes. Cancela alguna en «Mis cosas» para pedir otra.",
+        "loans": "Ya tienes {{max}} préstamos a la vez, el máximo. Devuelve alguno para pedir otro."
+      }
+    },
+    "handover": {
+      "title": "Entregar",
+      "empty": "Nadie lo ha pedido todavía.",
+      "queue": "¿A quién se lo entregas?",
+      "queueHint": "La cola pone primero a quien no tiene ningún préstamo.",
+      "entry": "{{position}}. {{name}}",
+      "entryHint_one": "{{count}} préstamo activo · lo pidió el {{date}}",
+      "entryHint_other": "{{count}} préstamos activos · lo pidió el {{date}}",
+      "skipReason": "Motivo para saltarte la cola",
+      "skipHint": "Queda guardado en el préstamo.",
+      "dueDate": "Fecha de devolución",
+      "dueHint": "Déjala vacía para el 30 de junio de este curso.",
+      "submitLoan": "Prestar",
+      "submitGift": "Entregar",
+      "lent": "Prestado. Hay que devolverlo antes del {{date}}.",
+      "given": "Entregado.",
+      "errors": {
+        "skip": "Escribe por qué no se lo das a la primera persona de la cola."
+      }
+    },
+    "return": {
+      "title": "Recoger",
+      "lentTo": "Prestado a {{name}} hasta el {{date}}.",
+      "history": "Ver su historial",
+      "overdue": "Este préstamo está vencido.",
+      "notFound": "No encontramos el préstamo activo de este objeto.",
+      "condition": "¿En qué estado vuelve?",
+      "conditions": {
+        "ok": "En buen estado",
+        "damaged": "Deteriorado"
+      },
+      "conditionHints": {
+        "ok": "Vuelve al catálogo para el siguiente.",
+        "damaged": "Se retira del catálogo."
+      },
+      "note": "Nota (opcional)",
+      "submit": "Recoger"
+    },
+    "loans": {
+      "due": "Devolver antes del {{date}}",
+      "returned": "Devuelto el {{date}}",
+      "given": "Te lo quedas desde el {{date}}",
+      "overdue": "Vencido",
+      "damaged": "Volvió deteriorado"
+    },
+    "management": {
+      "title": "Gestión de Legado",
+      "pending_one": "{{count}} pendiente de aprobar",
+      "pending_other": "{{count}} pendientes de aprobar",
+      "pendingLabel": "Pendientes de aprobar",
+      "noPending": "No hay nada pendiente de aprobar.",
+      "overdue_one": "{{count}} préstamo vencido",
+      "overdue_other": "{{count}} préstamos vencidos",
+      "overdueLabel": "Préstamos vencidos",
+      "noOverdue": "No hay préstamos vencidos.",
+      "active_one": "{{count}} préstamo en plazo",
+      "active_other": "{{count}} préstamos en plazo",
+      "activeLabel": "Préstamos en plazo",
+      "noActive": "No hay préstamos en plazo."
+    },
+    "history": {
+      "title": "Historial de {{name}}",
+      "back": "Volver a la gestión",
+      "notFound": "No encontramos a este alumno.",
+      "loans": "Préstamos y entregas",
+      "requests": "Peticiones",
+      "donated": "Donado",
+      "none": "Nada."
     }
   }
 }

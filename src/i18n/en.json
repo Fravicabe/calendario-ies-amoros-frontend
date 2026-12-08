@@ -197,7 +197,15 @@
     "PHOTO_LIMIT": "This item already has 3 photos. Remove one to add another.",
     "PAYLOAD_TOO_LARGE": "The photo is too large (1 MB maximum).",
     "PROPOSAL_LIMIT": "You already have 5 pending proposals. Wait until they are reviewed before proposing another.",
-    "INVALID_STATUS": "The item changed status in the meantime. Reload the page."
+    "INVALID_STATUS": "The item changed status in the meantime. Reload the page.",
+    "OWN_ITEM": "You can't request something you donated.",
+    "OVERDUE_LOAN": "You have an overdue Legacy loan. Return it to request more.",
+    "LOAN_LIMIT": "You already have the maximum number of Legacy loans at once.",
+    "REQUEST_LIMIT": "You already have 3 pending requests. Cancel one to request something else.",
+    "ALREADY_REQUESTED": "You had already requested this item.",
+    "REQUEST_NOT_FOUND": "That request is no longer pending. Reload the page.",
+    "SKIP_REASON_REQUIRED": "To hand it to someone before the first person in the queue, write the reason.",
+    "INVALID_DUE_DATE": "The return date is not valid: it must be after today."
   },
   "theme": {
     "label": "Theme",
@@ -935,7 +943,8 @@
       "label": "Legacy",
       "catalog": "Catalogue",
       "mine": "My things",
-      "propose": "Donate an item"
+      "propose": "Donate an item",
+      "management": "Management"
     },
     "photoAlt": "Photo {{n}} of {{total}}: {{name}}",
     "promotion": "Donated by {{course}}, class of {{year}}",
@@ -1006,7 +1015,13 @@
     "mine": {
       "title": "My things",
       "proposals": "What I have donated",
-      "empty": "You haven't donated anything yet."
+      "empty": "You haven't donated anything yet.",
+      "requests": "What I've requested",
+      "loans": "What I've been lent",
+      "noRequests": "You have no pending requests. Have a look at the",
+      "noLoans": "You haven't been lent anything yet.",
+      "overdueTitle": "You have something to return",
+      "limits": "Loans: {{loans}} of {{maxLoans}}. Pending requests: {{requests}} of {{maxRequests}}."
     },
     "propose": {
       "title": "Donate an item",
@@ -1078,6 +1093,100 @@
         "value": "Write an amount in euros, for example 12.50.",
         "reason": "Write the reason."
       }
+    },
+    "requestStatuses": {
+      "pending": "Pending",
+      "fulfilled": "Handed over",
+      "cancelled": "Cancelled",
+      "closed": "Closed: the item is no longer available"
+    },
+    "request": {
+      "title": "Request it",
+      "loanHint": "It's a loan: you'll have to return it at the end of the school year.",
+      "giftHint": "It's a gift: you keep it.",
+      "reason": "What do you need it for?",
+      "reasonHint": "Whoever manages Legacy will read it. For example: “I'm starting the 2nd year and don't have the book”.",
+      "submit": "Request",
+      "done": "You've requested it. You'll be told when you can pick it up.",
+      "position": "Place in the queue: {{position}}",
+      "cancel": "Cancel the request",
+      "errors": {
+        "reason": "Write what you need it for."
+      },
+      "blocked": {
+        "overdue": "You have an overdue loan. Return it to request more things.",
+        "requests": "You already have {{max}} pending requests. Cancel one in “My things” to request another.",
+        "loans": "You already have {{max}} loans at once, the maximum. Return one to request another."
+      }
+    },
+    "handover": {
+      "title": "Hand over",
+      "empty": "Nobody has requested it yet.",
+      "queue": "Who are you giving it to?",
+      "queueHint": "The queue puts people with no loans first.",
+      "entry": "{{position}}. {{name}}",
+      "entryHint_one": "{{count}} active loan · requested on {{date}}",
+      "entryHint_other": "{{count}} active loans · requested on {{date}}",
+      "skipReason": "Reason for skipping the queue",
+      "skipHint": "It is saved with the loan.",
+      "dueDate": "Return date",
+      "dueHint": "Leave it empty for 30 June of this school year.",
+      "submitLoan": "Lend",
+      "submitGift": "Hand over",
+      "lent": "Lent. It must be returned before {{date}}.",
+      "given": "Handed over.",
+      "errors": {
+        "skip": "Write why you're not giving it to the first person in the queue."
+      }
+    },
+    "return": {
+      "title": "Collect",
+      "lentTo": "Lent to {{name}} until {{date}}.",
+      "history": "See their history",
+      "overdue": "This loan is overdue.",
+      "notFound": "We can't find the active loan for this item.",
+      "condition": "What condition is it in?",
+      "conditions": {
+        "ok": "Good condition",
+        "damaged": "Damaged"
+      },
+      "conditionHints": {
+        "ok": "Goes back to the catalogue for the next person.",
+        "damaged": "Removed from the catalogue."
+      },
+      "note": "Note (optional)",
+      "submit": "Collect"
+    },
+    "loans": {
+      "due": "Return before {{date}}",
+      "returned": "Returned on {{date}}",
+      "given": "Yours to keep since {{date}}",
+      "overdue": "Overdue",
+      "damaged": "Came back damaged"
+    },
+    "management": {
+      "title": "Legacy management",
+      "pending_one": "{{count}} awaiting approval",
+      "pending_other": "{{count}} awaiting approval",
+      "pendingLabel": "Awaiting approval",
+      "noPending": "Nothing is awaiting approval.",
+      "overdue_one": "{{count}} overdue loan",
+      "overdue_other": "{{count}} overdue loans",
+      "overdueLabel": "Overdue loans",
+      "noOverdue": "No overdue loans.",
+      "active_one": "{{count}} loan on time",
+      "active_other": "{{count}} loans on time",
+      "activeLabel": "Loans on time",
+      "noActive": "No loans on time."
+    },
+    "history": {
+      "title": "{{name}}'s history",
+      "back": "Back to management",
+      "notFound": "We can't find this student.",
+      "loans": "Loans and handovers",
+      "requests": "Requests",
+      "donated": "Donated",
+      "none": "Nothing."
     }
   }
 }

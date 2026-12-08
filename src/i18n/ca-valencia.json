@@ -197,7 +197,15 @@
     "PHOTO_LIMIT": "Este objecte ja té 3 fotos. Lleva'n una per a afegir-ne una altra.",
     "PAYLOAD_TOO_LARGE": "La foto pesa massa (màxim 1 MB).",
     "PROPOSAL_LIMIT": "Ja tens 5 propostes pendents. Espera que les revisen abans de proposar-ne una altra.",
-    "INVALID_STATUS": "L'objecte ha canviat d'estat mentrestant. Torna a carregar la pàgina."
+    "INVALID_STATUS": "L'objecte ha canviat d'estat mentrestant. Torna a carregar la pàgina.",
+    "OWN_ITEM": "No pots demanar una cosa que has donat tu.",
+    "OVERDUE_LOAN": "Tens un préstec de Llegat vençut. Torna'l per a poder demanar-ne més.",
+    "LOAN_LIMIT": "Ja tens el màxim de préstecs de Llegat alhora.",
+    "REQUEST_LIMIT": "Ja tens 3 peticions pendents. Cancel·la'n alguna per a demanar una altra cosa.",
+    "ALREADY_REQUESTED": "Ja havies demanat este objecte.",
+    "REQUEST_NOT_FOUND": "Eixa petició ja no està pendent. Torna a carregar la pàgina.",
+    "SKIP_REASON_REQUIRED": "Per a lliurar-lo a una altra persona abans que a la primera de la cua, escriu el motiu.",
+    "INVALID_DUE_DATE": "La data de devolució no és vàlida: ha de ser posterior a hui."
   },
   "theme": {
     "label": "Tema",
@@ -935,7 +943,8 @@
       "label": "Llegat",
       "catalog": "Catàleg",
       "mine": "Les meues coses",
-      "propose": "Donar un objecte"
+      "propose": "Donar un objecte",
+      "management": "Gestió"
     },
     "photoAlt": "Foto {{n}} de {{total}}: {{name}}",
     "promotion": "Donat per {{course}}, promoció {{year}}",
@@ -1006,7 +1015,13 @@
     "mine": {
       "title": "Les meues coses",
       "proposals": "El que he donat",
-      "empty": "Encara no has donat res."
+      "empty": "Encara no has donat res.",
+      "requests": "El que he demanat",
+      "loans": "El que m'han deixat",
+      "noRequests": "No tens peticions pendents. Mira el",
+      "noLoans": "Encara no t'han deixat res.",
+      "overdueTitle": "Tens alguna cosa pendent de tornar",
+      "limits": "Préstecs: {{loans}} de {{maxLoans}}. Peticions pendents: {{requests}} de {{maxRequests}}."
     },
     "propose": {
       "title": "Donar un objecte",
@@ -1078,6 +1093,100 @@
         "value": "Escriu un import en euros, per exemple 12,50.",
         "reason": "Escriu el motiu."
       }
+    },
+    "requestStatuses": {
+      "pending": "Pendent",
+      "fulfilled": "Lliurat",
+      "cancelled": "Cancel·lada",
+      "closed": "Tancada: l'objecte ja no està disponible"
+    },
+    "request": {
+      "title": "Demanar-lo",
+      "loanHint": "És un préstec: l'hauràs de tornar en acabar el curs.",
+      "giftHint": "És una donació: te'l quedes.",
+      "reason": "Per a què el necessites?",
+      "reasonHint": "Ho llegirà qui gestiona Llegat. Per exemple: «Comence 2n DAW i no tinc el llibre».",
+      "submit": "Demanar",
+      "done": "L'has demanat. T'avisaran quan el pugues arreplegar.",
+      "position": "Lloc a la cua: {{position}}",
+      "cancel": "Cancel·lar la petició",
+      "errors": {
+        "reason": "Escriu per a què el necessites."
+      },
+      "blocked": {
+        "overdue": "Tens un préstec vençut. Torna'l per a poder demanar més coses.",
+        "requests": "Ja tens {{max}} peticions pendents. Cancel·la'n alguna a «Les meues coses» per a demanar-ne una altra.",
+        "loans": "Ja tens {{max}} préstecs alhora, el màxim. Torna'n algun per a demanar-ne un altre."
+      }
+    },
+    "handover": {
+      "title": "Lliurar",
+      "empty": "Encara no l'ha demanat ningú.",
+      "queue": "A qui el lliures?",
+      "queueHint": "La cua posa primer qui no té cap préstec.",
+      "entry": "{{position}}. {{name}}",
+      "entryHint_one": "{{count}} préstec actiu · el va demanar el {{date}}",
+      "entryHint_other": "{{count}} préstecs actius · el va demanar el {{date}}",
+      "skipReason": "Motiu per a botar-te la cua",
+      "skipHint": "Queda guardat en el préstec.",
+      "dueDate": "Data de devolució",
+      "dueHint": "Deixa-la buida per al 30 de juny d'este curs.",
+      "submitLoan": "Prestar",
+      "submitGift": "Lliurar",
+      "lent": "Prestat. S'ha de tornar abans del {{date}}.",
+      "given": "Lliurat.",
+      "errors": {
+        "skip": "Escriu per què no el dones a la primera persona de la cua."
+      }
+    },
+    "return": {
+      "title": "Arreplegar",
+      "lentTo": "Prestat a {{name}} fins al {{date}}.",
+      "history": "Veure el seu historial",
+      "overdue": "Este préstec està vençut.",
+      "notFound": "No trobem el préstec actiu d'este objecte.",
+      "condition": "En quin estat torna?",
+      "conditions": {
+        "ok": "En bon estat",
+        "damaged": "Deteriorat"
+      },
+      "conditionHints": {
+        "ok": "Torna al catàleg per al següent.",
+        "damaged": "Es retira del catàleg."
+      },
+      "note": "Nota (opcional)",
+      "submit": "Arreplegar"
+    },
+    "loans": {
+      "due": "Tornar abans del {{date}}",
+      "returned": "Tornat el {{date}}",
+      "given": "Te'l quedes des del {{date}}",
+      "overdue": "Vençut",
+      "damaged": "Va tornar deteriorat"
+    },
+    "management": {
+      "title": "Gestió de Llegat",
+      "pending_one": "{{count}} pendent d'aprovar",
+      "pending_other": "{{count}} pendents d'aprovar",
+      "pendingLabel": "Pendents d'aprovar",
+      "noPending": "No hi ha res pendent d'aprovar.",
+      "overdue_one": "{{count}} préstec vençut",
+      "overdue_other": "{{count}} préstecs vençuts",
+      "overdueLabel": "Préstecs vençuts",
+      "noOverdue": "No hi ha préstecs vençuts.",
+      "active_one": "{{count}} préstec en termini",
+      "active_other": "{{count}} préstecs en termini",
+      "activeLabel": "Préstecs en termini",
+      "noActive": "No hi ha préstecs en termini."
+    },
+    "history": {
+      "title": "Historial de {{name}}",
+      "back": "Tornar a la gestió",
+      "notFound": "No trobem este alumne.",
+      "loans": "Préstecs i lliuraments",
+      "requests": "Peticions",
+      "donated": "Donat",
+      "none": "Res."
     }
   }
 }

@@ -17,9 +17,9 @@ description: "Tareas del frontend para la especificación 002"
 
 ## Bloque 2: pedir, entregar y recoger (L3, L4, RF-L03)
 
-- [ ] LF04 🆂 Pedir y cancelar; «Mis cosas» con la posición en la cola y los préstamos.
-- [ ] LF05 🆂 Cola de espera, entregar (con motivo si se salta el orden) y recoger (bien o deteriorado).
-- [ ] LF06 🆂 Pantalla de gestión: pendientes, préstamos activos y vencidos, historial de un alumno; límite de préstamos en Límites.
+- [x] LF04 🆂 Pedir y cancelar; «Mis cosas» con la posición en la cola y los préstamos.
+- [x] LF05 🆂 Cola de espera, entregar (con motivo si se salta el orden) y recoger (bien o deteriorado).
+- [x] LF06 🆂 Pantalla de gestión: pendientes, préstamos activos y vencidos, historial de un alumno; límite de préstamos en Límites.
 
 ## Bloque 3: calendario y panel (L5, RF-L04, RF-L05, RF-L06)
 

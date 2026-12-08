@@ -13,6 +13,9 @@ export type LegacyKind = LegacyItem['kind'];
 export type LegacyCondition = LegacyItem['condition'];
 export type NewLegacyItem = Schemas['CreateLegacyItemRequest'];
 export type LegacyItemChanges = Schemas['UpdateLegacyItemRequest'];
+export type LegacyRequest = Schemas['LegacyRequest'];
+export type LegacyLoan = Schemas['LegacyLoan'];
+export type LegacyMe = Schemas['LegacyMe'];
 
 export const LEGACY_KINDS = ['loan', 'gift'] as const satisfies readonly LegacyKind[];
 export const LEGACY_CONDITIONS = [
@@ -43,6 +46,10 @@ export const legacyKeys = {
   all: ['legacy'] as const,
   items: (filters: CatalogFilters) => ['legacy', 'items', filters] as const,
   item: (id: string) => ['legacy', 'item', id] as const,
+  me: ['legacy', 'me'] as const,
+  queue: (id: string) => ['legacy', 'queue', id] as const,
+  loans: (status: 'active' | 'overdue') => ['legacy', 'loans', status] as const,
+  history: (id: string) => ['legacy', 'history', id] as const,
 };
 
 /** Dirección de una foto: la sirve el backend en el mismo origen, con la cookie de sesión. */
@@ -79,10 +86,16 @@ export function useLegacyItem(id: string) {
   });
 }
 
-/** Tras cualquier cambio: el objeto queda al día y las listas se vuelven a pedir. */
-function remember(queryClient: QueryClient, item: LegacyItem) {
-  queryClient.setQueryData(legacyKeys.item(item.id), item);
-  return queryClient.invalidateQueries({ queryKey: [...legacyKeys.all, 'items'] });
+/**
+ * Tras cualquier cambio: el objeto queda al día y todo lo demás de Legado (listas, cola,
+ * préstamos, «Mis cosas») se vuelve a pedir.
+ */
+function remember(queryClient: QueryClient, item?: LegacyItem) {
+  if (item) queryClient.setQueryData(legacyKeys.item(item.id), item);
+  return queryClient.invalidateQueries({
+    queryKey: legacyKeys.all,
+    predicate: (query) => !item || query.queryKey.join('/') !== legacyKeys.item(item.id).join('/'),
+  });
 }
 
 export function useProposeItem() {
@@ -179,6 +192,87 @@ export function useWithdrawItem(itemId: string) {
     mutationFn: () =>
       unwrap(api.POST('/legacy/items/{id}/withdraw', { params: { path: { id: itemId } } })),
     onSuccess: (item) => remember(queryClient, item),
+  });
+}
+
+// --- Pedir, entregar y recoger (L3, L4) ---
+
+/** Lo mío: propuestas, peticiones con su puesto en la cola, préstamos y límites. */
+export function useLegacyMe(enabled = true) {
+  return useQuery({
+    queryKey: legacyKeys.me,
+    queryFn: () => unwrap(api.GET('/legacy/me')),
+    enabled,
+  });
+}
+
+export function useRequestItem(itemId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reason: string) =>
+      unwrap(
+        api.POST('/legacy/items/{id}/requests', {
+          params: { path: { id: itemId } },
+          body: { reason },
+        }),
+      ),
+    onSuccess: () => remember(queryClient),
+  });
+}
+
+export function useCancelRequest() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (requestId: string) =>
+      unwrap(api.DELETE('/legacy/requests/{id}', { params: { path: { id: requestId } } })),
+    onSuccess: () => remember(queryClient),
+  });
+}
+
+/** Cola de espera de un objeto, en el orden en que toca entregarlo. */
+export function useItemQueue(itemId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: legacyKeys.queue(itemId),
+    queryFn: async () =>
+      (await unwrap(api.GET('/legacy/items/{id}/requests', { params: { path: { id: itemId } } })))
+        .items,
+    enabled,
+  });
+}
+
+export function useHandover(itemId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas['HandoverLegacyItemRequest']) =>
+      unwrap(api.POST('/legacy/items/{id}/handover', { params: { path: { id: itemId } }, body })),
+    onSuccess: () => remember(queryClient),
+  });
+}
+
+export function useReturnLoan() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ loanId, ...body }: { loanId: string } & Schemas['ReturnLegacyLoanRequest']) =>
+      unwrap(api.POST('/legacy/loans/{id}/return', { params: { path: { id: loanId } }, body })),
+    onSuccess: () => remember(queryClient),
+  });
+}
+
+/** Préstamos sin devolver (`active`) o ya pasados de fecha (`overdue`). */
+export function useLoans(status: 'active' | 'overdue', enabled = true) {
+  return useQuery({
+    queryKey: legacyKeys.loans(status),
+    queryFn: async () =>
+      (await unwrap(api.GET('/legacy/loans', { params: { query: { status } } }))).items,
+    enabled,
+  });
+}
+
+export function useStudentHistory(studentId: string) {
+  return useQuery({
+    queryKey: legacyKeys.history(studentId),
+    queryFn: () =>
+      unwrap(api.GET('/legacy/students/{id}/history', { params: { path: { id: studentId } } })),
   });
 }
 
