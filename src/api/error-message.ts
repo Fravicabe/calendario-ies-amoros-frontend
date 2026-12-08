@@ -36,6 +36,11 @@ const KNOWN_CODES = [
   'SETUP_DONE',
   'SETUP_DISABLED',
   'LAST_ADMIN',
+  'TWO_FACTOR_REQUIRED',
+  'INVALID_CODE',
+  'TWO_FACTOR_ENABLED',
+  'TWO_FACTOR_NOT_PENDING',
+  'TWO_FACTOR_DISABLED',
 ] as const;
 
 type KnownCode = (typeof KNOWN_CODES)[number];

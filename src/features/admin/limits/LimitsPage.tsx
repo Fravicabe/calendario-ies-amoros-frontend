@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -211,10 +212,7 @@ function LimitsForm({ settings }: { settings: Settings }) {
   );
 }
 
-function validate(
-  t: ReturnType<typeof useTranslation>['t'],
-  values: Values,
-): { errors: Errors; limits: Limits | null } {
+function validate(t: TFunction, values: Values): { errors: Errors; limits: Limits | null } {
   const errors: Errors = {};
   const limits = {} as Limits;
   for (const field of LIMIT_FIELDS) {

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { api, unwrap } from '../../api/client';
+import { ApiError, api, unwrap } from '../../api/client';
 import type { LoginRedirectState } from '../../app/RequireAuth';
 import { usePageTitle } from '../../app/usePageTitle';
 import { Button } from '../../components/Button';
@@ -31,15 +31,28 @@ export function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  // Cuentas con verificación en dos pasos: tras la contraseña se pide el código.
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const login = useMutation({
-    mutationFn: () => unwrap(api.POST('/auth/login', { body: { email: email.trim(), password } })),
+    mutationFn: () =>
+      unwrap(
+        api.POST('/auth/login', {
+          body: { email: email.trim(), password, ...(needsCode ? { code: code.trim() } : {}) },
+        }),
+      ),
     onSuccess: async ({ user }) => {
       await startSession(queryClient, user);
       await navigate(target, { replace: true });
     },
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === 'TWO_FACTOR_REQUIRED') setNeedsCode(true);
+    },
   });
+  const askingForCode =
+    login.error instanceof ApiError && login.error.code === 'TWO_FACTOR_REQUIRED';
 
   if (session.data?.status === 'authenticated' && !login.isPending) {
     return <Navigate to={target} replace />;
@@ -63,7 +76,12 @@ export function LoginPage() {
           {t('auth.sessionExpired')}
         </Notice>
       )}
-      {login.isError && (
+      {askingForCode && (
+        <Notice tone="info" live="polite">
+          {t('auth.login.codeNeeded')}
+        </Notice>
+      )}
+      {login.isError && !askingForCode && (
         <Notice tone="error" live="assertive">
           {errorMessage(t, login.error)}
         </Notice>
@@ -94,6 +112,19 @@ export function LoginPage() {
             setPassword(event.target.value);
           }}
         />
+        {needsCode && (
+          <TextField
+            label={t('auth.login.code')}
+            hint={t('auth.login.codeHint')}
+            name="code"
+            autoComplete="one-time-code"
+            required
+            value={code}
+            onChange={(event) => {
+              setCode(event.target.value);
+            }}
+          />
+        )}
         <Button type="submit" busy={login.isPending}>
           {t('auth.login.submit')}
         </Button>

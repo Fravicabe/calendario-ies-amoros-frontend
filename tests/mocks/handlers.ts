@@ -20,6 +20,8 @@ export const handlers = [
       subjects: [],
     });
   }),
+  // Ajustes del personal: sin verificación en dos pasos.
+  http.get('/api/v1/auth/2fa', () => HttpResponse.json({ enabled: false, recoveryCodesLeft: 0 })),
   http.get('/api/v1/school-calendar', () =>
     HttpResponse.json(
       { error: { code: 'SCHOOL_CALENDAR_NOT_FOUND', message: 'Sin calendario escolar' } },

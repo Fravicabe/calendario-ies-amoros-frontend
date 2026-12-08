@@ -1,3 +1,4 @@
+import { ResetTwoFactor } from '../ResetTwoFactor';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -170,6 +171,7 @@ function AdminItem({
             </span>
           </Button>
         )}
+        {admin.status === 'active' && !isMe && <ResetTwoFactor id={admin.id} name={admin.name} />}
         <Button variant="secondary" onClick={onRemove}>
           {isMe ? t('admin.admins.removeSelf') : t('admin.admins.remove')}
           {!isMe && (
