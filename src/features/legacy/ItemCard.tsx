@@ -41,10 +41,12 @@ export function ItemCard({ item, showStatus, level = 2 }: Props) {
           {t(`legacy.conditions.${item.condition}`)}
         </p>
         <p className="legacy-card__meta">
-          {t('legacy.promotion', {
-            course: item.promotion.courseName,
-            year: item.promotion.academicYear,
-          })}
+          {item.promotion
+            ? t('legacy.promotion', {
+                course: item.promotion.courseName,
+                year: item.promotion.academicYear,
+              })
+            : t('legacy.noPromotion')}
         </p>
         {showStatus && <StatusBadge status={item.status} />}
       </div>

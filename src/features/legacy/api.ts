@@ -12,6 +12,7 @@ export type LegacyStatus = LegacyItem['status'];
 export type LegacyKind = LegacyItem['kind'];
 export type LegacyCondition = LegacyItem['condition'];
 export type NewLegacyItem = Schemas['CreateLegacyItemRequest'];
+export type RegisteredLegacyItem = Schemas['RegisterLegacyItemRequest'];
 export type LegacyItemChanges = Schemas['UpdateLegacyItemRequest'];
 export type LegacyRequest = Schemas['LegacyRequest'];
 export type LegacyLoan = Schemas['LegacyLoan'];
@@ -53,6 +54,8 @@ export const legacyKeys = {
   summary: (courseId: string) => ['legacy', 'summary', courseId] as const,
   stats: ['legacy', 'stats'] as const,
   ranking: ['legacy', 'ranking'] as const,
+  registerCourses: ['legacy', 'register', 'courses'] as const,
+  registerStudents: (courseId: string) => ['legacy', 'register', 'students', courseId] as const,
 };
 
 /** Dirección de una foto: la sirve el backend en el mismo origen, con la cookie de sesión. */
@@ -106,6 +109,42 @@ export function useProposeItem() {
   return useMutation({
     mutationFn: (body: NewLegacyItem) => unwrap(api.POST('/legacy/items', { body })),
     onSuccess: (item) => remember(queryClient, item),
+  });
+}
+
+/** Quien gestiona registra un objeto que ya tiene: queda disponible al momento. */
+export function useRegisterItem() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: RegisteredLegacyItem) =>
+      unwrap(api.POST('/legacy/items/register', { body })),
+    onSuccess: (item) => remember(queryClient, item),
+  });
+}
+
+/** Cursos (con sus asignaturas) en los que puedo registrar objetos. */
+export function useRegisterCourses(enabled: boolean) {
+  return useQuery({
+    enabled,
+    queryKey: legacyKeys.registerCourses,
+    queryFn: async () => (await unwrap(api.GET('/legacy/register/courses'))).items,
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Alumnado de un curso, para elegir donante. */
+export function useRegisterStudents(courseId: string) {
+  return useQuery({
+    enabled: courseId !== '',
+    queryKey: legacyKeys.registerStudents(courseId),
+    queryFn: async () =>
+      (
+        await unwrap(
+          api.GET('/legacy/register/courses/{id}/students', {
+            params: { path: { id: courseId } },
+          }),
+        )
+      ).items,
   });
 }
 

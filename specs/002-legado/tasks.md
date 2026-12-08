@@ -25,3 +25,7 @@ description: "Tareas del frontend para la especificación 002"
 
 - [x] LF07 🆂 Aviso de objetos disponibles en el calendario, aviso de devoluciones pendientes y ranking de promociones en el catálogo.
 - [x] LF08 🆂 Cifras del panel y E2E de todo el flujo; README y CHANGELOG.
+
+## Registrar objetos entregados en persona
+
+- [x] LF09 🆂 Pestaña «Registrar objeto» para quien gestiona: el formulario de donar con curso, asignatura, donante (alumno del curso o «Sin donante»), ubicación y valor; queda disponible al momento. «Donado al centro» cuando no hay promoción.

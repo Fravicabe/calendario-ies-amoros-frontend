@@ -4,8 +4,8 @@ import { useSession } from '../auth/session';
 import { seesLegacyManagement } from './access';
 
 /**
- * Pestañas de Legado: el catálogo para todo el mundo; proponer y lo mío para el alumnado; la
- * gestión para quien gestiona.
+ * Pestañas de Legado: el catálogo para todo el mundo; proponer y lo mío para el alumnado;
+ * registrar objetos y la gestión para quien gestiona.
  */
 export function LegacyNav() {
   const { t } = useTranslation();
@@ -30,6 +30,11 @@ export function LegacyNav() {
               <NavLink to="/legado/nuevo">{t('legacy.nav.propose')}</NavLink>
             </li>
           </>
+        )}
+        {manages && !isStudent && (
+          <li>
+            <NavLink to="/legado/nuevo">{t('legacy.nav.register')}</NavLink>
+          </li>
         )}
         {manages && (
           <li>
