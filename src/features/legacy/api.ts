@@ -5,6 +5,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { api, unwrap, type Schemas } from '../../api/client';
 
 export type LegacyItem = Schemas['LegacyItem'];
@@ -71,7 +72,7 @@ export function useLegacyItems(filters: CatalogFilters) {
         api.GET('/legacy/items', {
           params: {
             query: {
-              limit: 24,
+              limit: 100,
               ...(pageParam ? { cursor: pageParam } : {}),
               ...(filters.q ? { q: filters.q } : {}),
               ...(filters.courseId ? { courseId: filters.courseId } : {}),
@@ -83,6 +84,24 @@ export function useLegacyItems(filters: CatalogFilters) {
       ),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
+}
+
+/**
+ * Todos los objetos con esos filtros, pidiendo las páginas que falten una tras otra: las
+ * listas por curso necesitan tenerlos todos para agruparlos.
+ */
+export function useAllLegacyItems(filters: CatalogFilters) {
+  const query = useLegacyItems(filters);
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  return {
+    ...query,
+    items: query.data?.pages.flatMap((page) => page.items) ?? [],
+    /** Ya están todas las páginas. */
+    complete: query.isSuccess && !hasNextPage,
+  };
 }
 
 export function useLegacyItem(id: string) {

@@ -8,13 +8,13 @@ import { StatusBadge } from './StatusBadge';
 interface Props {
   item: LegacyItem;
   showStatus: boolean;
-  /** 3 cuando la lista va bajo un subtítulo de la página. */
-  level?: 2 | 3;
+  /** Nivel del título: uno más que el encabezado bajo el que va la lista. */
+  level?: 2 | 3 | 4;
 }
 
 export function ItemCard({ item, showStatus, level = 2 }: Props) {
   const { t } = useTranslation();
-  const Heading = level === 3 ? 'h3' : 'h2';
+  const Heading = (['h2', 'h3', 'h4'] as const)[level - 2] ?? 'h2';
   const [firstPhoto] = item.photoIds;
   return (
     <li className="legacy-card">

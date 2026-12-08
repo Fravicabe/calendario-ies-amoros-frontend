@@ -1007,15 +1007,14 @@
       "title": "Llegat",
       "intro": "Material que deixen les promocions anteriors: llibres en préstec fins a final de curs i material que es regala.",
       "propose": "Donar un objecte",
-      "search": "Buscar pel nom",
-      "searchButton": "Buscar",
+      "search": "Buscar objectes",
       "course": "Curs",
       "allCourses": "Tots els meus cursos",
       "status": "Estat",
       "allStatuses": "Tots els estats",
       "empty": "No hi ha objectes amb estos filtres.",
       "listLabel": "Objectes",
-      "more": "Veure'n més"
+      "otherCourses": "Altres"
     },
     "mine": {
       "title": "Les meues coses",
@@ -1184,7 +1183,8 @@
       "active_one": "{{count}} préstec en termini",
       "active_other": "{{count}} préstecs en termini",
       "activeLabel": "Préstecs en termini",
-      "noActive": "No hi ha préstecs en termini."
+      "noActive": "No hi ha préstecs en termini.",
+      "searchPending": "Buscar en el que està pendent"
     },
     "history": {
       "title": "Historial de {{name}}",

@@ -29,3 +29,4 @@ description: "Tareas del frontend para la especificación 002"
 ## Registrar objetos entregados en persona
 
 - [x] LF09 🆂 Pestaña «Registrar objeto» para quien gestiona: el formulario de donar con curso, asignatura, donante (alumno del curso o «Sin donante»), ubicación y valor; queda disponible al momento. «Donado al centro» cuando no hay promoción.
+- [x] LF10 🆂 Catálogo y pendientes de Gestión en bloques plegables por curso (como Asignaturas), con buscador; un objeto de una asignatura común sale en cada curso y los que no tienen curso, en «Otros».

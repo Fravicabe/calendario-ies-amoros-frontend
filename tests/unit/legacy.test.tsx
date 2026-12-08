@@ -46,7 +46,7 @@ afterEach(() => {
 const photo = (name: string) => new File(['foto'], name, { type: 'image/jpeg' });
 
 describe('Legado: catálogo', () => {
-  it('el alumnado ve lo disponible, busca por nombre y no ve el filtro de estado', async () => {
+  it('el alumnado ve lo disponible por cursos, busca por nombre y no ve el filtro de estado', async () => {
     const user = userEvent.setup();
     const { calls } = mockLegacyApi([
       fakeItem({ photoIds: ['665f0000000000000000f001'] }),
@@ -55,8 +55,11 @@ describe('Legado: catálogo', () => {
     signInAs(fakeStudent, [fakeCourse]);
     const { container } = renderApp('/legado');
 
-    const list = await screen.findByRole('list', { name: 'Objetos' });
+    const list = await screen.findByRole('group', { name: 'Objetos' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(
+      within(list).getByRole('button', { name: `${fakeCourse.name} 2 elementos` }),
+    ).toHaveAttribute('aria-expanded', 'true');
     expect(within(list).getByRole('link', { name: 'Libro de IPE II' })).toHaveAttribute(
       'href',
       '/legado/665f0000000000000000e001',
@@ -70,11 +73,9 @@ describe('Legado: catálogo', () => {
     expect(screen.getByRole('link', { name: 'Legado' })).toHaveAttribute('aria-current', 'page');
     await expectNoA11yViolations(container);
 
-    await user.type(screen.getByLabelText('Buscar por nombre'), 'calcu');
-    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+    await user.type(screen.getByLabelText('Buscar objetos'), 'calcu');
     expect(await screen.findByRole('link', { name: 'Calculadora' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Libro de IPE II' })).not.toBeInTheDocument();
-    expect(calls.at(-1)?.search).toContain('q=calcu');
     expect(calls.at(-1)?.search).toContain('status=available');
   });
 
@@ -94,6 +95,29 @@ describe('Legado: catálogo', () => {
     expect(calls.at(-1)?.search).toContain('status=proposed');
     // El profesorado no dona: no tiene «Donar un objeto».
     expect(screen.queryByRole('link', { name: 'Donar un objeto' })).not.toBeInTheDocument();
+  });
+
+  it('un objeto de una asignatura común sale en cada curso; sin cursos, en «Otros»', async () => {
+    mockLegacyApi([
+      fakeItem({
+        relatedCourses: [
+          { id: fakeCourse.id, name: fakeCourse.name },
+          { id: '665f00000000000000000c99', name: '1º SMR' },
+        ],
+      }),
+      fakeItem({ id: '665f0000000000000000e004', name: 'Diccionario', relatedCourses: [] }),
+    ]);
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/legado');
+
+    const list = await screen.findByRole('group', { name: 'Objetos' });
+    const headings = within(list).getAllByRole('heading', { level: 2 });
+    expect(headings.map((h) => h.textContent)).toEqual([
+      `${fakeCourse.name} 1 elemento`,
+      '1º SMR 1 elemento',
+      'Otros 1 elemento',
+    ]);
+    expect(within(list).getAllByRole('link', { name: 'Libro de IPE II' })).toHaveLength(2);
   });
 
   it('sin resultados lo dice', async () => {

@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../api/error-message';
 import { usePageTitle } from '../../app/usePageTitle';
+import { FoldableList } from '../../components/FoldableList';
 import { Notice } from '../../components/Notice';
-import { useLegacyItems, useLegacyStats, useLoans } from './api';
+import { useAllLegacyItems, useLegacyStats, useLoans } from './api';
+import { groupByCourse } from './group-by-course';
 import { ItemCard } from './ItemCard';
 import { LegacyNav } from './LegacyNav';
 import { LoanList } from './LoanList';
@@ -15,12 +17,10 @@ import './legacy.css';
 export function ManagementPage() {
   const { t } = useTranslation();
   usePageTitle(t('legacy.management.title'));
-  const proposed = useLegacyItems({ status: 'proposed' });
+  const proposed = useAllLegacyItems({ status: 'proposed' });
   const overdue = useLoans('overdue');
   const active = useLoans('active');
-  const pending = (proposed.data?.pages.flatMap((page) => page.items) ?? []).filter(
-    (item) => item.canManage,
-  );
+  const pending = proposed.items.filter((item) => item.canManage);
   const onTime = (active.data ?? []).filter((loan) => !loan.overdue);
 
   return (
@@ -42,11 +42,17 @@ export function ManagementPage() {
       {proposed.isPending && <p role="status">{t('common.loading')}</p>}
       {proposed.isSuccess && pending.length === 0 && <p>{t('legacy.management.noPending')}</p>}
       {pending.length > 0 && (
-        <ul className="legacy-grid" aria-label={t('legacy.management.pendingLabel')}>
-          {pending.map((item) => (
-            <ItemCard key={item.id} item={item} showStatus={false} level={3} />
-          ))}
-        </ul>
+        <FoldableList
+          storageKey="legacy-pending"
+          searchLabel={t('legacy.management.searchPending')}
+          listLabel={t('legacy.management.pendingLabel')}
+          listClassName="legacy-grid"
+          headingLevel={3}
+          groups={groupByCourse(pending, t('legacy.catalog.otherCourses'))}
+          itemKey={(item) => item.id}
+          searchText={(item) => [item.name, item.subjectName, item.donor?.name ?? ''].join(' ')}
+          renderItem={(item) => <ItemCard item={item} showStatus={false} level={4} />}
+        />
       )}
 
       <h2>{t('legacy.management.overdue', { count: overdue.data?.length ?? 0 })}</h2>

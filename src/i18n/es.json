@@ -1007,15 +1007,14 @@
       "title": "Legado",
       "intro": "Material que dejan las promociones anteriores: libros en préstamo hasta final de curso y material que se regala.",
       "propose": "Donar un objeto",
-      "search": "Buscar por nombre",
-      "searchButton": "Buscar",
+      "search": "Buscar objetos",
       "course": "Curso",
       "allCourses": "Todos mis cursos",
       "status": "Estado",
       "allStatuses": "Todos los estados",
       "empty": "No hay objetos con estos filtros.",
       "listLabel": "Objetos",
-      "more": "Ver más"
+      "otherCourses": "Otros"
     },
     "mine": {
       "title": "Mis cosas",
@@ -1184,7 +1183,8 @@
       "active_one": "{{count}} préstamo en plazo",
       "active_other": "{{count}} préstamos en plazo",
       "activeLabel": "Préstamos en plazo",
-      "noActive": "No hay préstamos en plazo."
+      "noActive": "No hay préstamos en plazo.",
+      "searchPending": "Buscar en lo pendiente"
     },
     "history": {
       "title": "Historial de {{name}}",
