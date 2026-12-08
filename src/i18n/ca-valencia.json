@@ -206,7 +206,9 @@
     "REQUEST_NOT_FOUND": "Eixa petició ja no està pendent. Torna a carregar la pàgina.",
     "SKIP_REASON_REQUIRED": "Per a lliurar-lo a una altra persona abans que a la primera de la cua, escriu el motiu.",
     "INVALID_DUE_DATE": "La data de devolució no és vàlida: ha de ser posterior a hui.",
-    "INVALID_DONOR": "Eixe alumne no està matriculat en el curs triat."
+    "INVALID_DONOR": "Eixe alumne no està matriculat en el curs triat.",
+    "DAILY_PROPOSAL_LIMIT": "Has fet massa propostes hui. Torna-ho a intentar demà.",
+    "DAILY_REQUEST_LIMIT": "Has fet massa peticions hui. Torna-ho a intentar demà."
   },
   "theme": {
     "label": "Tema",

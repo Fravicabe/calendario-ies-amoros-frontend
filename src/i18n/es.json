@@ -206,7 +206,9 @@
     "REQUEST_NOT_FOUND": "Esa petición ya no está pendiente. Recarga la página.",
     "SKIP_REASON_REQUIRED": "Para entregarlo a otra persona antes que a la primera de la cola, escribe el motivo.",
     "INVALID_DUE_DATE": "La fecha de devolución no es válida: tiene que ser posterior a hoy.",
-    "INVALID_DONOR": "Ese alumno no está matriculado en el curso elegido."
+    "INVALID_DONOR": "Ese alumno no está matriculado en el curso elegido.",
+    "DAILY_PROPOSAL_LIMIT": "Has hecho demasiadas propuestas hoy. Vuelve a intentarlo mañana.",
+    "DAILY_REQUEST_LIMIT": "Has hecho demasiadas peticiones hoy. Vuelve a intentarlo mañana."
   },
   "theme": {
     "label": "Tema",

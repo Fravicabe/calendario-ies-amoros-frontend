@@ -206,7 +206,9 @@
     "REQUEST_NOT_FOUND": "That request is no longer pending. Reload the page.",
     "SKIP_REASON_REQUIRED": "To hand it to someone before the first person in the queue, write the reason.",
     "INVALID_DUE_DATE": "The return date is not valid: it must be after today.",
-    "INVALID_DONOR": "That student is not enrolled in the chosen course."
+    "INVALID_DONOR": "That student is not enrolled in the chosen course.",
+    "DAILY_PROPOSAL_LIMIT": "You have made too many proposals today. Try again tomorrow.",
+    "DAILY_REQUEST_LIMIT": "You have made too many requests today. Try again tomorrow."
   },
   "theme": {
     "label": "Theme",
