@@ -324,7 +324,9 @@
       "courses": "Cursos: {{names}}",
       "teachers": "Profesorado: {{names}}",
       "none": "ninguno",
-      "saved": "Asignatura «{{name}}» guardada."
+      "saved": "Asignatura «{{name}}» guardada.",
+      "search": "Buscar asignaturas",
+      "noCourse": "Sin curso asignado"
     },
     "subjectForm": {
       "newTitle": "Añadir una asignatura",
@@ -858,5 +860,14 @@
       "level3": "Día cargado",
       "none": "Sin clase"
     }
+  },
+  "foldable": {
+    "openAll": "Abrir todos",
+    "closeAll": "Cerrar todos",
+    "results_one": "{{count}} resultado",
+    "results_other": "{{count}} resultados",
+    "noResults": "No hay nada que coincida con la búsqueda.",
+    "count_one": "{{count}} elemento",
+    "count_other": "{{count}} elementos"
   }
 }

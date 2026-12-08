@@ -3,8 +3,9 @@ import { Link, useLocation } from 'react-router';
 import { errorMessage } from '../../../api/error-message';
 import { usePageTitle } from '../../../app/usePageTitle';
 import '../../../components/components.css';
+import { FoldableList, type FoldGroup } from '../../../components/FoldableList';
 import { Notice } from '../../../components/Notice';
-import { useCourses, useSubjects, useTeachers } from '../api';
+import { useCourses, useSubjects, useTeachers, type Subject } from '../api';
 import { useAdminYear } from '../useAdminYear';
 import { YearSelect } from '../YearSelect';
 
@@ -28,6 +29,22 @@ export function SubjectsPage() {
     const found = ids.map((id) => all?.find((item) => item.id === id)?.name).filter(Boolean);
     return found.length > 0 ? list.format(found as string[]) : t('admin.subjects.none');
   };
+
+  // Cada asignatura aparece en todos los cursos donde se imparte.
+  const groups: FoldGroup<Subject>[] = [
+    ...(courses.data ?? []).map((course) => ({
+      id: course.id,
+      title: course.name,
+      items: (subjects.data ?? []).filter((s) => s.courseIds.includes(course.id)),
+    })),
+    {
+      id: 'none',
+      title: t('admin.subjects.noCourse'),
+      items: (subjects.data ?? []).filter(
+        (s) => !s.courseIds.some((id) => courses.data?.some((c) => c.id === id)),
+      ),
+    },
+  ].filter((group) => group.items.length > 0);
 
   return (
     <>
@@ -53,10 +70,22 @@ export function SubjectsPage() {
         <p>{t('admin.subjects.empty', { year })}</p>
       )}
       {subjects.isSuccess && subjects.data.length > 0 && (
-        <ul className="course-list" aria-label={t('admin.subjects.listLabel', { year })}>
-          {subjects.data.map((subject) => (
-            <li key={subject.id} className="course-list__item">
-              <h2 className="course-list__name">{subject.name}</h2>
+        <FoldableList
+          storageKey={`subjects-${year}`}
+          searchLabel={t('admin.subjects.search')}
+          listLabel={t('admin.subjects.listLabel', { year })}
+          groups={groups}
+          itemKey={(subject) => subject.id}
+          searchText={(subject) =>
+            [
+              subject.name,
+              names(subject.courseIds, courses.data),
+              names(subject.teacherIds, teachers.data),
+            ].join(' ')
+          }
+          renderItem={(subject) => (
+            <li className="course-list__item">
+              <h3 className="course-list__name">{subject.name}</h3>
               <p className="course-list__meta">
                 {t('admin.subjects.courses', { names: names(subject.courseIds, courses.data) })}
               </p>
@@ -69,8 +98,8 @@ export function SubjectsPage() {
                 </Link>
               </p>
             </li>
-          ))}
-        </ul>
+          )}
+        />
       )}
     </>
   );

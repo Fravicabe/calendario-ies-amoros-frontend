@@ -184,7 +184,7 @@ describe('asignaturas', () => {
       courses: [DAW1, DAW2],
       subjects: [subject],
     });
-    const list = await screen.findByRole('list', { name: `Asignaturas de ${YEAR}` });
+    const list = await screen.findByRole('group', { name: `Asignaturas de ${YEAR}` });
     expect(await within(list).findByText('Cursos: 1º DAW')).toBeInTheDocument();
     expect(
       await within(list).findByText('Profesorado: Pablo Bases Prueba y Marta Tutora Prueba'),
