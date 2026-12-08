@@ -19,7 +19,7 @@ Nueva sección `src/features/legacy`, cargada de forma diferida (no cuenta en lo
 | `/admin/profesorado` | Administración, jefatura | Botón para nombrar o quitar responsables de Legado, como la jefatura. |
 | `/admin/limites` | Administración, jefatura | Campo «préstamos activos por alumno». |
 
-En el calendario (L5) aparece un aviso discreto con enlace: «Hay 2 libros de IPE II disponibles en Legado». Desde el 1 de junio, o si hay algún préstamo vencido, el alumnado ve un aviso con sus devoluciones pendientes (RF-L05).
+En el calendario (L5) aparece un aviso discreto con enlace: «Hay 2 libros de IPE II disponibles en Legado». Desde 30 días antes de la fecha de devolución, o si hay algún préstamo vencido, el alumnado ve un aviso con sus devoluciones pendientes (RF-L05).
 
 ## Decisiones
 
