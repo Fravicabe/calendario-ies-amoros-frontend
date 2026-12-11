@@ -1364,6 +1364,22 @@
         ],
         "additionalProperties": false
       },
+      "RenameStudentRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Ana García López"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "description": "Nombre real del alumno: el que sale del correo suele ser una abreviatura."
+      },
       "ResendInvitationRequest": {
         "type": "object",
         "properties": {
@@ -6217,6 +6233,99 @@
       }
     },
     "/courses/{id}/students/{studentId}": {
+      "patch": {
+        "tags": [
+          "Alumnado"
+        ],
+        "summary": "Cambia el nombre de un alumno del curso (profesor que imparte en el curso, o administración)",
+        "description": "El nombre provisional sale del correo, que suele ser una abreviatura. Es el de la cuenta: se ve en todos sus cursos.",
+        "security": [
+          {
+            "session": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "example": "665f1c2a9b1e8a0012345678"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "studentId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameStudentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "El alumno con su nombre nuevo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseStudent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión o credenciales incorrectas.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso (`FORBIDDEN`), o petición de otro origen o sin token CSRF (`CSRF_ORIGIN`, `CSRF_TOKEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe o no tienes acceso.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "Alumnado"

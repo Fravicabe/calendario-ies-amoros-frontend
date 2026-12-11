@@ -680,7 +680,14 @@
       "title": "What the class representative can publish",
       "intro": "If you want, the class representative and deputy can add exams and assignments for your subjects to keep the calendar up to date. You can correct or delete what they publish and remove the permission at any time.",
       "option": "Can add exams and assignments for {{subject}}"
-    }
+    },
+    "rename": "Change name",
+    "renameTitle": "Change the name of {{name}}",
+    "renameLabel": "Full name",
+    "renameHint": "The name taken from the email is usually an abbreviation. This is the one all teachers will see.",
+    "renameEmpty": "Type the name.",
+    "renameSave": "Save name",
+    "renameCancel": "Cancel"
   },
   "setup": {
     "title": "First-time setup",

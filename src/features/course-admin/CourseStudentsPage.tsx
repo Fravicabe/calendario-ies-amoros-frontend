@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { api, unwrap } from '../../api/client';
@@ -10,6 +10,7 @@ import '../../components/components.css';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { InvitationLink } from '../../components/InvitationLink';
 import { Notice } from '../../components/Notice';
+import { TextField } from '../../components/TextField';
 import { UndoNotice } from '../../components/UndoNotice';
 import '../admin/admin.css';
 import { useCourseStudents, type CourseStudent } from './api';
@@ -155,6 +156,7 @@ function CourseStudents({ course, paths }: { course: ManagedCourse; paths: Cours
           {students.data.map((student) => (
             <StudentItem
               key={student.id}
+              courseId={course.id}
               student={student}
               canManage={course.teaches}
               onWithdraw={() => {
@@ -198,10 +200,12 @@ function CourseStudents({ course, paths }: { course: ManagedCourse; paths: Cours
 }
 
 function StudentItem({
+  courseId,
   student,
   canManage,
   onWithdraw,
 }: {
+  courseId: string;
   student: CourseStudent;
   canManage: boolean;
   onWithdraw: () => void;
@@ -216,9 +220,22 @@ function StudentItem({
         }),
       ),
   });
+  const [renaming, setRenaming] = useState(false);
+  // Al cerrar el formulario, el foco vuelve a «Cambiar nombre».
+  const renameButtonId = useId();
   return (
     <li className="course-list__item">
       <h3 className="course-list__name">{student.name}</h3>
+      {renaming && (
+        <RenameForm
+          courseId={courseId}
+          student={student}
+          onDone={() => {
+            setRenaming(false);
+            requestAnimationFrame(() => document.getElementById(renameButtonId)?.focus());
+          }}
+        />
+      )}
       <p className="course-list__meta">{student.email}</p>
       <p className="course-list__meta">{t(`admin.teachers.status.${student.status}`)}</p>
       {canManage && (
@@ -237,6 +254,17 @@ function StudentItem({
               </span>
             </Button>
           )}
+          {!renaming && (
+            <Button
+              id={renameButtonId}
+              variant="secondary"
+              onClick={() => {
+                setRenaming(true);
+              }}
+            >
+              {t('courseAdmin.rename')} <span className="visually-hidden">{student.name}</span>
+            </Button>
+          )}
           <Button variant="secondary" onClick={onWithdraw}>
             {t('courseAdmin.withdraw')} <span className="visually-hidden">{student.name}</span>
           </Button>
@@ -249,5 +277,90 @@ function StudentItem({
         </Notice>
       )}
     </li>
+  );
+}
+
+/**
+ * El nombre provisional sale del correo del centro (una abreviatura): el profesorado pone el
+ * nombre real. Es el de la cuenta, así que cambia en todos sus cursos.
+ */
+function RenameForm({
+  courseId,
+  student,
+  onDone,
+}: {
+  courseId: string;
+  student: CourseStudent;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const headingId = useId();
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    form.current?.querySelector('input')?.focus();
+  }, []);
+  const [name, setName] = useState(student.name);
+  const [error, setError] = useState<string>();
+  const rename = useMutation({
+    mutationFn: (value: string) =>
+      unwrap(
+        api.PATCH('/courses/{id}/students/{studentId}', {
+          params: { path: { id: courseId, studentId: student.id } },
+          body: { name: value },
+        }),
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['course-admin', courseId] });
+      onDone();
+    },
+  });
+  const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = name.trim();
+    if (!value) {
+      setError(t('courseAdmin.renameEmpty'));
+      return;
+    }
+    setError(undefined);
+    rename.mutate(value);
+  };
+  return (
+    <form
+      ref={form}
+      noValidate
+      aria-labelledby={headingId}
+      className="course-rename"
+      onSubmit={onSubmit}
+    >
+      <p id={headingId} className="visually-hidden">
+        {t('courseAdmin.renameTitle', { name: student.name })}
+      </p>
+      <TextField
+        label={t('courseAdmin.renameLabel')}
+        hint={t('courseAdmin.renameHint')}
+        required
+        maxLength={100}
+        autoComplete="off"
+        value={name}
+        error={error}
+        onChange={(event) => {
+          setName(event.target.value);
+        }}
+      />
+      {rename.isError && (
+        <Notice tone="error" live="assertive">
+          {errorMessage(t, rename.error)}
+        </Notice>
+      )}
+      <div className="admin-actions">
+        <Button type="submit" busy={rename.isPending}>
+          {t('courseAdmin.renameSave')}
+        </Button>
+        <Button variant="secondary" onClick={onDone}>
+          {t('courseAdmin.renameCancel')}
+        </Button>
+      </div>
+    </form>
   );
 }
