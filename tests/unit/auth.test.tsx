@@ -143,12 +143,13 @@ describe('activación de la cuenta', () => {
     expect(router.state.location.hash).toBe(`#${TOKEN}`);
     await expectNoA11yViolations(container);
 
+    await user.type(screen.getByLabelText(/^Tu nombre y apellidos/), '  Ana García López ');
     await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
     await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
 
     await screen.findByRole('heading', { level: 1, name: 'Calendario' });
-    expect(bodies).toEqual([{ token: TOKEN, password: GOOD_PASSWORD }]);
+    expect(bodies).toEqual([{ token: TOKEN, password: GOOD_PASSWORD, name: 'Ana García López' }]);
     // La entrada del historial con el token se sustituye al activar.
     expect(router.state.location.hash).toBe('');
     expect(router.state.historyAction).toBe('REPLACE');
@@ -162,12 +163,15 @@ describe('activación de la cuenta', () => {
     });
     renderApp(`/activar#${HEX_TOKEN}`);
 
-    await user.type(await screen.findByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
+    await user.type(await screen.findByLabelText(/^Tu nombre y apellidos/), 'Ana García López');
+    await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
     await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
 
     await screen.findByRole('heading', { level: 1, name: 'Calendario' });
-    expect(bodies).toEqual([{ token: HEX_TOKEN, password: GOOD_PASSWORD }]);
+    expect(bodies).toEqual([
+      { token: HEX_TOKEN, password: GOOD_PASSWORD, name: 'Ana García López' },
+    ]);
   });
 
   it.each([
@@ -187,6 +191,25 @@ describe('activación de la cuenta', () => {
       'href',
       '/entrar',
     );
+  });
+
+  it('pide el nombre real y no envía nada sin él', async () => {
+    const user = userEvent.setup();
+    const bodies = capturePosts('/auth/activate', () => HttpResponse.json({}));
+    const { container } = renderApp(`/activar#${TOKEN}`);
+    await screen.findByRole('heading', { name: 'Activar tu cuenta' });
+    const name = screen.getByLabelText(/^Tu nombre y apellidos/);
+    expect(name).toHaveAttribute('autocomplete', 'name');
+    expect(name).toHaveAccessibleDescription(/tu profesor o profesora lo puede corregir/);
+
+    await user.type(name, '   ');
+    await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
+    await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
+
+    expect(name).toHaveAccessibleDescription(/Escribe tu nombre y apellidos\./);
+    expect(bodies).toEqual([]);
+    await expectNoA11yViolations(container);
   });
 
   it('comprueba la longitud y que las dos contraseñas coincidan', async () => {
@@ -227,6 +250,7 @@ describe('activación de la cuenta', () => {
     renderApp(`/activar#${TOKEN}`);
     await screen.findByRole('heading', { name: 'Activar tu cuenta' });
 
+    await user.type(screen.getByLabelText(/^Tu nombre y apellidos/), 'Ana García López');
     await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
     await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));
@@ -240,6 +264,7 @@ describe('activación de la cuenta', () => {
     renderApp(`/activar#${TOKEN}`);
     await screen.findByRole('heading', { name: 'Activar tu cuenta' });
 
+    await user.type(screen.getByLabelText(/^Tu nombre y apellidos/), 'Ana García López');
     await user.type(screen.getByLabelText(/^Contraseña nueva/), GOOD_PASSWORD);
     await user.type(screen.getByLabelText(/^Repite la contraseña nueva/), GOOD_PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Activar cuenta' }));

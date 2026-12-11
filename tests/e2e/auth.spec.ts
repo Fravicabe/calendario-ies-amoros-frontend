@@ -59,6 +59,7 @@ test.describe('P4 · inicio de sesión y activación de cuenta', () => {
     await page.reload();
     await expect(page.getByRole('button', { name: 'Activar cuenta' })).toBeVisible();
 
+    await page.getByLabel(/^Tu nombre y apellidos/).fill('Ana García López');
     await page.getByLabel(/^Contraseña nueva( \*)?$/).fill('una frase larga de prueba');
     await page.getByLabel(/^Repite la contraseña nueva/).fill('una frase larga de prueba');
     await page.getByRole('button', { name: 'Activar cuenta' }).click();
@@ -68,6 +69,7 @@ test.describe('P4 · inicio de sesión y activación de cuenta', () => {
     expect(api.requests.find((r) => r.path === '/auth/activate')?.body).toEqual({
       token: TOKEN,
       password: 'una frase larga de prueba',
+      name: 'Ana García López',
     });
   });
 

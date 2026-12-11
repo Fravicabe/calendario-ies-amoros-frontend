@@ -5843,6 +5843,11 @@ export interface components {
             token: string;
             /** @description Entre 12 y 128 caracteres, no filtrada. */
             password: string;
+            /**
+             * @description Nombre y apellidos reales. Sin indicar se queda el provisional (en el alumnado, sale del correo). El profesorado del curso puede corregirlo después.
+             * @example Ana García López
+             */
+            name?: string;
         };
         MeResponse: {
             user: components["schemas"]["User"];

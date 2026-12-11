@@ -51,11 +51,14 @@
     },
     "activate": {
       "title": "Activa el teu compte",
-      "intro": "Tria una contrasenya per a entrar al calendari. Només ho hauràs de fer una vegada.",
+      "intro": "Activa el teu compte: escriu el teu nom real i tria una contrasenya per a entrar al calendari. Només ho hauràs de fer una vegada.",
       "submit": "Activa el compte",
       "goToLogin": "Ves a iniciar la sessió",
       "incomplete": "Este enllaç està incomplet: li falta el codi del final. Obri'l una altra vegada tal com està des del missatge en què et va arribar. Si continua sense funcionar, demana'n un de nou al teu professor o professora.",
-      "alreadyActive": "Ja has activat el compte? Inicia la sessió."
+      "alreadyActive": "Ja has activat el compte? Inicia la sessió.",
+      "nameLabel": "El teu nom i cognoms",
+      "nameHint": "Així et veurà el professorat. Si t'equivoques, el teu professor o professora el pot corregir.",
+      "nameEmpty": "Escriu el teu nom i cognoms."
     },
     "changePassword": {
       "title": "Canvia la contrasenya",
