@@ -23,6 +23,7 @@ test('primera configuración: crear la cuenta de administración y activarla', a
   await page.getByRole('link', { name: 'Elegir mi contraseña' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Activar tu cuenta' })).toBeVisible();
+  await page.getByLabel(/^Tu nombre y apellidos/).fill('Jefatura de Prueba');
   await page.getByLabel(/^Contraseña nueva( \*)?$/).fill('una frase larga de prueba');
   await page.getByLabel(/^Repite la contraseña nueva/).fill('una frase larga de prueba');
   await page.getByRole('button', { name: 'Activar cuenta' }).click();
@@ -37,5 +38,6 @@ test('primera configuración: crear la cuenta de administración y activarla', a
   expect(api.requests.find((r) => r.path === '/auth/activate')?.body).toEqual({
     token: SETUP_TOKEN,
     password: 'una frase larga de prueba',
+    name: 'Jefatura de Prueba',
   });
 });

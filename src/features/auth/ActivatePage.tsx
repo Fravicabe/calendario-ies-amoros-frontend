@@ -6,6 +6,7 @@ import { api, ApiError, unwrap } from '../../api/client';
 import { usePageTitle } from '../../app/usePageTitle';
 import { Button } from '../../components/Button';
 import { Notice } from '../../components/Notice';
+import { TextField } from '../../components/TextField';
 import { errorMessage } from '../../api/error-message';
 import { NewPasswordFields } from './NewPasswordFields';
 import { startSession } from './session';
@@ -18,7 +19,8 @@ import {
 import './auth.css';
 
 /**
- * Activación de la cuenta desde el enlace de la invitación (`/activar#<token>`). El token va
+ * Activación de la cuenta desde el enlace de la invitación (`/activar#<token>`): nombre real
+ * (el que sale del correo suele ser una abreviatura) y contraseña. El token va
  * tras "#", así que nunca llega a los registros de ningún servidor.
  * Se queda en la dirección hasta activar la cuenta: si se quitara al leerlo, recargar, volver
  * atrás o pulsar «Abrir en el navegador» desde WhatsApp o Instagram dejaría el enlace sin
@@ -34,10 +36,16 @@ export function ActivatePage() {
   const token = location.hash.slice(1);
   const [values, setValues] = useState<NewPasswordValues>({ password: '', repeat: '' });
   const [errors, setErrors] = useState<NewPasswordErrors>({});
+  const [name, setName] = useState('');
+  const [nameError, setNameError] = useState<string | undefined>();
 
   const activate = useMutation({
     mutationFn: () =>
-      unwrap(api.POST('/auth/activate', { body: { token, password: values.password } })),
+      unwrap(
+        api.POST('/auth/activate', {
+          body: { token, password: values.password, name: name.trim() },
+        }),
+      ),
     onSuccess: async ({ user }) => {
       await startSession(queryClient, user);
       await navigate('/calendario', { replace: true });
@@ -57,8 +65,10 @@ export function ActivatePage() {
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next = validateNewPassword(t, values);
+    const nextNameError = name.trim() ? undefined : t('auth.activate.nameEmpty');
     setErrors(next);
-    if (next.password || next.repeat) return;
+    setNameError(nextNameError);
+    if (nextNameError || next.password || next.repeat) return;
     activate.mutate();
   };
 
@@ -78,6 +88,19 @@ export function ActivatePage() {
         </Notice>
       )}
       <form noValidate onSubmit={onSubmit}>
+        <TextField
+          label={t('auth.activate.nameLabel')}
+          hint={t('auth.activate.nameHint')}
+          name="name"
+          autoComplete="name"
+          maxLength={100}
+          required
+          value={name}
+          error={nameError}
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+        />
         <NewPasswordFields values={values} errors={errors} onChange={setValues} />
         <Button type="submit" busy={activate.isPending}>
           {t('auth.activate.submit')}

@@ -5,6 +5,7 @@ Resumen de lo que se ha ido añadiendo, de lo más reciente a lo más antiguo. C
 ## 2026-12-11
 
 - Mi curso: el profesorado pone el nombre real del alumno (el del correo suele ser una abreviatura).
+- Activar la cuenta: cada persona escribe su nombre real; si se equivoca, el profesorado del curso lo corrige.
 
 ## 2026-12-08
 

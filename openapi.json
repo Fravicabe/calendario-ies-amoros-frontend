@@ -177,6 +177,13 @@
           "password": {
             "type": "string",
             "description": "Entre 12 y 128 caracteres, no filtrada."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Nombre y apellidos reales. Sin indicar se queda el provisional (en el alumnado, sale del correo). El profesorado del curso puede corregirlo después.",
+            "example": "Ana García López"
           }
         },
         "required": [

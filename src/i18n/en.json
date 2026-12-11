@@ -51,11 +51,14 @@
     },
     "activate": {
       "title": "Activate your account",
-      "intro": "Choose a password to access the calendar. You only need to do this once.",
+      "intro": "Activate your account: enter your real name and choose a password to access the calendar. You only need to do this once.",
       "submit": "Activate account",
       "goToLogin": "Go to sign in",
       "incomplete": "This link is incomplete: the code at the end is missing. Open it again exactly as it came in the message you received. If it still doesn't work, ask your teacher for a new one.",
-      "alreadyActive": "Already activated your account? Sign in."
+      "alreadyActive": "Already activated your account? Sign in.",
+      "nameLabel": "Your full name",
+      "nameHint": "This is how teachers will see you. If you make a mistake, your teacher can correct it.",
+      "nameEmpty": "Enter your full name."
     },
     "changePassword": {
       "title": "Change your password",
