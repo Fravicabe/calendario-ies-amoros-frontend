@@ -130,6 +130,13 @@ export function mockCourseAdminApi(options: { mailWorks?: boolean } = {}) {
         },
       });
     }),
+    http.patch('/api/v1/courses/:id/students/:studentId', async ({ request, params }) => {
+      await record(request);
+      const student = students.find((s) => s.id === params.studentId);
+      if (!student) return error(404, 'STUDENT_NOT_FOUND');
+      student.name = ((await request.json()) as { name: string }).name;
+      return HttpResponse.json(student);
+    }),
     http.delete('/api/v1/courses/:id/students/:studentId', async ({ request, params }) => {
       await record(request);
       const index = students.findIndex((s) => s.id === params.studentId);

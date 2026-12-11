@@ -680,7 +680,14 @@
       "title": "Qué puede publicar el delegado",
       "intro": "Si quieres, el delegado y el subdelegado pueden poner exámenes y entregas de tus asignaturas para llevar el calendario al día. Tú puedes corregir o borrar lo que publiquen, y quitar el permiso cuando quieras.",
       "option": "Puede poner exámenes y entregas de {{subject}}"
-    }
+    },
+    "rename": "Cambiar nombre",
+    "renameTitle": "Cambiar el nombre de {{name}}",
+    "renameLabel": "Nombre y apellidos",
+    "renameHint": "El nombre que sale del correo suele ser una abreviatura. Este es el que verá todo el profesorado.",
+    "renameEmpty": "Escribe el nombre.",
+    "renameSave": "Guardar el nombre",
+    "renameCancel": "Cancelar"
   },
   "setup": {
     "title": "Primera configuración",

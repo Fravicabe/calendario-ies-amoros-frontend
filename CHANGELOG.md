@@ -2,6 +2,10 @@
 
 Resumen de lo que se ha ido añadiendo, de lo más reciente a lo más antiguo. Cada cambio llegó con su pull request (mira el historial de GitHub para el detalle).
 
+## 2026-12-11
+
+- Mi curso: el profesorado pone el nombre real del alumno (el del correo suele ser una abreviatura).
+
 ## 2026-12-08
 
 - Legado: catálogo y pendientes de gestión en bloques plegables por curso, con buscador.

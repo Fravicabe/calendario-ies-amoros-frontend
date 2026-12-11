@@ -95,6 +95,36 @@ describe('alumnado del curso', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('cambia el nombre provisional por el real', async () => {
+    const { user, api, container } = openCourse(`/mi-curso/${COURSE_ID}`);
+    const list = await screen.findByRole('list', { name: 'Alumnado' });
+    await user.click(
+      within(list).getByRole('button', { name: 'Cambiar nombre Bruno Invitado Prueba' }),
+    );
+    const form = screen.getByRole('form', { name: 'Cambiar el nombre de Bruno Invitado Prueba' });
+    const input = within(form).getByLabelText(/Nombre y apellidos/);
+    expect(input).toHaveFocus();
+    await expectNoA11yViolations(container);
+
+    await user.clear(input);
+    await user.click(within(form).getByRole('button', { name: 'Guardar el nombre' }));
+    expect(input).toHaveAccessibleDescription(/Escribe el nombre/);
+
+    await user.type(input, 'Bruno Martínez Soler');
+    await user.click(within(form).getByRole('button', { name: 'Guardar el nombre' }));
+    expect(
+      await within(list).findByRole('heading', { name: 'Bruno Martínez Soler' }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        within(list).getByRole('button', { name: 'Cambiar nombre Bruno Martínez Soler' }),
+      ).toHaveFocus();
+    });
+    expect(api.requests.find((c) => c.method === 'PATCH')?.body).toEqual({
+      name: 'Bruno Martínez Soler',
+    });
+  });
+
   it('retira a un alumno con confirmación y se puede deshacer', async () => {
     const { api, user, container } = openCourse(`/mi-curso/${COURSE_ID}`);
     await user.click(

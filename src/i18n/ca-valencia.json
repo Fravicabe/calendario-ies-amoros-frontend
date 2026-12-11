@@ -680,7 +680,14 @@
       "title": "Què pot publicar el delegat",
       "intro": "Si vols, el delegat i el subdelegat poden posar exàmens i entregues de les teues assignatures per a portar el calendari al dia. Tu pots corregir o esborrar el que publiquen, i llevar el permís quan vulgues.",
       "option": "Pot posar exàmens i entregues de {{subject}}"
-    }
+    },
+    "rename": "Canviar el nom",
+    "renameTitle": "Canviar el nom de {{name}}",
+    "renameLabel": "Nom i cognoms",
+    "renameHint": "El nom que ix del correu sol ser una abreviatura. Este és el que veurà tot el professorat.",
+    "renameEmpty": "Escriu el nom.",
+    "renameSave": "Guardar el nom",
+    "renameCancel": "Cancel·lar"
   },
   "setup": {
     "title": "Primera configuració",
