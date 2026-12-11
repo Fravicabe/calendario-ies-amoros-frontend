@@ -26,7 +26,7 @@
     "label": "Principal",
     "calendar": "Calendario",
     "workload": "Carga del curso",
-    "myCourse": "Mi curso",
+    "myCourse": "Mi alumnado",
     "admin": "Administración",
     "settings": "Ajustes",
     "legacy": "Legado"
@@ -230,7 +230,8 @@
       "subjects": "Asignaturas",
       "schoolCalendar": "Calendario escolar",
       "limits": "Límites de carga",
-      "admins": "Cuentas de administración"
+      "admins": "Cuentas de administración",
+      "students": "Alumnado"
     },
     "home": {
       "title": "Panel de administración"
@@ -593,6 +594,11 @@
       "confirmTitle": "¿Quitar la verificación en dos pasos de {{name}}?",
       "confirmText": "Hazlo solo si {{name}} ha perdido el móvil y sus códigos de recuperación, y has comprobado que te lo pide en persona. Podrá entrar solo con la contraseña hasta que la vuelva a activar.",
       "done": "{{name}} ya puede entrar solo con su contraseña. Recuérdale que vuelva a activar la verificación en dos pasos."
+    },
+    "students": {
+      "title": "Alumnado",
+      "intro": "Elige un curso para ver su alumnado o invitar alumnos nuevos.",
+      "empty": "Todavía no hay cursos en {{year}}. Créalos en «Cursos»."
     }
   },
   "invitation": {
@@ -605,7 +611,7 @@
   },
   "courseAdmin": {
     "noCourses": "Todavía no impartes en ningún curso ni eres tutor o tutora. La jefatura de estudios te asigna las asignaturas y las tutorías.",
-    "choose": "Elige el curso que quieres gestionar.",
+    "choose": "Elige un curso para ver su alumnado o invitar a alguien.",
     "roles": {
       "tutor": "Tutoría",
       "teacher": "Impartes clase"
@@ -615,9 +621,9 @@
     "backToCourses": "Volver a mis cursos",
     "backToAllCourses": "Volver a los cursos",
     "backToCourse": "Volver a {{name}}",
-    "admit": "Admitir alumnos",
+    "admit": "Invitar alumnos",
     "students": "Alumnado",
-    "empty": "Todavía no hay alumnos en este curso.",
+    "empty": "Empieza invitando al alumnado con sus correos del centro. Puedes pegar la lista entera de una vez.",
     "withdraw": "Retirar del curso",
     "confirmTitle": "¿Retirar a {{name}}?",
     "confirmText": "Dejará de ver el calendario de {{course}} en el momento. Si es delegado o subdelegado, dejará de serlo.",
@@ -635,8 +641,8 @@
       "saved": "Delegados guardados."
     },
     "admitPage": {
-      "title": "Admitir alumnos",
-      "intro": "Pega los correos del centro del alumnado de {{name}}. Cada alumno recibirá una invitación para elegir su contraseña.",
+      "title": "Invitar alumnos",
+      "intro": "Pega los correos del centro del alumnado de {{name}}. A cada alumno le llegará una invitación para elegir su contraseña.",
       "emails": "Correos del alumnado",
       "emailsHint": "Terminan en @alu.edu.gva.es. Puedes pegar una columna de Excel o una lista separada por comas. Máximo 100 cada vez.",
       "count_one": "{{count}} correo detectado.",
@@ -645,8 +651,8 @@
       "allSubjects": "Todas las del curso",
       "someSubjects": "Solo algunas",
       "noSubjects": "Este curso aún no tiene asignaturas.",
-      "submit_one": "Admitir {{count}} alumno",
-      "submit_other": "Admitir {{count}} alumnos",
+      "submit_one": "Invitar {{count}} alumno",
+      "submit_other": "Invitar {{count}} alumnos",
       "errors": {
         "empty": "Pega al menos un correo.",
         "tooMany": "Has pegado {{count}} correos. El máximo es {{max}} cada vez: divide la lista.",
@@ -692,7 +698,26 @@
     "renameHint": "El nombre que sale del correo suele ser una abreviatura. Este es el que verá todo el profesorado.",
     "renameEmpty": "Escribe el nombre.",
     "renameSave": "Guardar el nombre",
-    "renameCancel": "Cancelar"
+    "renameCancel": "Cancelar",
+    "view": "Ver alumnado",
+    "inviteTitle": "¿Falta alguien?",
+    "inviteText": "Pega sus correos @alu.edu.gva.es y les llegará una invitación para entrar.",
+    "emptyTitle": "Todavía no hay nadie en este curso",
+    "summary": {
+      "label": "Resumen del alumnado",
+      "total_one": "{{count}} alumno",
+      "total_other": "{{count}} alumnos",
+      "active_one": "{{count}} con la cuenta activa",
+      "active_other": "{{count}} con la cuenta activa",
+      "invited_one": "{{count}} invitación pendiente",
+      "invited_other": "{{count}} invitaciones pendientes"
+    },
+    "badge": {
+      "invited": "Invitación pendiente",
+      "active": "Cuenta activa",
+      "disabled": "Cuenta desactivada"
+    },
+    "invitedHint": "Aún no ha elegido su contraseña."
   },
   "setup": {
     "title": "Primera configuración",

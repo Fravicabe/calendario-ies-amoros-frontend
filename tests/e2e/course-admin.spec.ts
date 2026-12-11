@@ -12,12 +12,12 @@ test.describe('P4 · admitir y retirar alumnos', () => {
     await expect(page).toHaveURL(new RegExp(`/mi-curso/${course.id}$`));
     await expectAccessible(page);
 
-    await page.getByRole('link', { name: 'Admitir alumnos' }).click();
+    await page.getByRole('link', { name: 'Invitar alumnos' }).click();
     await page
       .getByLabel('Correos del alumnado')
       .fill('nuevo.uno@alu.edu.gva.es\nalguien@gmail.com, nuevo.dos@alu.edu.gva.es');
     await expect(page.getByText('3 correos detectados.')).toBeVisible();
-    await page.getByRole('button', { name: 'Admitir 3 alumnos' }).click();
+    await page.getByRole('button', { name: 'Invitar 3 alumnos' }).click();
 
     const summary = page.getByRole('status').filter({ hasText: 'Resultado' });
     await expect(summary).toContainText('2 alumnos nuevos invitados.');

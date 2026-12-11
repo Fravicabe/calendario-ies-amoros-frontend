@@ -26,7 +26,7 @@
     "label": "Main",
     "calendar": "Calendar",
     "workload": "Course workload",
-    "myCourse": "My course",
+    "myCourse": "My students",
     "admin": "Administration",
     "settings": "Settings",
     "legacy": "Legacy"
@@ -230,7 +230,8 @@
       "subjects": "Subjects",
       "schoolCalendar": "School calendar",
       "limits": "Workload limits",
-      "admins": "Admin accounts"
+      "admins": "Admin accounts",
+      "students": "Students"
     },
     "home": {
       "title": "Admin panel"
@@ -593,6 +594,11 @@
       "confirmTitle": "Remove two-step verification for {{name}}?",
       "confirmText": "Only do this if {{name}} has lost their phone and recovery codes, and you have checked in person that they are asking for it. They can sign in with just the password until they turn it on again.",
       "done": "{{name}} can now sign in with just the password. Remind them to turn two-step verification on again."
+    },
+    "students": {
+      "title": "Students",
+      "intro": "Choose a course to see its students or invite new ones.",
+      "empty": "There are no courses in {{year}} yet. Create them in “Courses”."
     }
   },
   "invitation": {
@@ -605,7 +611,7 @@
   },
   "courseAdmin": {
     "noCourses": "You don't teach any course and aren't a form tutor yet. The head of studies assigns subjects and tutor groups.",
-    "choose": "Choose the course you want to manage.",
+    "choose": "Choose a course to see its students or invite someone.",
     "roles": {
       "tutor": "Form tutor",
       "teacher": "You teach here"
@@ -615,9 +621,9 @@
     "backToCourses": "Back to my courses",
     "backToAllCourses": "Back to courses",
     "backToCourse": "Back to {{name}}",
-    "admit": "Admit students",
+    "admit": "Invite students",
     "students": "Students",
-    "empty": "There are no students in this course yet.",
+    "empty": "Start by inviting the students with their school emails. You can paste the whole list at once.",
     "withdraw": "Remove from the course",
     "confirmTitle": "Remove {{name}}?",
     "confirmText": "They will stop seeing the {{course}} calendar immediately. If they are class representative or deputy, they will stop being one.",
@@ -635,8 +641,8 @@
       "saved": "Representatives saved."
     },
     "admitPage": {
-      "title": "Admit students",
-      "intro": "Paste the school emails of the {{name}} students. Each student will get an invitation to choose a password.",
+      "title": "Invite students",
+      "intro": "Paste the school emails of the students of {{name}}. Each student will get an invitation to choose their password.",
       "emails": "Student emails",
       "emailsHint": "They end in @alu.edu.gva.es. You can paste an Excel column or a comma-separated list. Up to 100 at a time.",
       "count_one": "{{count}} email found.",
@@ -645,8 +651,8 @@
       "allSubjects": "All the course's subjects",
       "someSubjects": "Only some",
       "noSubjects": "This course has no subjects yet.",
-      "submit_one": "Admit {{count}} student",
-      "submit_other": "Admit {{count}} students",
+      "submit_one": "Invite {{count}} student",
+      "submit_other": "Invite {{count}} students",
       "errors": {
         "empty": "Paste at least one email.",
         "tooMany": "You pasted {{count}} emails. The maximum is {{max}} at a time: split the list.",
@@ -692,7 +698,26 @@
     "renameHint": "The name taken from the email is usually an abbreviation. This is the one all teachers will see.",
     "renameEmpty": "Type the name.",
     "renameSave": "Save name",
-    "renameCancel": "Cancel"
+    "renameCancel": "Cancel",
+    "view": "See students",
+    "inviteTitle": "Someone missing?",
+    "inviteText": "Paste their @alu.edu.gva.es emails and they will get an invitation to sign in.",
+    "emptyTitle": "Nobody in this course yet",
+    "summary": {
+      "label": "Students summary",
+      "total_one": "{{count}} student",
+      "total_other": "{{count}} students",
+      "active_one": "{{count}} with an active account",
+      "active_other": "{{count}} with an active account",
+      "invited_one": "{{count}} pending invitation",
+      "invited_other": "{{count}} pending invitations"
+    },
+    "badge": {
+      "invited": "Invitation pending",
+      "active": "Active account",
+      "disabled": "Account disabled"
+    },
+    "invitedHint": "Hasn't chosen a password yet."
   },
   "setup": {
     "title": "First-time setup",

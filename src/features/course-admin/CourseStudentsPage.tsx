@@ -8,6 +8,13 @@ import { usePageTitle } from '../../app/usePageTitle';
 import { Button } from '../../components/Button';
 import '../../components/components.css';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import {
+  BackpackIcon,
+  CloseIcon,
+  MailIcon,
+  SuccessIcon,
+  UserPlusIcon,
+} from '../../components/icons';
 import { InvitationLink } from '../../components/InvitationLink';
 import { Notice } from '../../components/Notice';
 import { TextField } from '../../components/TextField';
@@ -18,6 +25,7 @@ import { useSession } from '../auth/session';
 import { DelegatesForm } from './DelegatesForm';
 import { DelegateSubjectsForm } from './DelegateSubjectsForm';
 import { useManagedCourse, type CourseAdminPaths } from './useManagedCourse';
+import './course-admin.css';
 import type { ManagedCourse } from './useManagedCourses';
 
 /** Alumnado de un curso: admitir, reenviar invitaciones, retirar y nombrar delegados. */
@@ -135,9 +143,20 @@ function CourseStudents({ course, paths }: { course: ManagedCourse; paths: Cours
           {errorMessage(t, error)}
         </Notice>
       )}
-      {course.teaches && (
-        <div className="admin-actions">
-          <Link className="btn btn--primary" to={paths.admit}>
+      {students.isSuccess && students.data.length > 0 && (
+        <StudentSummary students={students.data} />
+      )}
+      {course.teaches && !(students.isSuccess && students.data.length === 0) && (
+        <div className="invite-cta">
+          <span className="invite-cta__icon" aria-hidden="true">
+            <UserPlusIcon size={28} />
+          </span>
+          <div className="invite-cta__text">
+            <p className="invite-cta__title">{t('courseAdmin.inviteTitle')}</p>
+            <p>{t('courseAdmin.inviteText')}</p>
+          </div>
+          <Link className="btn btn--primary invite-cta__button" to={paths.admit}>
+            <UserPlusIcon size={20} />
             {t('courseAdmin.admit')}
           </Link>
         </div>
@@ -150,9 +169,23 @@ function CourseStudents({ course, paths }: { course: ManagedCourse; paths: Cours
           {errorMessage(t, students.error)}
         </Notice>
       )}
-      {students.isSuccess && students.data.length === 0 && <p>{t('courseAdmin.empty')}</p>}
+      {students.isSuccess && students.data.length === 0 && (
+        <div className="students-empty">
+          <span className="students-empty__icon" aria-hidden="true">
+            <BackpackIcon size={40} />
+          </span>
+          <p className="students-empty__title">{t('courseAdmin.emptyTitle')}</p>
+          <p>{t('courseAdmin.empty')}</p>
+          {course.teaches && (
+            <Link className="btn btn--primary" to={paths.admit}>
+              <UserPlusIcon size={20} />
+              {t('courseAdmin.admit')}
+            </Link>
+          )}
+        </div>
+      )}
       {students.isSuccess && students.data.length > 0 && (
-        <ul className="course-list" aria-label={t('courseAdmin.students')}>
+        <ul className="student-cards" aria-label={t('courseAdmin.students')}>
           {students.data.map((student) => (
             <StudentItem
               key={student.id}
@@ -224,8 +257,25 @@ function StudentItem({
   // Al cerrar el formulario, el foco vuelve a «Cambiar nombre».
   const renameButtonId = useId();
   return (
-    <li className="course-list__item">
-      <h3 className="course-list__name">{student.name}</h3>
+    <li className={`student-card student-card--${student.status}`}>
+      <div className="student-card__head">
+        <span
+          className="student-card__avatar"
+          data-initials={initials(student.name)}
+          aria-hidden="true"
+        />
+        <div className="student-card__who">
+          <h3 className="student-card__name">{student.name}</h3>
+          <p className="student-card__email">{student.email}</p>
+        </div>
+      </div>
+      <p className={`student-badge student-badge--${student.status}`}>
+        <StatusIcon status={student.status} />
+        {t(`courseAdmin.badge.${student.status}`)}
+      </p>
+      {student.status === 'invited' && (
+        <p className="student-card__hint">{t('courseAdmin.invitedHint')}</p>
+      )}
       {renaming && (
         <RenameForm
           courseId={courseId}
@@ -236,10 +286,8 @@ function StudentItem({
           }}
         />
       )}
-      <p className="course-list__meta">{student.email}</p>
-      <p className="course-list__meta">{t(`admin.teachers.status.${student.status}`)}</p>
       {canManage && (
-        <div className="admin-actions">
+        <div className="student-card__actions">
           {student.status === 'invited' && !resend.isSuccess && (
             <Button
               variant="secondary"
@@ -363,4 +411,43 @@ function RenameForm({
       </div>
     </form>
   );
+}
+
+/** Resumen en cifras: cuántos hay, cuántos ya entran y cuántos tienen la invitación pendiente. */
+function StudentSummary({ students }: { students: readonly CourseStudent[] }) {
+  const { t } = useTranslation();
+  const active = students.filter((s) => s.status === 'active').length;
+  const invited = students.filter((s) => s.status === 'invited').length;
+  return (
+    <ul className="student-summary" aria-label={t('courseAdmin.summary.label')}>
+      <li className="student-summary__item">
+        <BackpackIcon size={22} />
+        {t('courseAdmin.summary.total', { count: students.length })}
+      </li>
+      <li className="student-summary__item student-summary__item--active">
+        <SuccessIcon size={22} />
+        {t('courseAdmin.summary.active', { count: active })}
+      </li>
+      {invited > 0 && (
+        <li className="student-summary__item student-summary__item--invited">
+          <MailIcon size={22} />
+          {t('courseAdmin.summary.invited', { count: invited })}
+        </li>
+      )}
+    </ul>
+  );
+}
+
+function StatusIcon({ status }: { status: CourseStudent['status'] }) {
+  if (status === 'active') return <SuccessIcon size={16} />;
+  if (status === 'invited') return <MailIcon size={16} />;
+  return <CloseIcon size={16} />;
+}
+
+/** Iniciales para el avatar (van por CSS: el nombre ya se lee al lado). */
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  const first = words[0]?.[0] ?? '';
+  const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? '') : '';
+  return (first + last).toLocaleUpperCase();
 }

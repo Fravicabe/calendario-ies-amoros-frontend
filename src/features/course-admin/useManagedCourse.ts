@@ -8,13 +8,13 @@ export interface CourseAdminPaths {
   courses: string;
   /** Alumnado del curso. */
   students: string;
-  /** Admitir alumnos en el curso. */
+  /** Invitar alumnos al curso. */
   admit: string;
 }
 
 /**
  * El curso que se gestiona y las direcciones de sus pantallas. El profesorado llega desde
- * "Mi curso" (cursos de su sesión); la administración, desde el panel, y puede gestionar el
+ * "Mi alumnado" (cursos de su sesión); la administración, desde el panel, y puede gestionar el
  * alumnado de cualquier curso (pero no nombra delegados: eso es del tutor).
  */
 export function useManagedCourse(courseId: string): {
@@ -31,9 +31,9 @@ export function useManagedCourse(courseId: string): {
 
   const paths: CourseAdminPaths = fromPanel
     ? {
-        courses: '/admin/cursos',
-        students: `/admin/cursos/${courseId}/alumnado`,
-        admit: `/admin/cursos/${courseId}/alumnado/admitir`,
+        courses: '/admin/alumnado',
+        students: `/admin/alumnado/${courseId}`,
+        admit: `/admin/alumnado/${courseId}/invitar`,
       }
     : {
         courses: '/mi-curso',
