@@ -26,7 +26,7 @@
     "label": "Principal",
     "calendar": "Calendari",
     "workload": "Càrrega del curs",
-    "myCourse": "El meu curs",
+    "myCourse": "El meu alumnat",
     "admin": "Administració",
     "settings": "Ajustos",
     "legacy": "Llegat"
@@ -230,7 +230,8 @@
       "subjects": "Assignatures",
       "schoolCalendar": "Calendari escolar",
       "limits": "Límits de càrrega",
-      "admins": "Comptes d'administració"
+      "admins": "Comptes d'administració",
+      "students": "Alumnat"
     },
     "home": {
       "title": "Tauler d'administració"
@@ -593,6 +594,11 @@
       "confirmTitle": "Vols llevar la verificació en dos passos de {{name}}?",
       "confirmText": "Fes-ho només si {{name}} ha perdut el mòbil i els codis de recuperació, i has comprovat que t'ho demana en persona. Podrà entrar només amb la contrasenya fins que la torne a activar.",
       "done": "{{name}} ja pot entrar només amb la contrasenya. Recorda-li que torne a activar la verificació en dos passos."
+    },
+    "students": {
+      "title": "Alumnat",
+      "intro": "Tria un curs per a vore el seu alumnat o convidar alumnes nous.",
+      "empty": "Encara no hi ha cursos en {{year}}. Crea’ls en «Cursos»."
     }
   },
   "invitation": {
@@ -605,7 +611,7 @@
   },
   "courseAdmin": {
     "noCourses": "Encara no impartixes en cap curs ni eres tutor o tutora. La prefectura d'estudis t'assigna les assignatures i les tutories.",
-    "choose": "Tria el curs que vols gestionar.",
+    "choose": "Tria un curs per a vore el seu alumnat o convidar algú.",
     "roles": {
       "tutor": "Tutoria",
       "teacher": "Hi fas classe"
@@ -615,9 +621,9 @@
     "backToCourses": "Tornar als meus cursos",
     "backToAllCourses": "Tornar als cursos",
     "backToCourse": "Tornar a {{name}}",
-    "admit": "Admetre alumnes",
+    "admit": "Convidar alumnes",
     "students": "Alumnat",
-    "empty": "Encara no hi ha alumnes en este curs.",
+    "empty": "Comença convidant l'alumnat amb els seus correus del centre. Pots apegar la llista sencera d'una vegada.",
     "withdraw": "Retirar del curs",
     "confirmTitle": "Vols retirar {{name}}?",
     "confirmText": "Deixarà de veure el calendari de {{course}} en el moment. Si és delegat o subdelegat, deixarà de ser-ho.",
@@ -635,8 +641,8 @@
       "saved": "Delegats guardats."
     },
     "admitPage": {
-      "title": "Admetre alumnes",
-      "intro": "Apega els correus del centre de l'alumnat de {{name}}. Cada alumne rebrà una invitació per a triar la contrasenya.",
+      "title": "Convidar alumnes",
+      "intro": "Apega els correus del centre de l'alumnat de {{name}}. A cada alumne li arribarà una invitació per a triar la seua contrasenya.",
       "emails": "Correus de l'alumnat",
       "emailsHint": "Acaben en @alu.edu.gva.es. Pots apegar una columna d'Excel o una llista separada per comes. Màxim 100 cada vegada.",
       "count_one": "{{count}} correu detectat.",
@@ -645,8 +651,8 @@
       "allSubjects": "Totes les del curs",
       "someSubjects": "Només algunes",
       "noSubjects": "Este curs encara no té assignatures.",
-      "submit_one": "Admetre {{count}} alumne",
-      "submit_other": "Admetre {{count}} alumnes",
+      "submit_one": "Convidar {{count}} alumne",
+      "submit_other": "Convidar {{count}} alumnes",
       "errors": {
         "empty": "Apega almenys un correu.",
         "tooMany": "Has apegat {{count}} correus. El màxim és {{max}} cada vegada: dividix la llista.",
@@ -692,7 +698,26 @@
     "renameHint": "El nom que ix del correu sol ser una abreviatura. Este és el que veurà tot el professorat.",
     "renameEmpty": "Escriu el nom.",
     "renameSave": "Guardar el nom",
-    "renameCancel": "Cancel·lar"
+    "renameCancel": "Cancel·lar",
+    "view": "Vore alumnat",
+    "inviteTitle": "Falta algú?",
+    "inviteText": "Apega els seus correus @alu.edu.gva.es i els arribarà una invitació per a entrar.",
+    "emptyTitle": "Encara no hi ha ningú en este curs",
+    "summary": {
+      "label": "Resum de l'alumnat",
+      "total_one": "{{count}} alumne",
+      "total_other": "{{count}} alumnes",
+      "active_one": "{{count}} amb el compte actiu",
+      "active_other": "{{count}} amb el compte actiu",
+      "invited_one": "{{count}} invitació pendent",
+      "invited_other": "{{count}} invitacions pendents"
+    },
+    "badge": {
+      "invited": "Invitació pendent",
+      "active": "Compte actiu",
+      "disabled": "Compte desactivat"
+    },
+    "invitedHint": "Encara no ha triat la seua contrasenya."
   },
   "setup": {
     "title": "Primera configuració",

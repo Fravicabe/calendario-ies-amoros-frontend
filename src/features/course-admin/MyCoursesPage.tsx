@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate } from 'react-router';
+import { Navigate } from 'react-router';
 import { usePageTitle } from '../../app/usePageTitle';
 import '../admin/admin.css';
+import { CourseCards } from './CourseCards';
 import { useManagedCourses } from './useManagedCourses';
 
-/** Cursos del profesor. Con uno solo, entra directamente en él. */
+/** Cursos del profesor, en tarjetas. Con uno solo, entra directamente en él. */
 export function MyCoursesPage() {
   const { t } = useTranslation();
   usePageTitle(t('nav.myCourse'));
@@ -20,24 +21,22 @@ export function MyCoursesPage() {
       ) : (
         <>
           <p>{t('courseAdmin.choose')}</p>
-          <ul className="admin-sections">
-            {courses.map((course) => (
-              <li key={course.id}>
-                <Link to={`/mi-curso/${course.id}`} className="admin-sections__link">
-                  <span className="admin-sections__title">{course.name}</span>
-                  <span className="admin-sections__text">
-                    {[
-                      course.academicYear,
-                      course.tutors ? t('courseAdmin.roles.tutor') : null,
-                      course.teaches ? t('courseAdmin.roles.teacher') : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <CourseCards
+            headingLevel={2}
+            courses={courses.map((course) => ({
+              id: course.id,
+              name: course.name,
+              meta: [
+                course.academicYear,
+                course.tutors ? t('courseAdmin.roles.tutor') : null,
+                course.teaches ? t('courseAdmin.roles.teacher') : null,
+              ]
+                .filter(Boolean)
+                .join(' · '),
+              students: `/mi-curso/${course.id}`,
+              invite: course.teaches ? `/mi-curso/${course.id}/admitir` : undefined,
+            }))}
+          />
         </>
       )}
     </>

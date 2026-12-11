@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Schemas } from '../../src/api/client';
@@ -328,5 +328,39 @@ describe('cambiar y archivar un curso', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'No encontramos ese curso' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('alumnado desde el panel', () => {
+  it('muestra los cursos en tarjetas con «Invitar alumnos» a la vista', async () => {
+    const { container, user, router } = openAdmin('/admin/alumnado', {
+      // Objetos nuevos: otras pruebas cambian DAW1 y DAW2 en el simulador.
+      courses: [
+        course(DAW1.id, '1º DAW', { tutorId: fakeTeachers[0].id }),
+        course(DAW2.id, '2º DAW'),
+        course('665f0000000000000000c003', '1º SMR', { cycle: 'SMR' }),
+      ],
+    });
+    await screen.findByRole('heading', { level: 1, name: 'Alumnado' });
+    const menu = screen.getByRole('navigation', { name: 'Secciones del panel' });
+    expect(within(menu).getByRole('link', { name: 'Alumnado' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    const daw = await screen.findByRole('list', { name: 'DAW' });
+    expect(
+      within(daw)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['1º DAW', '2º DAW']);
+    expect(within(daw).getByText('Tutoría: Pablo Bases Prueba')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'SMR' })).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+    await user.click(screen.getByRole('link', { name: 'Invitar alumnos 2º DAW' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(
+        '/admin/alumnado/665f0000000000000000c002/invitar',
+      );
+    });
   });
 });

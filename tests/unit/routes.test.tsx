@@ -63,7 +63,7 @@ describe('rutas protegidas por rol', () => {
   it.each([
     ['/admin', fakeAdmin, 'Panel de administración'],
     ['/carga', fakeTeacher, 'Carga del curso'],
-    ['/mi-curso', fakeTeacher, 'Mi curso'],
+    ['/mi-curso', fakeTeacher, 'Mi alumnado'],
     ['/ajustes', fakeStudent, 'Ajustes'],
   ])('en %s, el rol con permiso entra', async (path, user, title) => {
     signInAs(user);

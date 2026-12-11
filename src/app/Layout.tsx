@@ -16,8 +16,9 @@ interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { to: '/calendario', labelKey: 'nav.calendar' },
-  { to: '/carga', labelKey: 'nav.workload', roles: ['teacher'] },
+  // El alumnado, justo después del calendario: es lo que más busca el profesorado.
   { to: '/mi-curso', labelKey: 'nav.myCourse', roles: ['teacher'] },
+  { to: '/carga', labelKey: 'nav.workload', roles: ['teacher'] },
   { to: '/legado', labelKey: 'nav.legacy' },
 ];
 

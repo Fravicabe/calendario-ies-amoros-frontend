@@ -259,3 +259,30 @@ export function SearchIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function BackpackIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5 10a7 7 0 0 1 14 0v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" />
+      <path d="M9 6V4a3 3 0 0 1 6 0v2M8 14h8v4H8Z" />
+    </Svg>
+  );
+}
+
+export function UserPlusIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="9" cy="8" r="4" />
+      <path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6" />
+    </Svg>
+  );
+}
+
+export function MailIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </Svg>
+  );
+}

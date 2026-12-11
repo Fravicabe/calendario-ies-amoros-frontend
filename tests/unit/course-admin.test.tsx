@@ -42,17 +42,27 @@ describe('parseEmails', () => {
 
 describe('mis cursos', () => {
   it('con varios cursos, deja elegir', async () => {
-    const { user, router } = openCourse('/mi-curso', [
+    const { user, router, container } = openCourse('/mi-curso', [
       myCourse(['teacher']),
       myCourse(['tutor'], '665f0000000000000000c002', '2º DAW'),
       // Alumno en otro curso: no se gestiona desde aquí.
       myCourse(['student'], '665f0000000000000000c003', '1º SMR'),
     ]);
-    await screen.findByRole('heading', { level: 1, name: 'Mi curso' });
-    expect(screen.getAllByRole('link', { name: /DAW/ })).toHaveLength(2);
-    expect(screen.queryByRole('link', { name: /SMR/ })).toBeNull();
-    expect(screen.getByRole('link', { name: /2º DAW/ })).toHaveTextContent('Tutoría');
-    await user.click(screen.getByRole('link', { name: /^1º DAW/ }));
+    await screen.findByRole('heading', { level: 1, name: 'Mi alumnado' });
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+    ).toEqual(['1º DAW', '2º DAW']);
+    expect(screen.queryByRole('heading', { name: /SMR/ })).toBeNull();
+    expect(screen.getByText('2026-2027 · Tutoría')).toBeInTheDocument();
+    // Solo se invita donde se imparte clase: el tutor de 2º DAW no.
+    expect(screen.getByRole('link', { name: 'Invitar alumnos 1º DAW' })).toHaveAttribute(
+      'href',
+      `/mi-curso/${COURSE_ID}/admitir`,
+    );
+    expect(screen.queryByRole('link', { name: 'Invitar alumnos 2º DAW' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ver alumnado 2º DAW' })).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+    await user.click(screen.getByRole('link', { name: 'Ver alumnado 1º DAW' }));
     await screen.findByRole('heading', { level: 1, name: 'Alumnado de 1º DAW' });
     expect(router.state.location.pathname).toBe(`/mi-curso/${COURSE_ID}`);
   });
@@ -92,6 +102,28 @@ describe('alumnado del curso', () => {
       within(list).getByRole('button', { name: 'Reenviar la invitación a Bruno Invitado Prueba' }),
     ).toBeInTheDocument();
     await screen.findByRole('heading', { level: 2, name: 'Delegado y subdelegado' });
+    // Resumen en cifras y estado de cada uno, con texto (el color solo acompaña).
+    const summary = screen.getByRole('list', { name: 'Resumen del alumnado' });
+    expect(
+      within(summary)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['3 alumnos', '2 con la cuenta activa', '1 invitación pendiente']);
+    expect(within(list).getAllByText('Cuenta activa')).toHaveLength(2);
+    expect(within(list).getByText('Invitación pendiente')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Invitar alumnos' })).toHaveAttribute(
+      'href',
+      `/mi-curso/${COURSE_ID}/admitir`,
+    );
+    await expectNoA11yViolations(container);
+  });
+
+  it('sin alumnado, invita a empezar con un botón bien visible', async () => {
+    const { api, container } = openCourse(`/mi-curso/${COURSE_ID}`);
+    api.students.length = 0;
+    expect(await screen.findByText('Todavía no hay nadie en este curso')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Alumnado' })).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Invitar alumnos' })).toHaveLength(1);
     await expectNoA11yViolations(container);
   });
 
@@ -201,7 +233,7 @@ describe('alumnado del curso', () => {
   it('un tutor que no imparte en el curso ve el alumnado pero no lo gestiona', async () => {
     openCourse(`/mi-curso/${COURSE_ID}`, [myCourse(['tutor'])]);
     await screen.findByRole('list', { name: 'Alumnado' });
-    expect(screen.queryByRole('link', { name: 'Admitir alumnos' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Invitar alumnos' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Retirar/ })).toBeNull();
     expect(await screen.findByLabelText('Delegado o delegada')).toBeInTheDocument();
   });
@@ -209,7 +241,7 @@ describe('alumnado del curso', () => {
   it('quien imparte sin ser tutor no nombra delegados', async () => {
     openCourse(`/mi-curso/${COURSE_ID}`, [myCourse(['teacher'])]);
     await screen.findByRole('list', { name: 'Alumnado' });
-    expect(screen.getByRole('link', { name: 'Admitir alumnos' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Invitar alumnos' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Delegado y subdelegado' })).toBeNull();
   });
 });
@@ -285,8 +317,8 @@ describe('qué puede publicar el delegado', () => {
 describe('admitir alumnos', () => {
   it('pega una lista, elige asignaturas y muestra el informe correo a correo', async () => {
     const { api, user, container } = openCourse(`/mi-curso/${COURSE_ID}`);
-    await user.click(await screen.findByRole('link', { name: 'Admitir alumnos' }));
-    await screen.findByRole('heading', { level: 1, name: 'Admitir alumnos' });
+    await user.click(await screen.findByRole('link', { name: 'Invitar alumnos' }));
+    await screen.findByRole('heading', { level: 1, name: 'Invitar alumnos' });
     await expectNoA11yViolations(container);
 
     const box = screen.getByLabelText('Correos del alumnado');
@@ -299,7 +331,7 @@ describe('admitir alumnos', () => {
     await user.click(screen.getByRole('radio', { name: 'Solo algunas' }));
     await user.click(await screen.findByRole('checkbox', { name: 'Programación' }));
     await user.selectOptions(screen.getByLabelText('Idioma de la invitación'), 'ca-valencia');
-    await user.click(screen.getByRole('button', { name: 'Admitir 4 alumnos' }));
+    await user.click(screen.getByRole('button', { name: 'Invitar 4 alumnos' }));
 
     const summary = await screen.findByRole('status');
     expect(summary).toHaveTextContent('2 alumnos nuevos invitados.');
@@ -329,7 +361,7 @@ describe('admitir alumnos', () => {
     const { user } = openCourse(`/mi-curso/${COURSE_ID}/admitir`, undefined, { mailWorks: false });
     await user.click(await screen.findByLabelText('Correos del alumnado'));
     await user.paste('nuevo.uno@alu.edu.gva.es');
-    await user.click(screen.getByRole('button', { name: 'Admitir 1 alumno' }));
+    await user.click(screen.getByRole('button', { name: 'Invitar 1 alumno' }));
     expect(await screen.findByLabelText('Enlace de invitación')).toHaveValue(
       'https://calendario.example.test/activar#enlace-alumno',
     );
@@ -338,22 +370,22 @@ describe('admitir alumnos', () => {
 
   it('comprueba la lista antes de enviar', async () => {
     const { api, user } = openCourse(`/mi-curso/${COURSE_ID}/admitir`);
-    await screen.findByRole('heading', { level: 1, name: 'Admitir alumnos' });
-    await user.click(screen.getByRole('button', { name: 'Admitir 0 alumnos' }));
+    await screen.findByRole('heading', { level: 1, name: 'Invitar alumnos' });
+    await user.click(screen.getByRole('button', { name: 'Invitar 0 alumnos' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Pega al menos un correo.');
 
     await user.click(screen.getByLabelText('Correos del alumnado'));
     await user.paste(
       Array.from({ length: 101 }, (_, i) => `a${String(i)}@alu.edu.gva.es`).join('\n'),
     );
-    await user.click(screen.getByRole('button', { name: 'Admitir 101 alumnos' }));
+    await user.click(screen.getByRole('button', { name: 'Invitar 101 alumnos' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Has pegado 101 correos. El máximo es 100');
 
     await user.clear(screen.getByLabelText('Correos del alumnado'));
     await user.click(screen.getByLabelText('Correos del alumnado'));
     await user.paste('uno@alu.edu.gva.es');
     await user.click(screen.getByRole('radio', { name: 'Solo algunas' }));
-    await user.click(screen.getByRole('button', { name: 'Admitir 1 alumno' }));
+    await user.click(screen.getByRole('button', { name: 'Invitar 1 alumno' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Marca al menos una asignatura');
     expect(api.requests.filter((r) => r.method === 'POST')).toEqual([]);
   });
@@ -373,28 +405,37 @@ describe('la administración gestiona el alumnado de cualquier curso', () => {
   it('entra desde el panel, admite alumnos y no nombra delegados', async () => {
     signInAs(fakeAdmin);
     const api = mockCourseAdminApi();
-    const { container } = renderApp(`/admin/cursos/${COURSE_ID}/alumnado`);
+    const { container, router } = renderApp(`/admin/alumnado/${COURSE_ID}`);
     const user = userEvent.setup();
 
     expect(await screen.findByRole('heading', { level: 1, name: /1º DAW/ })).toBeVisible();
     expect(await screen.findByRole('heading', { name: 'Ana Activa Prueba' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Volver a los cursos' })).toHaveAttribute(
       'href',
-      '/admin/cursos',
+      '/admin/alumnado',
     );
     // Delegado y subdelegado los nombra el tutor, no la administración.
     expect(screen.queryByRole('button', { name: /delegad/i })).toBeNull();
     await expectNoA11yViolations(container);
 
-    await user.click(screen.getByRole('link', { name: 'Admitir alumnos' }));
-    await screen.findByRole('heading', { level: 1, name: 'Admitir alumnos' });
+    await user.click(screen.getByRole('link', { name: 'Invitar alumnos' }));
+    await screen.findByRole('heading', { level: 1, name: 'Invitar alumnos' });
+    expect(router.state.location.pathname).toBe(`/admin/alumnado/${COURSE_ID}/invitar`);
     const box = screen.getByLabelText('Correos del alumnado');
     await user.click(box);
     await user.paste('companero.prueba@alu.edu.gva.es');
-    await user.click(screen.getByRole('button', { name: 'Admitir 1 alumno' }));
+    await user.click(screen.getByRole('button', { name: 'Invitar 1 alumno' }));
     await screen.findByRole('status');
     expect(api.requests.filter((r) => r.method === 'POST').map((r) => r.path)).toEqual([
       `/courses/${COURSE_ID}/students`,
     ]);
+  });
+
+  it('las direcciones antiguas del panel llevan a las nuevas', async () => {
+    signInAs(fakeAdmin);
+    mockCourseAdminApi();
+    const { router } = renderApp(`/admin/cursos/${COURSE_ID}/alumnado/admitir`);
+    await screen.findByRole('heading', { level: 1, name: 'Invitar alumnos' });
+    expect(router.state.location.pathname).toBe(`/admin/alumnado/${COURSE_ID}/invitar`);
   });
 });
