@@ -5,6 +5,7 @@ import { ThemeSelector } from '../../theme/ThemeSelector';
 import { useSession } from '../auth/session';
 import { IcalSection } from './IcalSection';
 import { TwoFactorSection } from './TwoFactorSection';
+import { TWO_FACTOR_UI } from './feature-flags';
 import './settings.css';
 
 /** Ajustes de la cuenta: apariencia, «Añadir a mi calendario» y contraseña. El idioma está en la cabecera. */
@@ -24,7 +25,7 @@ export function SettingsPage() {
       <p>
         <Link to="/ajustes/contrasena">{t('settings.changePassword')}</Link>
       </p>
-      {staff && <TwoFactorSection />}
+      {TWO_FACTOR_UI && staff && <TwoFactorSection />}
     </>
   );
 }

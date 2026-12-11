@@ -1,3 +1,4 @@
+import { TWO_FACTOR_UI } from '../../settings/feature-flags';
 import { ResetTwoFactor } from '../ResetTwoFactor';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -161,7 +162,7 @@ function TeacherItem({ teacher, canGrant }: { teacher: Teacher; canGrant: boolea
           {errorMessage(t, legacyManager.error)}
         </Notice>
       )}
-      {canGrant && teacher.status === 'active' && (
+      {TWO_FACTOR_UI && canGrant && teacher.status === 'active' && (
         <ResetTwoFactor id={teacher.id} name={teacher.name} />
       )}
       {headOfStudies.isError && (

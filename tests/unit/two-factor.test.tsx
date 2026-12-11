@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../helpers/axe';
 import { renderApp, signInAs } from '../helpers/render-app';
 import { mockAdminsApi } from '../mocks/admins-api';
@@ -15,6 +15,9 @@ const RECOVERY = ['0a1b2-c3d4e', 'f5a6b-7c8d9'];
 
 const apiError = (status: number, code: string) =>
   HttpResponse.json({ error: { code, message: code } }, { status });
+
+// La interfaz está oculta por ahora (feature-flags.ts); aquí se prueba como si estuviera visible.
+vi.mock('../../src/features/settings/feature-flags', () => ({ TWO_FACTOR_UI: true }));
 
 describe('acceso con verificación en dos pasos', () => {
   it('pide el código tras la contraseña y lo envía en el segundo intento', async () => {
