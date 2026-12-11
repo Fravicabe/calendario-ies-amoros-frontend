@@ -77,6 +77,9 @@ const TEXT_PAIRS: [string, string][] = [
   ['color-text', 'color-heat-2'],
   ['color-on-heat-3', 'color-heat-3'],
   ['color-warning', 'color-surface'],
+  // Calendario: examen con relleno fuerte y evento con contorno sobre la superficie.
+  ['color-on-exam-solid', 'color-exam-solid'],
+  ['color-event', 'color-surface'],
 ];
 
 // Bordes de campos y foco: contraste de 3:1 con el fondo (WCAG 1.4.11).
@@ -89,6 +92,21 @@ const UI_PAIRS: [string, string][] = [
   ['color-delivery-dot', 'color-delivery-bg'],
   ['color-event-dot', 'color-event-bg'],
   ['color-chart', 'color-surface'],
+  ['color-exam-solid', 'color-surface'],
+  ['color-event-dot', 'color-surface'],
+  // Punto de color de cada asignatura (va rodeado de la superficie).
+  ['color-subject-0', 'color-surface'],
+  ['color-subject-1', 'color-surface'],
+  ['color-subject-2', 'color-surface'],
+  ['color-subject-3', 'color-surface'],
+  ['color-subject-4', 'color-surface'],
+  ['color-subject-5', 'color-surface'],
+  ['color-subject-6', 'color-surface'],
+  ['color-subject-7', 'color-surface'],
+  ['color-subject-8', 'color-surface'],
+  ['color-subject-9', 'color-surface'],
+  ['color-subject-10', 'color-surface'],
+  ['color-subject-11', 'color-surface'],
 ];
 
 describe('contraste de la identidad visual', () => {

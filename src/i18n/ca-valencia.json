@@ -786,7 +786,11 @@
       "group_note": "Notes del grup",
       "personal_note": "Notes personals"
     },
-    "legend": "Llegenda",
+    "legend": {
+      "title": "Llegenda",
+      "types": "Tipus d'entrada",
+      "subjects": "Assignatures"
+    },
     "monthCaption": "Calendari de {{month}}",
     "weekRange": "Setmana del {{range}}",
     "today": "Hui",

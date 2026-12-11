@@ -7,6 +7,8 @@ import { ENTRY_ICONS } from './model';
 interface Props {
   entry: Entry;
   subjectName?: string | undefined;
+  /** Color estable de la asignatura (0-11, lo da el backend). */
+  subjectColor?: number | undefined;
   courseName?: string | undefined;
   onOpen: (entry: Entry) => void;
   /** Solo en el mes: permite arrastrar la entrada a otro día. */
@@ -14,11 +16,25 @@ interface Props {
   onDragEnd?: (() => void) | undefined;
 }
 
+/** Punto decorativo con el color de la asignatura: el nombre va siempre en texto. */
+export function SubjectDot({ color }: { color: number | undefined }) {
+  if (color === undefined) return null;
+  return <span className={`subject-dot subject-dot--${String(color)}`} aria-hidden="true" />;
+}
+
 /**
- * Entrada compacta para la vista de mes: icono, color y título. El tipo y la asignatura van
- * en el nombre accesible, así que el color nunca es la única pista.
+ * Entrada compacta para la vista de mes: punto de la asignatura, icono y título. El tipo se
+ * distingue también por la forma (examen relleno, entrega suave, evento con contorno) y, con
+ * la asignatura, va en el nombre accesible: el color nunca es la única pista.
  */
-export function EntryChip({ entry, subjectName, onOpen, onDragStart, onDragEnd }: Props) {
+export function EntryChip({
+  entry,
+  subjectName,
+  subjectColor,
+  onOpen,
+  onDragStart,
+  onDragEnd,
+}: Props) {
   const { t } = useTranslation();
   const Icon = ENTRY_ICONS[entry.type];
   return (
@@ -41,6 +57,7 @@ export function EntryChip({ entry, subjectName, onOpen, onDragStart, onDragEnd }
         onOpen(entry);
       }}
     >
+      <SubjectDot color={subjectColor} />
       <Icon size={14} />
       <span className="visually-hidden">{t(`calendar.types.${entry.type}`)}</span>{' '}
       {entry.done && (
@@ -60,12 +77,11 @@ export function EntryChip({ entry, subjectName, onOpen, onDragStart, onDragEnd }
 }
 
 /** Entrada con todos sus datos, para las vistas de semana y de lista. */
-export function EntryCard({ entry, subjectName, courseName, onOpen }: Props) {
+export function EntryCard({ entry, subjectName, subjectColor, courseName, onOpen }: Props) {
   const { t } = useTranslation();
   const format = useDateFormat();
   const Icon = ENTRY_ICONS[entry.type];
   const meta = [
-    subjectName,
     courseName,
     entry.time ? t('calendar.at', { time: entry.time }) : undefined,
     entry.endDate !== entry.date
@@ -95,7 +111,18 @@ export function EntryCard({ entry, subjectName, courseName, onOpen }: Props) {
           </>
         )}
         <span className="entry-card__title">{entry.title}</span>{' '}
-        {meta.length > 0 && <span className="entry-card__meta">{meta.join(' · ')}</span>}
+        {(subjectName !== undefined || meta.length > 0) && (
+          <span className="entry-card__meta">
+            {subjectName && (
+              <span className="entry-card__subject">
+                <SubjectDot color={subjectColor} />
+                {subjectName}
+              </span>
+            )}
+            {subjectName && meta.length > 0 && ' · '}
+            {meta.join(' · ')}
+          </span>
+        )}
       </span>
     </button>
   );

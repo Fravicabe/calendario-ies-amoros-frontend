@@ -6265,6 +6265,8 @@ export interface components {
             subjects: {
                 id: string;
                 name: string;
+                /** @description Color estable de la asignatura (0-11) para distinguirla en el calendario: no se repite entre las 12 primeras asignaturas de su curso. */
+                color: number;
             }[];
         };
         Entry: {
@@ -6295,6 +6297,8 @@ export interface components {
             subjects: {
                 id: string;
                 name: string;
+                /** @description Color estable de la asignatura (0-11) para distinguirla en el calendario: no se repite entre las 12 primeras asignaturas de su curso. */
+                color: number;
             }[];
         };
         CreateEntryRequest: {

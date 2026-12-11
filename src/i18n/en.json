@@ -786,7 +786,11 @@
       "group_note": "Group notes",
       "personal_note": "Personal notes"
     },
-    "legend": "Key",
+    "legend": {
+      "title": "Key",
+      "types": "Entry types",
+      "subjects": "Subjects"
+    },
     "monthCaption": "Calendar for {{month}}",
     "weekRange": "Week of {{range}}",
     "today": "Today",

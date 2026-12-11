@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useCalendar } from './api';
 import { addDays } from './dates';
+import { SubjectDot } from './EntryItem';
 import { useDateFormat } from './format';
 import { ENTRY_ICONS } from './model';
 
@@ -21,7 +22,7 @@ export function UpcomingPanel({ today, courseId }: Props) {
   const format = useDateFormat();
   const to = addDays(today, DAYS - 1);
   const upcoming = useCalendar({ from: today, to, courseId });
-  const subjects = new Map((upcoming.data?.subjects ?? []).map((s) => [s.id, s.name]));
+  const subjects = new Map((upcoming.data?.subjects ?? []).map((s) => [s.id, s]));
   // Las de varios días que ya habían empezado se muestran hoy.
   const items = [...(upcoming.data?.items ?? [])]
     .map((entry) => ({ entry, day: entry.date < today ? today : entry.date }))
@@ -72,7 +73,12 @@ export function UpcomingPanel({ today, courseId }: Props) {
                   {entry.title}
                 </Link>
                 {entry.done && <span className="upcoming__done">{t('calendar.done.label')}</span>}
-                {subject && <span className="upcoming__subject">{subject}</span>}
+                {subject && (
+                  <span className="upcoming__subject">
+                    <SubjectDot color={subject.color} />
+                    {subject.name}
+                  </span>
+                )}
               </li>
             );
           })}

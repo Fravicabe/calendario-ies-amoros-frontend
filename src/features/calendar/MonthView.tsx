@@ -12,6 +12,7 @@ interface Props {
   byDay: Map<string, Entry[]>;
   dayInfo: (day: string) => DayInfo;
   subjectName: (entry: Entry) => string | undefined;
+  subjectColor?: ((entry: Entry) => number | undefined) | undefined;
   onOpen: (entry: Entry) => void;
   /** Si se da, el profesorado puede arrastrar sus entradas a otro día. */
   onMove?: ((entry: Entry, day: string) => void) | undefined;
@@ -21,7 +22,16 @@ interface Props {
  * Mes en una tabla de verdad: el lector de pantalla anuncia el día de la semana (cabecera de
  * columna) y la fecha completa de cada celda. Los días de otro mes se ven atenuados.
  */
-export function MonthView({ anchor, today, byDay, dayInfo, subjectName, onOpen, onMove }: Props) {
+export function MonthView({
+  anchor,
+  today,
+  byDay,
+  dayInfo,
+  subjectName,
+  subjectColor,
+  onOpen,
+  onMove,
+}: Props) {
   const { t } = useTranslation();
   const format = useDateFormat();
   const [dragging, setDragging] = useState<Entry | null>(null);
@@ -98,6 +108,7 @@ export function MonthView({ anchor, today, byDay, dayInfo, subjectName, onOpen, 
                           <EntryChip
                             entry={entry}
                             subjectName={subjectName(entry)}
+                            subjectColor={subjectColor?.(entry)}
                             onOpen={onOpen}
                             onDragStart={entry.canEdit && onMove ? setDragging : undefined}
                             onDragEnd={() => {

@@ -1,34 +1,139 @@
-/* Calendario (P1/P2). Colores por tipo de entrada con valor en claro y oscuro (tokens.css);
-   el tipo siempre va además con icono y texto. */
+/* Calendario (P1/P2). Cada tipo de entrada tiene color y además FORMA propia, con valor en
+   claro y oscuro (tokens.css); el tipo siempre va también con icono y texto:
+   - examen: relleno fuerte (lo que más pesa salta a la vista);
+   - entrega: fondo suave con borde fino;
+   - evento: sin relleno, con contorno discontinuo;
+   - notas: fondo suave con borde de puntos.
+   La asignatura se distingue por su punto de color (.subject-dot). */
 
 .entry--exam {
   --entry-fg: var(--color-exam);
   --entry-bg: var(--color-exam-bg);
   --entry-dot: var(--color-exam-dot);
+  --entry-line: 2px solid var(--color-exam-dot);
+  --entry-chip-bg: var(--color-exam-solid);
+  --entry-chip-fg: var(--color-on-exam-solid);
+  --entry-chip-line: 1px solid var(--color-exam-solid);
 }
 
 .entry--assignment {
   --entry-fg: var(--color-delivery);
   --entry-bg: var(--color-delivery-bg);
   --entry-dot: var(--color-delivery-dot);
+  --entry-line: 1px solid var(--color-delivery-dot);
 }
 
 .entry--event {
   --entry-fg: var(--color-event);
-  --entry-bg: var(--color-event-bg);
+  --entry-bg: var(--color-surface);
   --entry-dot: var(--color-event-dot);
+  --entry-line: 1px dashed var(--color-event-dot);
 }
 
 .entry--group_note {
   --entry-fg: var(--color-course);
   --entry-bg: var(--color-course-bg);
   --entry-dot: var(--color-course);
+  --entry-line: 1px dotted var(--color-course);
 }
 
 .entry--personal_note {
   --entry-fg: var(--color-text);
   --entry-bg: var(--color-surface-alt);
   --entry-dot: var(--color-text-muted);
+  --entry-line: 1px dotted var(--color-text-muted);
+}
+
+/* Punto de color de la asignatura, con un aro de la superficie para verse sobre cualquier
+   fondo (también sobre el relleno del examen). Decorativo: el nombre va en el texto. */
+.subject-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--subject-color, var(--color-text-muted));
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.subject-dot--0 {
+  --subject-color: var(--color-subject-0);
+}
+.subject-dot--1 {
+  --subject-color: var(--color-subject-1);
+}
+.subject-dot--2 {
+  --subject-color: var(--color-subject-2);
+}
+.subject-dot--3 {
+  --subject-color: var(--color-subject-3);
+}
+.subject-dot--4 {
+  --subject-color: var(--color-subject-4);
+}
+.subject-dot--5 {
+  --subject-color: var(--color-subject-5);
+}
+.subject-dot--6 {
+  --subject-color: var(--color-subject-6);
+}
+.subject-dot--7 {
+  --subject-color: var(--color-subject-7);
+}
+.subject-dot--8 {
+  --subject-color: var(--color-subject-8);
+}
+.subject-dot--9 {
+  --subject-color: var(--color-subject-9);
+}
+.subject-dot--10 {
+  --subject-color: var(--color-subject-10);
+}
+.subject-dot--11 {
+  --subject-color: var(--color-subject-11);
+}
+
+/* Leyenda bajo el calendario */
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  align-items: center;
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.calendar-legend__title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 0.875rem;
+}
+
+.calendar-legend__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-legend__item {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.calendar-legend__sample {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.125rem;
+  border: var(--entry-chip-line, var(--entry-line));
+  border-radius: 999px;
+  background: var(--entry-chip-bg, var(--entry-bg));
+  color: var(--entry-chip-fg, var(--entry-fg));
 }
 
 /* Cabecera y barra de herramientas */
@@ -231,6 +336,8 @@
 
 .month__entries {
   display: grid;
+  /* minmax(0, …): un título largo se recorta con «…» en vez de salirse de la celda. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   margin: 0;
   padding: 0;
@@ -248,12 +355,11 @@
   max-width: 100%;
   overflow: hidden;
   min-height: 1.75rem;
-  padding: 2px 6px;
-  border: 0;
-  border-left: 3px solid var(--entry-dot);
-  border-radius: 4px;
-  background: var(--entry-bg);
-  color: var(--entry-fg);
+  padding: 2px 8px;
+  border: var(--entry-chip-line, var(--entry-line));
+  border-radius: 999px;
+  background: var(--entry-chip-bg, var(--entry-bg));
+  color: var(--entry-chip-fg, var(--entry-fg));
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -293,8 +399,7 @@
     width: auto;
     min-width: 1.5rem;
     min-height: 1.5rem;
-    padding: 2px;
-    border-left: 0;
+    padding: 2px 4px;
   }
 
   /* Oculto a la vista, pero sigue en el nombre accesible del botón. */
@@ -331,7 +436,7 @@
 .agenda__day[aria-current='date'] {
   border-color: var(--color-primary);
   box-shadow:
-    inset 4px 0 0 var(--color-primary),
+    0 0 0 1px var(--color-primary),
     var(--shadow-card);
 }
 
@@ -385,8 +490,7 @@
   align-items: flex-start;
   width: 100%;
   padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-left: 4px solid var(--entry-dot);
+  border: var(--entry-line);
   border-radius: var(--radius);
   background: var(--entry-bg);
   color: var(--color-text);
@@ -404,6 +508,18 @@
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--entry-fg);
+}
+
+.entry--exam .entry-card__icon {
+  background: var(--color-exam-solid);
+  color: var(--color-on-exam-solid);
+}
+
+.entry-card__subject,
+.upcoming__subject {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
 }
 
 .entry-card__body {
@@ -629,8 +745,6 @@
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
   align-items: baseline;
-  padding-left: var(--space-3);
-  border-left: 4px solid var(--entry-dot);
 }
 
 .upcoming__when {
@@ -646,7 +760,11 @@
   display: inline-flex;
   gap: var(--space-1);
   align-items: center;
-  color: var(--entry-fg);
+  padding: 0 var(--space-2);
+  border: var(--entry-chip-line, var(--entry-line));
+  border-radius: 999px;
+  background: var(--entry-chip-bg, var(--entry-bg));
+  color: var(--entry-chip-fg, var(--entry-fg));
   font-size: 0.875rem;
   font-weight: 600;
 }

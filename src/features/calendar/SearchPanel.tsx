@@ -39,9 +39,11 @@ export function SearchPanel({ courseId, courseName, onOpen }: Props) {
   const active = query.length >= MIN_SEARCH_LENGTH;
   const search = useEntrySearch(active ? query : '', courseId);
   const items = active ? (search.data?.items ?? []) : [];
-  const subjects = new Map((search.data?.subjects ?? []).map((s) => [s.id, s.name]));
+  const subjects = new Map((search.data?.subjects ?? []).map((s) => [s.id, s]));
   const subjectName = (entry: Entry) =>
-    entry.subjectId ? subjects.get(entry.subjectId) : undefined;
+    entry.subjectId ? subjects.get(entry.subjectId)?.name : undefined;
+  const subjectColor = (entry: Entry) =>
+    entry.subjectId ? subjects.get(entry.subjectId)?.color : undefined;
 
   let summary = '';
   if (active && search.data) {
@@ -103,6 +105,7 @@ export function SearchPanel({ courseId, courseName, onOpen }: Props) {
               <EntryCard
                 entry={entry}
                 subjectName={subjectName(entry)}
+                subjectColor={subjectColor(entry)}
                 courseName={courseName(entry)}
                 onOpen={(opened) => {
                   onOpen(opened, subjectName(opened));

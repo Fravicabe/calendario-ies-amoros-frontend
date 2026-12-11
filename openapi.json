@@ -1664,11 +1664,18 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "color": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 11,
+                  "description": "Color estable de la asignatura (0-11) para distinguirla en el calendario: no se repite entre las 12 primeras asignaturas de su curso."
                 }
               },
               "required": [
                 "id",
-                "name"
+                "name",
+                "color"
               ]
             },
             "description": "Nombres de las asignaturas de `items`: el alumnado no puede pedir la lista de asignaturas."
@@ -1781,11 +1788,18 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "color": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 11,
+                  "description": "Color estable de la asignatura (0-11) para distinguirla en el calendario: no se repite entre las 12 primeras asignaturas de su curso."
                 }
               },
               "required": [
                 "id",
-                "name"
+                "name",
+                "color"
               ]
             }
           }

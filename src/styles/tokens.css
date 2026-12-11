@@ -58,6 +58,22 @@
   --color-event-dot: #2f7d32;
   --color-course: #5b21b6;
   --color-course-bg: #ede9fe;
+  --color-exam-solid: #b42318;
+  --color-on-exam-solid: #ffffff;
+
+  /* Asignaturas: 12 colores (el backend da a cada una su número, estable) */
+  --color-subject-0: #1e66c8;
+  --color-subject-1: #c2410c;
+  --color-subject-2: #15803d;
+  --color-subject-3: #be185d;
+  --color-subject-4: #7c3aed;
+  --color-subject-5: #0e7490;
+  --color-subject-6: #a16207;
+  --color-subject-7: #b91c1c;
+  --color-subject-8: #4d7c0f;
+  --color-subject-9: #475569;
+  --color-subject-10: #c026d3;
+  --color-subject-11: #78350f;
 
   /* Iconos de las tarjetas del panel */
   --color-icon: #155a96;
@@ -143,6 +159,22 @@
   --color-event-dot: #81c784;
   --color-course: #ddd6fe;
   --color-course-bg: #2e2257;
+  --color-exam-solid: #ff8a80;
+  --color-on-exam-solid: #2b0b08;
+
+  /* Asignaturas: 12 colores (el backend da a cada una su número, estable) */
+  --color-subject-0: #6ea8fe;
+  --color-subject-1: #fb923c;
+  --color-subject-2: #4ade80;
+  --color-subject-3: #f472b6;
+  --color-subject-4: #a78bfa;
+  --color-subject-5: #22d3ee;
+  --color-subject-6: #facc15;
+  --color-subject-7: #f87171;
+  --color-subject-8: #a3e635;
+  --color-subject-9: #94a3b8;
+  --color-subject-10: #e879f9;
+  --color-subject-11: #d6a572;
 
   --color-icon: #8cc3f5;
   --color-icon-bg: #1a2a40;
