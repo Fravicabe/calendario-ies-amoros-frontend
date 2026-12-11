@@ -78,6 +78,38 @@ describe('calendario del alumnado', () => {
     expect(await screen.findByText('Desaparecerá de tu calendario.')).toBeInTheDocument();
   });
 
+  it('no deja apuntar una nota de 2000 años ni lejos del curso actual', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/calendario?vista=lista');
+
+    await user.click(await screen.findByRole('button', { name: 'Nuevo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva entrada' });
+    const date = within(dialog).getByLabelText(/^Fecha/);
+    const endDate = within(dialog).getByLabelText(/^Último día/);
+    // El selector ya no ofrece días fuera de rango.
+    expect(date).toHaveAttribute('min', '2025-09-01');
+    expect(date).toHaveAttribute('max', '2028-08-31');
+    expect(endDate).toHaveAttribute('max', '2027-03-10');
+
+    await user.type(within(dialog).getByLabelText(/^Título/), 'Para siempre');
+    await user.type(endDate, '4026-12-09');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    expect(
+      await within(dialog).findByText('Como mucho 92 días: elige un último día más cercano.'),
+    ).toBeInTheDocument();
+
+    await user.clear(endDate);
+    await user.clear(date);
+    await user.type(date, '3026-12-09');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    expect(
+      await within(dialog).findByText('Elige una fecha entre el curso pasado y el que viene.'),
+    ).toBeInTheDocument();
+    expect(api.requests.some((r) => r.method === 'POST')).toBe(false);
+  });
+
   it('«Próximos 7 días» resume lo que viene, por orden y con enlace a su semana', async () => {
     const api = mockCalendarApi();
     signInAs(fakeStudent, [fakeCourse]);

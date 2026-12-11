@@ -17,6 +17,7 @@ import {
 } from '../mocks/legacy-api';
 import { server } from '../mocks/server';
 import type * as ResizeModule from '../../src/features/legacy/resize-image';
+import { addDays, todayIso } from '../../src/features/calendar/dates';
 
 // jsdom no tiene canvas: la reducción de fotos se prueba aparte (legacy-image.test.ts).
 vi.mock('../../src/features/legacy/resize-image', async (importOriginal) => {
@@ -568,7 +569,12 @@ describe('Legado: entregar y recoger', () => {
       /Escribe por qué/,
     );
     await user.type(form.getByLabelText(/Motivo para saltarte la cola/), 'Repite curso');
-    await user.type(form.getByLabelText('Fecha de devolución'), '2027-06-15');
+    const due = form.getByLabelText('Fecha de devolución');
+    // Desde hoy y como mucho dentro de un año (igual que el backend).
+    const today = todayIso();
+    expect(due).toHaveAttribute('min', today);
+    expect(due).toHaveAttribute('max', addDays(today, 366));
+    await user.type(due, '2027-06-15');
     await user.click(form.getByRole('button', { name: 'Prestar' }));
 
     expect(await screen.findByText('Prestado', { selector: 'p' })).toBeInTheDocument();

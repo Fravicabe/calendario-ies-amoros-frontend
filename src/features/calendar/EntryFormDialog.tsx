@@ -15,6 +15,7 @@ import {
   type SaveWarning,
   type UpdateEntry,
 } from './api';
+import { MAX_ENTRY_DAYS, addDays, isIsoDate, nearbyYearsBounds, todayIso } from './dates';
 import { useDateFormat } from './format';
 import {
   CREATABLE_TYPES,
@@ -131,6 +132,12 @@ export function EntryFormDialog(props: Props) {
   const subjectValue = subjectOptions.some((s) => s.id === draft.subjectId) ? draft.subjectId : '';
   const courseOptions = coursesFor(draft.type);
   const isNote = draft.type === 'personal_note' || draft.type === 'group_note';
+  // Límites del selector de fecha (el backend los vuelve a comprobar).
+  const nearby =
+    props.mode === 'create' && draft.type === 'personal_note'
+      ? nearbyYearsBounds(todayIso())
+      : undefined;
+  const maxEndDate = isIsoDate(draft.date) ? addDays(draft.date, MAX_ENTRY_DAYS - 1) : undefined;
 
   const change = (patch: Partial<EntryDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
@@ -399,6 +406,8 @@ export function EntryFormDialog(props: Props) {
             type="date"
             label={t('calendar.form.date')}
             required
+            min={nearby?.first}
+            max={nearby?.last}
             value={draft.date}
             error={errors.date}
             onChange={(event) => {
@@ -418,6 +427,7 @@ export function EntryFormDialog(props: Props) {
           type="date"
           label={t('calendar.form.endDate')}
           min={draft.date}
+          max={maxEndDate}
           value={draft.endDate}
           error={errors.endDate}
           onChange={(event) => {
