@@ -80,6 +80,18 @@ export function isWeekend(value: string): boolean {
 }
 
 /** Curso académico de una fecha: de septiembre a agosto ("2026-2027"). */
+/** Días como mucho que dura una entrada (igual que el backend). */
+export const MAX_ENTRY_DAYS = 92;
+
+/**
+ * Fechas que admite una nota personal (igual que el backend): del 1 de septiembre del curso
+ * anterior al 31 de agosto del siguiente.
+ */
+export function nearbyYearsBounds(today: string): { first: string; last: string } {
+  const start = Number(academicYearOfIso(today).slice(0, 4));
+  return { first: `${String(start - 1)}-09-01`, last: `${String(start + 2)}-08-31` };
+}
+
 export function academicYearOfIso(value: string): string {
   const year = Number(value.slice(0, 4));
   const start = Number(value.slice(5, 7)) >= 9 ? year : year - 1;

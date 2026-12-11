@@ -1,4 +1,5 @@
 import type { Entry } from './api';
+import { MAX_ENTRY_DAYS, diffDays, nearbyYearsBounds, todayIso } from './dates';
 
 export const CREATABLE_TYPES = [
   'exam',
@@ -73,6 +74,8 @@ export type DraftError =
   | 'titleTooLong'
   | 'date'
   | 'endDate'
+  | 'endDateTooLong'
+  | 'dateOutOfRange'
   | 'subject'
   | 'course'
   | 'descriptionTooLong'
@@ -82,6 +85,7 @@ export type DraftError =
 export function validateDraft(
   draft: EntryDraft,
   mode: 'create' | 'edit',
+  today: string = todayIso(),
 ): Partial<Record<keyof EntryDraft, DraftError>> {
   const errors: Partial<Record<keyof EntryDraft, DraftError>> = {};
   const title = draft.title.trim();
@@ -89,6 +93,13 @@ export function validateDraft(
   else if (title.length > 120) errors.title = 'titleTooLong';
   if (!draft.date) errors.date = 'date';
   if (draft.endDate && draft.date && draft.endDate < draft.date) errors.endDate = 'endDate';
+  else if (
+    draft.endDate &&
+    draft.date &&
+    diffDays(draft.date, draft.endDate) + 1 > MAX_ENTRY_DAYS
+  ) {
+    errors.endDate = 'endDateTooLong';
+  }
   if (draft.description.length > 2000) errors.description = 'descriptionTooLong';
   const link = draft.link.trim();
   if (link && !isSafeLink(link)) errors.link = 'link';
@@ -96,6 +107,12 @@ export function validateDraft(
     if (draft.type !== 'personal_note' && !draft.courseId) errors.courseId = 'course';
     if ((draft.type === 'exam' || draft.type === 'assignment') && !draft.subjectId) {
       errors.subjectId = 'subject';
+    }
+    // Las de un curso las limita su año académico; las notas personales, los cursos cercanos.
+    if (draft.type === 'personal_note' && draft.date && !errors.date) {
+      const { first, last } = nearbyYearsBounds(today);
+      if (draft.date < first || draft.date > last) errors.date = 'dateOutOfRange';
+      else if (draft.endDate > last && !errors.endDate) errors.endDate = 'dateOutOfRange';
     }
   }
   return errors;

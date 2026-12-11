@@ -5,8 +5,10 @@ import {
   addMonths,
   isIsoDate,
   monthWeeks,
+  nearbyYearsBounds,
   startOfWeek,
 } from '../../src/features/calendar/dates';
+import { validateDraft, emptyDraft } from '../../src/features/calendar/form-model';
 import { dayInfo, entriesByDay, shiftAnchor, viewRange } from '../../src/features/calendar/model';
 
 describe('fechas del calendario', () => {
@@ -81,5 +83,36 @@ describe('fechas del calendario', () => {
     expect(info('2026-09-07')).toEqual({ lective: false });
     // Sin calendario escolar, solo los fines de semana.
     expect(dayInfo(null, 'es')('2026-12-28')).toEqual({ lective: true });
+  });
+});
+
+describe('fechas sensatas de una entrada (igual que el backend)', () => {
+  const today = '2026-12-09';
+  const note = (date: string, endDate = '') => ({
+    ...emptyDraft(date, '', 'personal_note'),
+    title: 'Nota',
+    endDate,
+  });
+
+  it('las notas personales, del curso pasado al que viene', () => {
+    expect(nearbyYearsBounds('2026-12-09')).toEqual({ first: '2025-09-01', last: '2028-08-31' });
+    expect(nearbyYearsBounds('2026-08-31')).toEqual({ first: '2024-09-01', last: '2027-08-31' });
+    expect(validateDraft(note('2025-09-01'), 'create', today)).toEqual({});
+    expect(validateDraft(note('2025-08-31'), 'create', today)).toEqual({ date: 'dateOutOfRange' });
+    expect(validateDraft(note('2028-08-01', '2028-09-01'), 'create', today)).toEqual({
+      endDate: 'dateOutOfRange',
+    });
+    // Al editar una nota antigua no se bloquea: el backend solo mira las fechas que cambian.
+    expect(validateDraft(note('2020-01-01'), 'edit', today)).toEqual({});
+  });
+
+  it('cualquier entrada dura como mucho 92 días', () => {
+    expect(validateDraft(note('2026-11-20', '2027-02-19'), 'create', today)).toEqual({});
+    expect(validateDraft(note('2026-11-20', '2027-02-20'), 'create', today)).toEqual({
+      endDate: 'endDateTooLong',
+    });
+    expect(validateDraft(note('2026-11-20', '4026-11-20'), 'edit', today)).toEqual({
+      endDate: 'endDateTooLong',
+    });
   });
 });

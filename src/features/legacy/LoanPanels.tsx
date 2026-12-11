@@ -6,7 +6,11 @@ import { Button } from '../../components/Button';
 import { Notice } from '../../components/Notice';
 import { TextField } from '../../components/TextField';
 import { useHandover, useItemQueue, useLoans, useReturnLoan, type LegacyItem } from './api';
+import { addDays, todayIso } from '../calendar/dates';
 import { formatDate, formatDay } from './dates';
+
+/** Un préstamo dura como mucho un año (igual que el backend). */
+const MAX_LOAN_DAYS = 366;
 
 /**
  * L4: la cola de espera de un objeto y su entrega. Se propone la primera petición; elegir
@@ -19,6 +23,7 @@ export function HandoverForm({ item }: { item: LegacyItem }) {
   const handover = useHandover(item.id);
   const [chosen, setChosen] = useState<string>();
   const [dueDate, setDueDate] = useState('');
+  const today = todayIso();
   const [skipReason, setSkipReason] = useState('');
   const [error, setError] = useState<string>();
 
@@ -107,6 +112,8 @@ export function HandoverForm({ item }: { item: LegacyItem }) {
                 type="date"
                 className="field__input"
                 aria-describedby={ids.dueHint}
+                min={today}
+                max={addDays(today, MAX_LOAN_DAYS)}
                 value={dueDate}
                 onChange={(event) => {
                   setDueDate(event.target.value);

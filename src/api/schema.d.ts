@@ -850,7 +850,7 @@ export interface paths {
         put?: never;
         /**
          * Crea un curso (administración)
-         * @description El tutor debe ser un profesor (`INVALID_TEACHER`). Nombre y año únicos (`COURSE_EXISTS`).
+         * @description El tutor debe ser un profesor (`INVALID_TEACHER`). Nombre y año únicos (`COURSE_EXISTS`). Solo el curso académico anterior, el actual o el siguiente (`OUT_OF_RANGE`).
          */
         post: {
             parameters: {
@@ -1301,7 +1301,7 @@ export interface paths {
         put?: never;
         /**
          * Crea una asignatura con sus cursos y profesorado (administración)
-         * @description Errores: `INVALID_COURSE`, `INVALID_TEACHER`.
+         * @description Errores: `INVALID_COURSE`, `INVALID_TEACHER`, `OUT_OF_RANGE` (curso académico que no es el anterior, el actual ni el siguiente).
          */
         post: {
             parameters: {
@@ -2734,7 +2734,7 @@ export interface paths {
         get?: never;
         /**
          * Sustituye el calendario escolar (administración)
-         * @description Se puede deshacer. Fechas fuera del año académico: `OUT_OF_ACADEMIC_YEAR`.
+         * @description Se puede deshacer. Fechas fuera del año académico: `OUT_OF_ACADEMIC_YEAR`. Solo el curso académico anterior, el actual o el siguiente (`OUT_OF_RANGE`).
          */
         put: {
             parameters: {
@@ -2808,7 +2808,7 @@ export interface paths {
         put?: never;
         /**
          * Recarga las fechas oficiales sin tocar las manuales (administración)
-         * @description Se puede deshacer. Sin datos precargados: `OFFICIAL_CALENDAR_NOT_FOUND`.
+         * @description Se puede deshacer. Sin datos precargados: `OFFICIAL_CALENDAR_NOT_FOUND`. Solo el curso académico anterior, el actual o el siguiente (`OUT_OF_RANGE`).
          */
         post: {
             parameters: {
@@ -3264,7 +3264,7 @@ export interface paths {
         put?: never;
         /**
          * Crea un examen, una entrega, un evento o una nota
-         * @description Exámenes y entregas: profesorado que imparte la asignatura en el curso. Eventos: profesorado del curso. Notas del grupo: delegado o subdelegado. Notas personales: cualquiera, sin curso. Sin permiso: 404. Otros errores: `COURSE_ARCHIVED`, `OUT_OF_ACADEMIC_YEAR`, `INVALID_SUBJECT`.
+         * @description Exámenes y entregas: profesorado que imparte la asignatura en el curso. Eventos: profesorado del curso. Notas del grupo: delegado o subdelegado. Notas personales: cualquiera, sin curso. Sin permiso: 404. Otros errores: `COURSE_ARCHIVED`, `OUT_OF_ACADEMIC_YEAR`, `INVALID_SUBJECT`, `ENTRY_TOO_LONG` (más de 92 días), `OUT_OF_RANGE` (nota personal lejos del curso actual).
          */
         post: {
             parameters: {
@@ -3388,7 +3388,7 @@ export interface paths {
         head?: never;
         /**
          * Edita una entrada propia u oculta una nota del grupo
-         * @description Solo su autor, mientras conserve el papel con el que la creó. Queda en el historial. Si otra persona la cambió a la vez: `ENTRY_CHANGED`. Con `hidden` (y nada más), el profesorado del curso oculta o vuelve a mostrar una nota del grupo.
+         * @description Solo su autor, mientras conserve el papel con el que la creó. Queda en el historial. Si otra persona la cambió a la vez: `ENTRY_CHANGED`. Con `hidden` (y nada más), el profesorado del curso oculta o vuelve a mostrar una nota del grupo. Al cambiar las fechas: `ENTRY_TOO_LONG` y `OUT_OF_RANGE` como al crearla.
          */
         patch: {
             parameters: {
@@ -5189,7 +5189,7 @@ export interface paths {
         put?: never;
         /**
          * Entrega el objeto a una petición (L4)
-         * @description Préstamo hasta `dueDate` (por defecto, 30 de junio) o donación definitiva según el tipo. Errores: `REQUEST_NOT_FOUND` (404), `SKIP_REASON_REQUIRED`, `INVALID_DUE_DATE` (400), `INVALID_STATUS`, `OVERDUE_LOAN`, `LOAN_LIMIT` (409).
+         * @description Préstamo hasta `dueDate` (por defecto, 30 de junio) o donación definitiva según el tipo. Errores: `REQUEST_NOT_FOUND` (404), `SKIP_REASON_REQUIRED`, `INVALID_DUE_DATE` (400, pasada o a más de un año), `INVALID_STATUS`, `OVERDUE_LOAN`, `LOAN_LIMIT` (409).
          */
         post: {
             parameters: {
@@ -6762,7 +6762,7 @@ export interface components {
         HandoverLegacyItemRequest: {
             /** @example 665f1c2a9b1e8a0012345678 */
             requestId: string;
-            /** @description Solo préstamos. Por defecto, el 30 de junio del curso académico. */
+            /** @description Solo préstamos. Por defecto, el 30 de junio del curso académico. Como mucho, dentro de un año. */
             dueDate?: string;
             /** @description Obligatorio si la petición no es la primera de la cola. */
             skipReason?: string;
