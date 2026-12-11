@@ -59,6 +59,10 @@ const TEXT_PAIRS: [string, string][] = [
   ['color-holiday', 'color-holiday-bg'],
   ['color-text', 'color-holiday-bg'],
   ['color-text', 'color-success-bg'],
+  // Cuerpo de los avisos (Notice): texto normal sobre el fondo del tipo.
+  ['color-text', 'color-info-bg'],
+  ['color-text', 'color-warning-bg'],
+  ['color-text', 'color-danger-bg'],
   ['color-on-primary', 'color-danger'],
   ['color-on-header', 'color-header'],
   ['color-on-header-muted', 'color-header'],
