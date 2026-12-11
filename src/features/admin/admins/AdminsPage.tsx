@@ -1,3 +1,4 @@
+import { TWO_FACTOR_UI } from '../../settings/feature-flags';
 import { ResetTwoFactor } from '../ResetTwoFactor';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -171,7 +172,9 @@ function AdminItem({
             </span>
           </Button>
         )}
-        {admin.status === 'active' && !isMe && <ResetTwoFactor id={admin.id} name={admin.name} />}
+        {TWO_FACTOR_UI && admin.status === 'active' && !isMe && (
+          <ResetTwoFactor id={admin.id} name={admin.name} />
+        )}
         <Button variant="secondary" onClick={onRemove}>
           {isMe ? t('admin.admins.removeSelf') : t('admin.admins.remove')}
           {!isMe && (
