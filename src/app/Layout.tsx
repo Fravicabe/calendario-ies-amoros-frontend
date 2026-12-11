@@ -39,6 +39,16 @@ export function Layout() {
 
   const user = session.data?.status === 'authenticated' ? session.data.user : null;
   const items = NAV_ITEMS.filter((item) => !item.roles || (user && item.roles.includes(user.role)));
+  const signedIn = user !== null;
+
+  // En móvil las pestañas se deslizan de lado: la de la página actual siempre a la vista.
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const current = navRef.current?.querySelector('a[aria-current="page"]');
+    if (current && typeof current.scrollIntoView === 'function') {
+      current.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }, [location.pathname, signedIn]);
 
   return (
     <>
@@ -65,7 +75,7 @@ export function Layout() {
           </div>
         </div>
         {user && (
-          <nav aria-label={t('nav.label')} className="site-nav">
+          <nav aria-label={t('nav.label')} className="site-nav" ref={navRef}>
             <ul>
               {items.map((item) => (
                 <li key={item.to}>
