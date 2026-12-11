@@ -13,6 +13,7 @@ interface Props {
   showEmptyDays: boolean;
   emptyText: string;
   subjectName: (entry: Entry) => string | undefined;
+  subjectColor?: ((entry: Entry) => number | undefined) | undefined;
   courseName: (entry: Entry) => string | undefined;
   onOpen: (entry: Entry) => void;
 }
@@ -26,6 +27,7 @@ export function AgendaView({
   showEmptyDays,
   emptyText,
   subjectName,
+  subjectColor,
   courseName,
   onOpen,
 }: Props) {
@@ -70,6 +72,7 @@ export function AgendaView({
                     <EntryCard
                       entry={entry}
                       subjectName={subjectName(entry)}
+                      subjectColor={subjectColor?.(entry)}
                       courseName={courseName(entry)}
                       onOpen={onOpen}
                     />

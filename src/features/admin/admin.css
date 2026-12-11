@@ -66,11 +66,11 @@
   color: var(--color-text);
 }
 
-/* La sección actual: negrita y barra a la izquierda, no solo color. */
+/* La sección actual: negrita y pastilla de fondo, no solo color. */
 .admin-menu a[aria-current='page'] {
   font-weight: 700;
-  box-shadow: inset 4px 0 0 var(--color-primary);
-  background: var(--color-surface-alt);
+  background: var(--color-info-bg);
+  color: var(--color-info);
 }
 
 @media (max-width: 50rem) {

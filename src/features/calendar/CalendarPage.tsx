@@ -22,6 +22,7 @@ import {
   type SaveWarning,
 } from './api';
 import { AgendaView } from './AgendaView';
+import { CalendarLegend } from './CalendarLegend';
 import { addDays, academicYearOfIso, daysInRange, diffDays, isIsoDate, todayIso } from './dates';
 import { EntryDialog } from './EntryDialog';
 import { EntryFormDialog } from './EntryFormDialog';
@@ -169,11 +170,14 @@ export function CalendarPage() {
   const days = daysInRange(range.from, range.to);
   const items = calendar.data?.items ?? [];
   const byDay = entriesByDay(items, days);
-  const subjects = new Map((calendar.data?.subjects ?? []).map((s) => [s.id, s.name]));
+  const subjectList = calendar.data?.subjects ?? [];
+  const subjects = new Map(subjectList.map((s) => [s.id, s]));
   const courseNames = new Map(courses.map((c) => [c.id, c.name]));
   const info = dayInfo(school.data, i18n.language as Language);
   const subjectName = (entry: Entry) =>
-    entry.subjectId ? subjects.get(entry.subjectId) : undefined;
+    entry.subjectId ? subjects.get(entry.subjectId)?.name : undefined;
+  const subjectColor = (entry: Entry) =>
+    entry.subjectId ? subjects.get(entry.subjectId)?.color : undefined;
   // El curso solo se indica si se ven varios a la vez.
   const courseName = (entry: Entry) =>
     !courseId && courses.length > 1 && entry.courseId ? courseNames.get(entry.courseId) : undefined;
@@ -384,6 +388,7 @@ export function CalendarPage() {
               byDay={byDay}
               dayInfo={info}
               subjectName={subjectName}
+              subjectColor={subjectColor}
               onOpen={(entry) => {
                 setOpen({ kind: 'detail', entry });
               }}
@@ -404,12 +409,14 @@ export function CalendarPage() {
                   : t('calendar.emptyMonth', { month: format.month(anchor) })
               }
               subjectName={subjectName}
+              subjectColor={subjectColor}
               courseName={courseName}
               onOpen={(entry) => {
                 setOpen({ kind: 'detail', entry });
               }}
             />
           )}
+          {items.length > 0 && <CalendarLegend subjects={subjectList} />}
         </div>
       )}
 

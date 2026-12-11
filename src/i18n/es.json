@@ -786,7 +786,11 @@
       "group_note": "Notas del grupo",
       "personal_note": "Notas personales"
     },
-    "legend": "Leyenda",
+    "legend": {
+      "title": "Leyenda",
+      "types": "Tipos de entrada",
+      "subjects": "Asignaturas"
+    },
     "monthCaption": "Calendario de {{month}}",
     "weekRange": "Semana del {{range}}",
     "today": "Hoy",

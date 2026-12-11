@@ -48,6 +48,26 @@ describe('calendario del alumnado', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('lleva una leyenda con la forma de cada tipo y el color de cada asignatura', async () => {
+    mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/calendario');
+
+    const legend = await screen.findByRole('region', { name: 'Leyenda' });
+    expect(
+      within(within(legend).getByRole('list', { name: 'Tipos de entrada' }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Examen', 'Entrega', 'Evento']);
+    const subjects = within(legend).getByRole('list', { name: 'Asignaturas' });
+    expect(within(subjects).getByText(SUBJECT.name)).toBeInTheDocument();
+    // El color de la asignatura (decorativo) es el mismo en la leyenda y en la entrada.
+    expect(subjects.querySelector('.subject-dot--0')).not.toBeNull();
+    const exam = await screen.findByRole('button', { name: 'Examen Examen tema 3 · Programación' });
+    expect(exam.querySelector('.subject-dot--0')).toHaveAttribute('aria-hidden', 'true');
+    await expectNoA11yViolations(container);
+  });
+
   it('apunta una nota personal, que no va en ningún curso (P5)', async () => {
     const user = userEvent.setup();
     const api = mockCalendarApi();

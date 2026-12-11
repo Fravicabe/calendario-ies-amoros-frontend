@@ -175,7 +175,7 @@ export function mockLegacyApi(initial: Item[] = [fakeItem()], extras: LegacyExtr
             id: fakeCourse.id,
             name: fakeCourse.name,
             academicYear: fakeCourse.academicYear,
-            subjects: [{ id: LEGACY_SUBJECT.id, name: LEGACY_SUBJECT.name }],
+            subjects: [{ id: LEGACY_SUBJECT.id, name: LEGACY_SUBJECT.name, color: 0 }],
           },
         ],
       }),

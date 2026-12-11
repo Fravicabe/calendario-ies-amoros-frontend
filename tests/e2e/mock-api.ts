@@ -149,7 +149,7 @@ export async function mockApi(
     canUndo: daysHistory.length > 0,
   });
   const requests: { method: string; path: string; body: unknown; csrf: string | null }[] = [];
-  const subject = { id: '665f0000000000000000b001', name: 'Programación' };
+  const subject = { id: '665f0000000000000000b001', name: 'Programación', color: 0 };
   let entries: Record<string, unknown>[] = options.calendar
     ? calendarEntries(me.role, options.calendar.today)
     : [];

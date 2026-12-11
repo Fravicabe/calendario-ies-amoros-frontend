@@ -117,7 +117,7 @@ export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } 
       );
       return HttpResponse.json({
         items,
-        subjects: items.some((e) => e.subjectId) ? [SUBJECT] : [],
+        subjects: items.some((e) => e.subjectId) ? [{ ...SUBJECT, color: 0 }] : [],
       });
     }),
     http.get('/api/v1/calendar', async ({ request }) => {
@@ -133,7 +133,7 @@ export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } 
         from,
         to,
         items,
-        subjects: items.some((e) => e.subjectId) ? [SUBJECT] : [],
+        subjects: items.some((e) => e.subjectId) ? [{ ...SUBJECT, color: 0 }] : [],
       });
     }),
     http.get('/api/v1/school-calendar', ({ request }) => {
