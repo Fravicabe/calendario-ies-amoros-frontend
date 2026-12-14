@@ -29,6 +29,7 @@ import { EntryFormDialog } from './EntryFormDialog';
 import { useDateFormat } from './format';
 import { dayInfo, entriesByDay, isView, shiftAnchor, viewRange, type CalendarView } from './model';
 import { MonthView } from './MonthView';
+import { courseMarks } from './course-mark';
 import { SearchPanel } from './SearchPanel';
 import { UpcomingPanel } from './UpcomingPanel';
 import { LegacyHints } from '../legacy/LegacyHints';
@@ -70,6 +71,8 @@ export function CalendarPage() {
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState<Open>(null);
   const [status, setStatus] = useState('');
+  // Cursos que se ocultan desde la leyenda cuando se ven varios a la vez.
+  const [hiddenCourses, setHiddenCourses] = useState<string[]>([]);
   const updateEntry = useUpdateEntry();
   const [move, setMove] = useState<{
     entry: Entry;
@@ -168,19 +171,23 @@ export function CalendarPage() {
   };
 
   const days = daysInRange(range.from, range.to);
-  const items = calendar.data?.items ?? [];
+  const allItems = calendar.data?.items ?? [];
+  const items = allItems.filter((e) => !e.courseId || !hiddenCourses.includes(e.courseId));
   const byDay = entriesByDay(items, days);
   const subjectList = calendar.data?.subjects ?? [];
   const subjects = new Map(subjectList.map((s) => [s.id, s]));
   const courseNames = new Map(courses.map((c) => [c.id, c.name]));
+  // El curso solo se marca si se ven varios a la vez: etiqueta corta con su color y, como
+  // los colores de asignatura se repiten entre cursos, sin punto de asignatura.
+  const showCourses = !courseId && courses.length > 1;
+  const marks = new Map(courseMarks(courses).map((m) => [m.id, m]));
+  const courseOf = (entry: Entry) =>
+    showCourses && entry.courseId ? marks.get(entry.courseId) : undefined;
   const info = dayInfo(school.data, i18n.language as Language);
   const subjectName = (entry: Entry) =>
     entry.subjectId ? subjects.get(entry.subjectId)?.name : undefined;
   const subjectColor = (entry: Entry) =>
     entry.subjectId ? subjects.get(entry.subjectId)?.color : undefined;
-  // El curso solo se indica si se ven varios a la vez.
-  const courseName = (entry: Entry) =>
-    !courseId && courses.length > 1 && entry.courseId ? courseNames.get(entry.courseId) : undefined;
 
   const period =
     view === 'semana'
@@ -230,11 +237,11 @@ export function CalendarPage() {
       </div>
 
       {user && <LegacyHints courseId={courseId} />}
-      {user && <UpcomingPanel today={today} courseId={courseId} />}
+      {user && <UpcomingPanel today={today} courseId={courseId} courseOf={courseOf} />}
       {user && (
         <SearchPanel
           courseId={courseId}
-          courseName={courseName}
+          courseOf={courseOf}
           onOpen={(entry, subject) => {
             // El calendario se mueve a esa fecha, para verla en contexto al cerrar.
             update({ fecha: entry.date });
@@ -389,6 +396,7 @@ export function CalendarPage() {
               dayInfo={info}
               subjectName={subjectName}
               subjectColor={subjectColor}
+              courseOf={courseOf}
               onOpen={(entry) => {
                 setOpen({ kind: 'detail', entry });
               }}
@@ -410,13 +418,28 @@ export function CalendarPage() {
               }
               subjectName={subjectName}
               subjectColor={subjectColor}
-              courseName={courseName}
+              courseOf={courseOf}
               onOpen={(entry) => {
                 setOpen({ kind: 'detail', entry });
               }}
             />
           )}
-          {items.length > 0 && <CalendarLegend subjects={subjectList} />}
+          {allItems.length > 0 && (
+            <CalendarLegend
+              subjects={showCourses ? [] : subjectList}
+              courses={
+                showCourses
+                  ? [...marks.values()].filter((m) => allItems.some((e) => e.courseId === m.id))
+                  : []
+              }
+              hiddenCourses={hiddenCourses}
+              onToggleCourse={(id) => {
+                setHiddenCourses((list) =>
+                  list.includes(id) ? list.filter((c) => c !== id) : [...list, id],
+                );
+              }}
+            />
+          )}
         </div>
       )}
 

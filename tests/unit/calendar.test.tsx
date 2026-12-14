@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../helpers/axe';
 import { renderApp, signInAs } from '../helpers/render-app';
-import { mockCalendarApi, SUBJECT, TODAY } from '../mocks/calendar-api';
+import { fakeEntries, mockCalendarApi, SUBJECT, TODAY } from '../mocks/calendar-api';
 import { fakeCourse, fakeStudent, fakeTeacher } from '../mocks/data';
 
 /** El título del periodo (mes o semana), dentro de la navegación del calendario. */
@@ -482,6 +482,75 @@ describe('calendario de la jefatura de estudios (P9)', () => {
     const dialog = await screen.findByRole('dialog');
     const formCourse = within(dialog).getByRole('combobox', { name: 'Curso' });
     expect(within(formCourse).getByRole('option', { name: '1º SMR' })).toBeInTheDocument();
+  });
+});
+
+describe('varios cursos a la vez', () => {
+  const head = { ...fakeTeacher, headOfStudies: true };
+  const smr = '665f0000000000000000c002';
+
+  it('cada entrada dice su curso con una etiqueta y la leyenda oculta o muestra cursos', async () => {
+    mockCalendarApi({
+      // El mismo examen, pero de 1º SMR.
+      extra: fakeEntries(false)
+        .slice(0, 1)
+        .map((entry) => ({
+          ...entry,
+          id: '665f00000000000000e00099',
+          courseId: smr,
+          title: 'Examen de redes',
+        })),
+    });
+    signInAs(head, []);
+    const user = userEvent.setup();
+    const { container } = renderApp('/calendario?vista=semana');
+
+    // El nombre accesible empieza por el curso; la etiqueta corta solo se ve.
+    const dawExam = await screen.findByRole('button', { name: /^1º DAW: Examen Examen tema 3/ });
+    expect(within(dawExam).getByText('1DAW')).toHaveAttribute('aria-hidden', 'true');
+    expect(
+      screen.getByRole('button', { name: /^1º SMR: Examen Examen de redes/ }),
+    ).toBeInTheDocument();
+    // Los colores de asignatura se repiten entre cursos: con varios cursos no se usan.
+    expect(container.querySelector('.calendar-body .subject-dot')).toBeNull();
+    // También en «Próximos 7 días».
+    const upcoming = screen.getByRole('region', { name: 'Próximos 7 días' });
+    expect(within(upcoming).getAllByText('1º SMR').length).toBeGreaterThan(0);
+
+    const legend = screen.getByRole('list', { name: /^Cursos/ });
+    const smrToggle = within(legend).getByRole('button', { name: '1º SMR' });
+    expect(smrToggle).toHaveAttribute('aria-pressed', 'true');
+    await user.click(smrToggle);
+    expect(smrToggle).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByRole('button', { name: /Examen de redes/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /^1º DAW: Examen Examen tema 3/ })).toBeVisible();
+    await expectNoA11yViolations(container);
+
+    await user.click(smrToggle);
+    expect(await screen.findByRole('button', { name: /Examen de redes/ })).toBeInTheDocument();
+  });
+
+  it('con un solo curso elegido no hay etiquetas y vuelve el color de la asignatura', async () => {
+    mockCalendarApi();
+    signInAs(head, []);
+    const user = userEvent.setup();
+    const { container } = renderApp('/calendario?vista=mes');
+    await screen.findByRole('button', { name: /^1º DAW: Examen Examen tema 3/ });
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Curso' }), '1º DAW');
+    expect(
+      await screen.findByRole('button', { name: /^Examen Examen tema 3/ }),
+    ).toBeInTheDocument();
+    expect(container.querySelector('.course-tag')).toBeNull();
+    expect(container.querySelector('.month .subject-dot')).not.toBeNull();
+  });
+
+  it('el alumnado, con su único curso, no ve etiquetas de curso', async () => {
+    mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    const { container } = renderApp('/calendario?vista=lista');
+    await screen.findByRole('button', { name: /^Examen Examen tema 3/ });
+    expect(container.querySelector('.course-tag')).toBeNull();
+    expect(screen.queryByRole('list', { name: /^Cursos/ })).toBeNull();
   });
 });
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../api/error-message';
 import { SearchIcon } from '../../components/icons';
 import { MAX_SEARCH_RESULTS, MIN_SEARCH_LENGTH, useEntrySearch, type Entry } from './api';
+import type { CourseMark } from './course-mark';
 import { EntryCard } from './EntryItem';
 import { useDateFormat } from './format';
 
@@ -11,7 +12,7 @@ const DEBOUNCE_MS = 300;
 
 interface Props {
   courseId: string | undefined;
-  courseName: (entry: Entry) => string | undefined;
+  courseOf: (entry: Entry) => CourseMark | undefined;
   onOpen: (entry: Entry, subjectName: string | undefined) => void;
 }
 
@@ -19,7 +20,7 @@ interface Props {
  * Búsqueda por título en el curso académico actual (P1.4). Sin tildes ni mayúsculas: lo
  * resuelve el servidor. Respeta el filtro de curso del calendario.
  */
-export function SearchPanel({ courseId, courseName, onOpen }: Props) {
+export function SearchPanel({ courseId, courseOf, onOpen }: Props) {
   const { t } = useTranslation();
   const format = useDateFormat();
   const inputId = useId();
@@ -106,7 +107,7 @@ export function SearchPanel({ courseId, courseName, onOpen }: Props) {
                 entry={entry}
                 subjectName={subjectName(entry)}
                 subjectColor={subjectColor(entry)}
-                courseName={courseName(entry)}
+                course={courseOf(entry)}
                 onOpen={(opened) => {
                   onOpen(opened, subjectName(opened));
                 }}

@@ -1,14 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { useCalendar } from './api';
+import { useCalendar, type Entry } from './api';
+import type { CourseMark } from './course-mark';
 import { addDays } from './dates';
-import { SubjectDot } from './EntryItem';
+import { CourseTag, SubjectDot } from './EntryItem';
 import { useDateFormat } from './format';
 import { ENTRY_ICONS } from './model';
 
 interface Props {
   today: string;
   courseId: string | undefined;
+  /** Con varios cursos a la vez, el curso de cada entrada (etiqueta y nombre). */
+  courseOf?: ((entry: Entry) => CourseMark | undefined) | undefined;
 }
 
 const DAYS = 7;
@@ -17,7 +20,7 @@ const DAYS = 7;
  * «Próximos 7 días»: lo que viene, de un vistazo, encima del calendario. Cada entrada lleva
  * a su semana; el detalle se abre desde el calendario.
  */
-export function UpcomingPanel({ today, courseId }: Props) {
+export function UpcomingPanel({ today, courseId, courseOf }: Props) {
   const { t } = useTranslation();
   const format = useDateFormat();
   const to = addDays(today, DAYS - 1);
@@ -56,6 +59,7 @@ export function UpcomingPanel({ today, courseId }: Props) {
           {items.map(({ entry, day }) => {
             const Icon = ENTRY_ICONS[entry.type];
             const subject = entry.subjectId ? subjects.get(entry.subjectId) : undefined;
+            const course = courseOf?.(entry);
             return (
               <li
                 key={entry.id}
@@ -69,13 +73,19 @@ export function UpcomingPanel({ today, courseId }: Props) {
                   <Icon size={14} />
                   {t(`calendar.types.${entry.type}`)}
                 </span>
+                {course && (
+                  <span className="upcoming__course">
+                    <CourseTag course={course} />
+                    <span className="visually-hidden">{course.name}</span>
+                  </span>
+                )}
                 <Link className="upcoming__link" to={weekLink(day)}>
                   {entry.title}
                 </Link>
                 {entry.done && <span className="upcoming__done">{t('calendar.done.label')}</span>}
                 {subject && (
                   <span className="upcoming__subject">
-                    <SubjectDot color={subject.color} />
+                    {!course && <SubjectDot color={subject.color} />}
                     {subject.name}
                   </span>
                 )}

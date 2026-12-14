@@ -916,3 +916,131 @@
     white-space: normal;
   }
 }
+
+/* Etiqueta de curso («1DAW»), solo cuando se ven varios cursos a la vez. Lleva el color del
+   curso (la paleta de asignaturas, que en esa vista no se usa) y un aro de la superficie para
+   leerse también sobre el relleno del examen. El nombre completo va en el nombre accesible. */
+.course-tag {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 2.25rem;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--course-color, var(--color-text-muted));
+  box-shadow: 0 0 0 1.5px var(--color-surface);
+  color: var(--color-on-course);
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.125rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.course-tag--0 {
+  --course-color: var(--color-subject-0);
+}
+
+.course-tag--1 {
+  --course-color: var(--color-subject-1);
+}
+
+.course-tag--2 {
+  --course-color: var(--color-subject-2);
+}
+
+.course-tag--3 {
+  --course-color: var(--color-subject-3);
+}
+
+.course-tag--4 {
+  --course-color: var(--color-subject-4);
+}
+
+.course-tag--5 {
+  --course-color: var(--color-subject-5);
+}
+
+.course-tag--6 {
+  --course-color: var(--color-subject-6);
+}
+
+.course-tag--7 {
+  --course-color: var(--color-subject-7);
+}
+
+.course-tag--8 {
+  --course-color: var(--color-subject-8);
+}
+
+.course-tag--9 {
+  --course-color: var(--color-subject-9);
+}
+
+.course-tag--10 {
+  --course-color: var(--color-subject-10);
+}
+
+.course-tag--11 {
+  --course-color: var(--color-subject-11);
+}
+
+.entry-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* Botones de la leyenda para ocultar o mostrar un curso. */
+.course-toggle {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 2rem;
+  padding: 2px var(--space-3) 2px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.course-toggle[aria-pressed='false'] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.course-toggle[aria-pressed='false'] .course-tag {
+  --course-color: var(--color-surface-alt);
+
+  color: var(--color-text-muted);
+}
+
+/* En el mes del móvil, con varios cursos la etiqueta sustituye al icono (la forma del chip
+   sigue diciendo el tipo y el nombre accesible lo dice todo). */
+@media (width < 40rem) {
+  .entry-chip:has(.course-tag) svg {
+    display: none;
+  }
+
+  .entry-chip:has(.course-tag) {
+    padding: 2px;
+  }
+
+  .entry-chip .course-tag {
+    min-width: 0;
+    padding: 0 3px;
+    font-size: 0.625rem;
+  }
+}
+
+.upcoming__course {
+  display: inline-flex;
+  align-self: center;
+}

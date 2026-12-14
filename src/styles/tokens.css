@@ -74,6 +74,8 @@
   --color-subject-9: #475569;
   --color-subject-10: #c026d3;
   --color-subject-11: #78350f;
+  /* Texto de la etiqueta de curso sobre su color (la paleta de asignaturas). */
+  --color-on-course: #ffffff;
 
   /* Iconos de las tarjetas del panel */
   --color-icon: #155a96;
@@ -175,6 +177,7 @@
   --color-subject-9: #94a3b8;
   --color-subject-10: #e879f9;
   --color-subject-11: #d6a572;
+  --color-on-course: #0f172a;
 
   --color-icon: #8cc3f5;
   --color-icon-bg: #1a2a40;
