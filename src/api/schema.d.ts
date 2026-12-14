@@ -6340,8 +6340,13 @@ export interface components {
              */
             visibility?: "course" | "teachers" | "private";
         };
-        /** @description El tipo, el curso y la asignatura no cambian: para eso se borra y se crea otra. `hidden` va solo. */
+        /** @description El curso y la asignatura no cambian: para eso se borra y se crea otra. El tipo solo cambia entre examen, entrega y evento. `hidden` va solo. */
         UpdateEntryRequest: {
+            /**
+             * @description Corregir el tipo entre examen, entrega y evento. Un examen o una entrega necesitan asignatura; pasar a evento exige poder crear eventos en el curso.
+             * @enum {string}
+             */
+            type?: "exam" | "assignment" | "event";
             title?: string;
             /** @description `null` la quita. */
             description?: string | null;
@@ -6385,7 +6390,7 @@ export interface components {
             };
             changes: {
                 /** @enum {string} */
-                field: "title" | "description" | "date" | "endDate" | "time" | "link" | "visibility";
+                field: "type" | "title" | "description" | "date" | "endDate" | "time" | "link" | "visibility";
                 from: string | null;
                 to: string | null;
             }[];

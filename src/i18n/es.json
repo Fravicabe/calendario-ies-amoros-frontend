@@ -846,6 +846,7 @@
       "change": "{{field}}: {{from}} → {{to}}",
       "empty": "(vacío)",
       "fields": {
+        "type": "Tipo",
         "title": "Título",
         "description": "Descripción",
         "date": "Fecha",
