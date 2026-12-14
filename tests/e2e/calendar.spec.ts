@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectAccessible } from './a11y';
-import { mockApi, student, teacher } from './mock-api';
+import { mockApi, shiftDay, student, teacher } from './mock-api';
 
 // P1/P2 (T019, T020). Hoy es el miércoles 9 de diciembre de 2026 en todas estas pruebas.
 const today = '2026-12-09';
@@ -184,4 +184,25 @@ test('el delegado publica una nota del grupo solo para el profesorado', async ({
   const post = api.requests.filter((r) => r.method === 'POST' && r.path === '/entries').at(-1);
   expect(post?.body).toMatchObject({ type: 'group_note', visibility: 'teachers' });
   await expect(page.getByRole('button', { name: /^Nota del grupo Nos falta/ })).toBeVisible();
+});
+
+test('entrega atrasada: marca de peligro con «Atrasada», accesible y sin desbordar', async ({
+  page,
+}) => {
+  await mockApi(page, { signedIn: true, as: student, calendar: { today, overdue: true } });
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const view of ['mes', 'lista'] as const) {
+      await page.goto(`/calendario?vista=${view}&fecha=${shiftDay(today, -4)}`);
+      const overdue = page.getByRole('button', { name: /^Entrega Atrasada Memoria del proyecto/ });
+      await expect(overdue).toBeVisible();
+      await expect(overdue.getByTitle('Atrasada')).toBeVisible();
+      // La hecha no se marca.
+      await expect(
+        page.getByRole('button', { name: /^Entrega Hecha Ejercicios de bucles/ }),
+      ).toBeVisible();
+      await expectAccessible(page);
+      await noHorizontalOverflow(page);
+    }
+  }
 });

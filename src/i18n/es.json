@@ -934,6 +934,10 @@
       "markedDone": "«{{title}}» marcada como hecha. Solo la ves tú.",
       "markedUndone": "«{{title}}» ya no está marcada como hecha."
     },
+    "overdue": {
+      "label": "Atrasada",
+      "detail": "La fecha de entrega ya ha pasado y no la has marcado como hecha. Si ya la entregaste, márcala como hecha."
+    },
     "move": {
       "dragHint": "Arrástrala a otro día para cambiar la fecha",
       "title": "¿Mover «{{title}}»?",

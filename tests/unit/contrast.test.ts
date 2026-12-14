@@ -53,6 +53,9 @@ const TEXT_PAIRS: [string, string][] = [
   ['color-on-primary', 'color-primary-hover'],
   ['color-danger', 'color-danger-bg'],
   ['color-danger', 'color-surface'],
+  // Aviso de entrega atrasada dentro de la entrada (alumnado).
+  ['color-danger', 'color-delivery-bg'],
+  ['color-danger', 'color-surface-alt'],
   ['color-warning', 'color-warning-bg'],
   ['color-success', 'color-success-bg'],
   ['color-info', 'color-info-bg'],

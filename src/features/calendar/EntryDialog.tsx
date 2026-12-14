@@ -17,6 +17,7 @@ import {
 import { useDateFormat } from './format';
 import { isSafeLink } from './form-model';
 import { ENTRY_ICONS } from './model';
+import { useIsOverdue } from './overdue';
 
 interface Props {
   entry: Entry;
@@ -55,6 +56,7 @@ export function EntryDialog({
   const remove = useDeleteEntry();
   const hide = useUpdateEntry();
   const done = useSetDone();
+  const overdue = useIsOverdue()(entry);
   const Icon = ENTRY_ICONS[entry.type];
 
   const when =
@@ -155,6 +157,11 @@ export function EntryDialog({
           <Icon size={16} />
           {t(`calendar.types.${entry.type}`)}
         </p>
+        {overdue && (
+          <Notice tone="error" title={t('calendar.overdue.label')}>
+            <p>{t('calendar.overdue.detail')}</p>
+          </Notice>
+        )}
         <dl className="entry-detail">
           <div>
             <dt>{t('calendar.detail.date')}</dt>

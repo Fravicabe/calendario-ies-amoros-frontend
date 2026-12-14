@@ -934,6 +934,10 @@
       "markedDone": "«{{title}}» marcada com a feta. Només la veus tu.",
       "markedUndone": "«{{title}}» ja no està marcada com a feta."
     },
+    "overdue": {
+      "label": "Endarrerida",
+      "detail": "La data d'entrega ja ha passat i no l'has marcada com a feta. Si ja la vas entregar, marca-la com a feta."
+    },
     "move": {
       "dragHint": "Arrossega-la a un altre dia per canviar la data",
       "title": "Moure «{{title}}»?",
