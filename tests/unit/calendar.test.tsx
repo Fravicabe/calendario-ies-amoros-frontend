@@ -351,10 +351,18 @@ describe('calendario del profesorado', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Ver historial de cambios' }));
     expect(await within(dialog).findByText('Profesor de Prueba lo cambió')).toBeInTheDocument();
     expect(dialog).toHaveTextContent('Fecha: 2026-12-02 → 2026-12-09');
+    // El tipo sale con su nombre, no con el valor interno.
+    expect(dialog).toHaveTextContent('Tipo: Entrega → Examen');
 
     await user.click(within(dialog).getByRole('button', { name: 'Editar' }));
     dialog = screen.getByRole('dialog', { name: 'Editar «Examen tema 3»' });
-    expect(within(dialog).queryByRole('group', { name: 'Tipo' })).not.toBeInTheDocument();
+    // Se puede corregir el tipo; sin cambiarlo, no se envía.
+    expect(
+      within(within(dialog).getByRole('group', { name: 'Tipo' }))
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')?.textContent),
+    ).toEqual(['Examen', 'Entrega', 'Evento']);
+    expect(within(dialog).getByRole('radio', { name: 'Examen' })).toBeChecked();
     await user.clear(within(dialog).getByLabelText(/^Fecha/));
     await user.type(within(dialog).getByLabelText(/^Fecha/), '2026-12-16');
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
@@ -383,6 +391,56 @@ describe('calendario del profesorado', () => {
         screen.queryByRole('button', { name: /^Examen Examen tema 3/ }),
       ).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('corregir el tipo al editar', () => {
+  it('el profesor convierte un examen en entrega sin borrarlo', async () => {
+    const user = userEvent.setup();
+    const api = mockCalendarApi({ canEdit: true });
+    signInAs(fakeTeacher, [teacherCourse]);
+    const { container } = renderApp('/calendario?vista=lista');
+
+    await user.click(await screen.findByRole('button', { name: /^Examen Examen tema 3/ }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Examen tema 3' })).getByRole('button', {
+        name: 'Editar',
+      }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Editar «Examen tema 3»' });
+    await expectNoA11yViolations(container);
+    await user.click(within(dialog).getByRole('radio', { name: 'Entrega' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+
+    await screen.findByText('«Examen tema 3» guardado.');
+    expect(api.requests.find((r) => r.method === 'PATCH')?.body).toMatchObject({
+      type: 'assignment',
+      title: 'Examen tema 3',
+    });
+    expect(
+      await screen.findByRole('button', { name: /^Entrega Examen tema 3/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('quien no puede crear eventos solo cambia entre examen y entrega', async () => {
+    const user = userEvent.setup();
+    mockCalendarApi({ canEdit: true });
+    // La delegada con permiso en la asignatura.
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp('/calendario?vista=lista');
+
+    await user.click(await screen.findByRole('button', { name: /^Examen Examen tema 3/ }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Examen tema 3' })).getByRole('button', {
+        name: 'Editar',
+      }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Editar «Examen tema 3»' });
+    expect(
+      within(within(dialog).getByRole('group', { name: 'Tipo' }))
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')?.textContent),
+    ).toEqual(['Examen', 'Entrega']);
   });
 });
 

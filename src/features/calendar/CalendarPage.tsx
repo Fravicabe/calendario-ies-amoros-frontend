@@ -494,6 +494,7 @@ export function CalendarPage() {
         <EntryFormDialog
           mode="edit"
           entry={open.entry}
+          allowEvent={isStaff && (isHead || open.entry.authorId === user.id)}
           onClose={() => {
             setOpen(null);
           }}

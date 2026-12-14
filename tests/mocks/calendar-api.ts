@@ -224,7 +224,10 @@ export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } 
             id: '665f0000000000000000f001',
             action: 'update',
             actor: { id: fakeTeacher.id, name: fakeTeacher.name },
-            changes: [{ field: 'date', from: '2026-12-02', to: TODAY }],
+            changes: [
+              { field: 'type', from: 'assignment', to: 'exam' },
+              { field: 'date', from: '2026-12-02', to: TODAY },
+            ],
             at: '2026-12-01T09:00:00.000Z',
           },
         ],

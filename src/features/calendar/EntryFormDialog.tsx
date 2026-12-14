@@ -52,11 +52,35 @@ type Props = {
       /** Duplicar: copia de esta entrada en otro curso. Solo cambia el curso (y la asignatura). */
       template?: Entry | undefined;
     }
-  | { mode: 'edit'; entry: Entry }
+  | {
+      mode: 'edit';
+      entry: Entry;
+      /** Si puede convertirla en evento (profesorado de su curso o jefatura). */
+      allowEvent: boolean;
+    }
 );
 
 const SUBJECT_TYPES: readonly CreatableType[] = ['exam', 'assignment', 'event'];
 const AUDIENCES: readonly NoteAudience[] = ['course', 'teachers'];
+/** Tipos que se pueden corregir al editar, como en el backend. Las notas no cambian de tipo. */
+const RETYPABLE_TYPES = ['exam', 'assignment', 'event'] as const;
+type RetypableType = (typeof RETYPABLE_TYPES)[number];
+
+function isRetypable(type: CreatableType): type is RetypableType {
+  return RETYPABLE_TYPES.some((t) => t === type);
+}
+
+/**
+ * Tipos a los que se puede corregir una entrada al editarla: examen y entrega necesitan
+ * asignatura (no se puede elegir al editar) y evento solo si puede crear eventos.
+ */
+function editableTypes(entry: Entry, allowEvent: boolean): CreatableType[] {
+  if (!isRetypable(entry.type)) return [];
+  return RETYPABLE_TYPES.filter(
+    (type) =>
+      type === entry.type || (type === 'event' ? allowEvent : entry.subjectId !== undefined),
+  );
+}
 
 /** Tipos que puede crear cada cual; la nota personal, cualquiera. */
 function creatableTypes(props: {
@@ -91,7 +115,11 @@ export function EntryFormDialog(props: Props) {
   const dateRef = useRef<HTMLDivElement>(null);
   const template = props.mode === 'create' ? props.template : undefined;
   const types: CreatableType[] =
-    props.mode !== 'create' ? [] : template ? [template.type] : creatableTypes(props);
+    props.mode !== 'create'
+      ? editableTypes(props.entry, props.allowEvent)
+      : template
+        ? [template.type]
+        : creatableTypes(props);
   // Cursos que se ofrecen para cada tipo: la nota personal no va en ningún curso.
   const coursesFor = (type: CreatableType): CourseOption[] => {
     if (props.mode !== 'create' || type === 'personal_note') return [];
@@ -149,6 +177,11 @@ export function EntryFormDialog(props: Props) {
   };
 
   const chooseType = (type: CreatableType) => {
+    // Al editar, el curso y la asignatura no cambian.
+    if (props.mode === 'edit') {
+      change({ type });
+      return;
+    }
     const options = coursesFor(type);
     // El curso elegido se mantiene si también vale para el nuevo tipo.
     const keep = options.some((c) => c.id === draft.courseId);
@@ -195,6 +228,7 @@ export function EntryFormDialog(props: Props) {
       });
     } else {
       const body: UpdateEntry = {
+        ...(draft.type !== props.entry.type && isRetypable(draft.type) ? { type: draft.type } : {}),
         title,
         date: draft.date,
         endDate: draft.endDate && draft.endDate !== draft.date ? draft.endDate : null,
@@ -275,27 +309,27 @@ export function EntryFormDialog(props: Props) {
       }
     >
       <form id={formId} noValidate onSubmit={onSubmit} className="entry-form">
+        {types.length > 1 && (
+          <fieldset className="entry-form__types">
+            <legend>{t('calendar.form.type')}</legend>
+            {types.map((type) => (
+              <label key={type} className={`entry-form__type entry--${type}`}>
+                <input
+                  type="radio"
+                  name="type"
+                  value={type}
+                  checked={draft.type === type}
+                  onChange={() => {
+                    chooseType(type);
+                  }}
+                />
+                {t(`calendar.types.${type}`)}
+              </label>
+            ))}
+          </fieldset>
+        )}
         {props.mode === 'create' && (
           <>
-            {types.length > 1 && (
-              <fieldset className="entry-form__types">
-                <legend>{t('calendar.form.type')}</legend>
-                {types.map((type) => (
-                  <label key={type} className={`entry-form__type entry--${type}`}>
-                    <input
-                      type="radio"
-                      name="type"
-                      value={type}
-                      checked={draft.type === type}
-                      onChange={() => {
-                        chooseType(type);
-                      }}
-                    />
-                    {t(`calendar.types.${type}`)}
-                  </label>
-                ))}
-              </fieldset>
-            )}
             {draft.type === 'personal_note' && (
               <p className="field__hint">{t('calendar.form.personalHint')}</p>
             )}

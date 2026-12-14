@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Dialog } from '../../components/Dialog';
 import { Notice } from '../../components/Notice';
 import {
+  isEntryType,
   useDeleteEntry,
   useEntryHistory,
   useSetDone,
@@ -262,6 +263,7 @@ function EntryHistory({ id }: { id: string }) {
   if (history.data.items.length === 0) return <p>{t('calendar.detail.historyEmpty')}</p>;
 
   const value = (v: string | null) => v ?? t('calendar.history.empty');
+  const typeName = (v: string | null) => (isEntryType(v) ? t(`calendar.types.${v}`) : value(v));
   const line = (change: EntryChange) =>
     t(`calendar.history.${change.action}`, { name: change.actor.name });
   return (
@@ -280,8 +282,8 @@ function EntryHistory({ id }: { id: string }) {
                   <li key={c.field}>
                     {t('calendar.history.change', {
                       field: t(`calendar.history.fields.${c.field}`),
-                      from: value(c.from),
-                      to: value(c.to),
+                      from: c.field === 'type' ? typeName(c.from) : value(c.from),
+                      to: c.field === 'type' ? typeName(c.to) : value(c.to),
                     })}
                   </li>
                 ))}

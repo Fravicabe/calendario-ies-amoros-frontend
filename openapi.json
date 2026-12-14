@@ -1890,6 +1890,15 @@
       "UpdateEntryRequest": {
         "type": "object",
         "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "exam",
+              "assignment",
+              "event"
+            ],
+            "description": "Corregir el tipo entre examen, entrega y evento. Un examen o una entrega necesitan asignatura; pasar a evento exige poder crear eventos en el curso."
+          },
           "title": {
             "type": "string",
             "minLength": 1,
@@ -1954,7 +1963,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "El tipo, el curso y la asignatura no cambian: para eso se borra y se crea otra. `hidden` va solo."
+        "description": "El curso y la asignatura no cambian: para eso se borra y se crea otra. El tipo solo cambia entre examen, entrega y evento. `hidden` va solo."
       },
       "EntryHistoryPage": {
         "type": "object",
@@ -2016,6 +2025,7 @@
                 "field": {
                   "type": "string",
                   "enum": [
+                    "type",
                     "title",
                     "description",
                     "date",

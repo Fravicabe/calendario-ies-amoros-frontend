@@ -846,6 +846,7 @@
       "change": "{{field}}: {{from}} → {{to}}",
       "empty": "(buit)",
       "fields": {
+        "type": "Tipus",
         "title": "Títol",
         "description": "Descripció",
         "date": "Data",
