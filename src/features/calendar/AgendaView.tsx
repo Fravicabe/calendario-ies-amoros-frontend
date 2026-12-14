@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Entry } from './api';
+import type { CourseMark } from './course-mark';
 import { EntryCard } from './EntryItem';
 import { useDateFormat } from './format';
 import type { DayInfo } from './model';
@@ -14,7 +15,7 @@ interface Props {
   emptyText: string;
   subjectName: (entry: Entry) => string | undefined;
   subjectColor?: ((entry: Entry) => number | undefined) | undefined;
-  courseName: (entry: Entry) => string | undefined;
+  courseOf: (entry: Entry) => CourseMark | undefined;
   onOpen: (entry: Entry) => void;
 }
 
@@ -28,7 +29,7 @@ export function AgendaView({
   emptyText,
   subjectName,
   subjectColor,
-  courseName,
+  courseOf,
   onOpen,
 }: Props) {
   const { t } = useTranslation();
@@ -73,7 +74,7 @@ export function AgendaView({
                       entry={entry}
                       subjectName={subjectName(entry)}
                       subjectColor={subjectColor?.(entry)}
-                      courseName={courseName(entry)}
+                      course={courseOf(entry)}
                       onOpen={onOpen}
                     />
                   </li>

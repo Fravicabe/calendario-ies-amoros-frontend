@@ -31,7 +31,7 @@ describe('duplicar una entrada en otro curso', () => {
     signInAs(fakeTeacher, [primero, segundo]);
     const { container } = renderApp('/calendario?vista=lista');
 
-    await user.click(await screen.findByRole('button', { name: /^Examen Examen tema 3/ }));
+    await user.click(await screen.findByRole('button', { name: /^1º DAW: Examen Examen tema 3/ }));
     const detail = await screen.findByRole('dialog', { name: 'Examen tema 3' });
     await user.click(within(detail).getByRole('button', { name: 'Duplicar en otro curso' }));
 

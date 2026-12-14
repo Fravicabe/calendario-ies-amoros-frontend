@@ -107,6 +107,19 @@ const UI_PAIRS: [string, string][] = [
   ['color-subject-9', 'color-surface'],
   ['color-subject-10', 'color-surface'],
   ['color-subject-11', 'color-surface'],
+  // Etiqueta de curso: texto sobre el color del curso.
+  ['color-on-course', 'color-subject-0'],
+  ['color-on-course', 'color-subject-1'],
+  ['color-on-course', 'color-subject-2'],
+  ['color-on-course', 'color-subject-3'],
+  ['color-on-course', 'color-subject-4'],
+  ['color-on-course', 'color-subject-5'],
+  ['color-on-course', 'color-subject-6'],
+  ['color-on-course', 'color-subject-7'],
+  ['color-on-course', 'color-subject-8'],
+  ['color-on-course', 'color-subject-9'],
+  ['color-on-course', 'color-subject-10'],
+  ['color-on-course', 'color-subject-11'],
 ];
 
 describe('contraste de la identidad visual', () => {

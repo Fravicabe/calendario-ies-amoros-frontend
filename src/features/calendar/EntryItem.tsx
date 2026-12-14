@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { SuccessIcon } from '../../components/icons';
 import type { Entry } from './api';
+import type { CourseMark } from './course-mark';
 import { useDateFormat } from './format';
 import { ENTRY_ICONS } from './model';
 
@@ -9,7 +10,8 @@ interface Props {
   subjectName?: string | undefined;
   /** Color estable de la asignatura (0-11, lo da el backend). */
   subjectColor?: number | undefined;
-  courseName?: string | undefined;
+  /** Solo cuando se ven varios cursos a la vez. */
+  course?: CourseMark | undefined;
   onOpen: (entry: Entry) => void;
   /** Solo en el mes: permite arrastrar la entrada a otro día. */
   onDragStart?: ((entry: Entry) => void) | undefined;
@@ -23,6 +25,33 @@ export function SubjectDot({ color }: { color: number | undefined }) {
 }
 
 /**
+ * Etiqueta corta del curso («1DAW») con el color del curso. Decorativa: el nombre completo del
+ * curso va en texto oculto al principio del nombre accesible, y en el detalle.
+ */
+export function CourseTag({ course }: { course: CourseMark | undefined }) {
+  if (!course) return null;
+  return (
+    <span
+      className={`course-tag course-tag--${String(course.color)}`}
+      title={course.name}
+      aria-hidden="true"
+    >
+      {course.tag}
+    </span>
+  );
+}
+
+/** Nombre del curso para el lector de pantalla, delante de todo lo demás. */
+function CourseLabel({ course }: { course: CourseMark | undefined }) {
+  if (!course) return null;
+  return (
+    <>
+      <span className="visually-hidden">{`${course.name}:`}</span>{' '}
+    </>
+  );
+}
+
+/**
  * Entrada compacta para la vista de mes: punto de la asignatura, icono y título. El tipo se
  * distingue también por la forma (examen relleno, entrega suave, evento con contorno) y, con
  * la asignatura, va en el nombre accesible: el color nunca es la única pista.
@@ -31,6 +60,7 @@ export function EntryChip({
   entry,
   subjectName,
   subjectColor,
+  course,
   onOpen,
   onDragStart,
   onDragEnd,
@@ -57,7 +87,10 @@ export function EntryChip({
         onOpen(entry);
       }}
     >
-      <SubjectDot color={subjectColor} />
+      <CourseLabel course={course} />
+      <CourseTag course={course} />
+      {/* Con varios cursos, los colores de asignatura se repetirían entre cursos: no se usan. */}
+      {!course && <SubjectDot color={subjectColor} />}
       <Icon size={14} />
       <span className="visually-hidden">{t(`calendar.types.${entry.type}`)}</span>{' '}
       {entry.done && (
@@ -77,12 +110,11 @@ export function EntryChip({
 }
 
 /** Entrada con todos sus datos, para las vistas de semana y de lista. */
-export function EntryCard({ entry, subjectName, subjectColor, courseName, onOpen }: Props) {
+export function EntryCard({ entry, subjectName, subjectColor, course, onOpen }: Props) {
   const { t } = useTranslation();
   const format = useDateFormat();
   const Icon = ENTRY_ICONS[entry.type];
   const meta = [
-    courseName,
     entry.time ? t('calendar.at', { time: entry.time }) : undefined,
     entry.endDate !== entry.date
       ? t('calendar.multiDay', { from: format.short(entry.date), to: format.short(entry.endDate) })
@@ -100,8 +132,12 @@ export function EntryCard({ entry, subjectName, subjectColor, courseName, onOpen
         <Icon size={18} />
       </span>
       <span className="entry-card__body">
+        <CourseLabel course={course} />
         {/* Los espacios separan las partes en el nombre accesible; en la rejilla no se ven. */}
-        <span className="entry-card__type">{t(`calendar.types.${entry.type}`)}</span>{' '}
+        <span className="entry-card__top">
+          <span className="entry-card__type">{t(`calendar.types.${entry.type}`)}</span>
+          <CourseTag course={course} />
+        </span>{' '}
         {entry.done && (
           <>
             <span className="entry-card__done">
@@ -115,7 +151,7 @@ export function EntryCard({ entry, subjectName, subjectColor, courseName, onOpen
           <span className="entry-card__meta">
             {subjectName && (
               <span className="entry-card__subject">
-                <SubjectDot color={subjectColor} />
+                {!course && <SubjectDot color={subjectColor} />}
                 {subjectName}
               </span>
             )}

@@ -789,7 +789,8 @@
     "legend": {
       "title": "Llegenda",
       "types": "Tipus d'entrada",
-      "subjects": "Assignatures"
+      "subjects": "Assignatures",
+      "courses": "Cursos (prem per a amagar o mostrar)"
     },
     "monthCaption": "Calendari de {{month}}",
     "weekRange": "Setmana del {{range}}",

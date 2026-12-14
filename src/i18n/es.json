@@ -789,7 +789,8 @@
     "legend": {
       "title": "Leyenda",
       "types": "Tipos de entrada",
-      "subjects": "Asignaturas"
+      "subjects": "Asignaturas",
+      "courses": "Cursos (pulsa para ocultar o mostrar)"
     },
     "monthCaption": "Calendario de {{month}}",
     "weekRange": "Semana del {{range}}",

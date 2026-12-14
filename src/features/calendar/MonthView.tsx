@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Entry } from './api';
+import type { CourseMark } from './course-mark';
 import { monthWeeks } from './dates';
 import { EntryChip } from './EntryItem';
 import { useDateFormat } from './format';
@@ -13,6 +14,7 @@ interface Props {
   dayInfo: (day: string) => DayInfo;
   subjectName: (entry: Entry) => string | undefined;
   subjectColor?: ((entry: Entry) => number | undefined) | undefined;
+  courseOf: (entry: Entry) => CourseMark | undefined;
   onOpen: (entry: Entry) => void;
   /** Si se da, el profesorado puede arrastrar sus entradas a otro día. */
   onMove?: ((entry: Entry, day: string) => void) | undefined;
@@ -29,6 +31,7 @@ export function MonthView({
   dayInfo,
   subjectName,
   subjectColor,
+  courseOf,
   onOpen,
   onMove,
 }: Props) {
@@ -109,6 +112,7 @@ export function MonthView({
                             entry={entry}
                             subjectName={subjectName(entry)}
                             subjectColor={subjectColor?.(entry)}
+                            course={courseOf(entry)}
                             onOpen={onOpen}
                             onDragStart={entry.canEdit && onMove ? setDragging : undefined}
                             onDragEnd={() => {
