@@ -939,7 +939,6 @@
       "detail": "La data d'entrega ja ha passat i no l'has marcada com a feta. Si ja la vas entregar, marca-la com a feta."
     },
     "move": {
-      "dragHint": "Arrossega-la a un altre dia per canviar la data",
       "title": "Moure «{{title}}»?",
       "confirm": "Mou igualment",
       "moved": "«{{title}}» moguda al {{date}}.",

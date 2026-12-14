@@ -60,6 +60,15 @@ function OverdueMark({ visible }: { visible?: boolean }) {
   );
 }
 
+/**
+ * Texto del tooltip de la entrada del mes: el título completo (en el mes suele acortarse), con la
+ * asignatura y, si se ven varios cursos, el curso. Que se puede arrastrar ya lo dice el cursor.
+ */
+function fullTitle(entry: Entry, subjectName: string | undefined, course: CourseMark | undefined) {
+  const text = subjectName ? `${entry.title} · ${subjectName}` : entry.title;
+  return course ? `${course.name}: ${text}` : text;
+}
+
 /** Nombre del curso para el lector de pantalla, delante de todo lo demás. */
 function CourseLabel({ course }: { course: CourseMark | undefined }) {
   if (!course) return null;
@@ -92,7 +101,7 @@ export function EntryChip({
       type="button"
       className={`entry-chip entry--${entry.type}${entry.done ? ' entry--done' : ''}${overdue ? ' entry--overdue' : ''}`}
       draggable={onDragStart ? true : undefined}
-      title={onDragStart ? t('calendar.move.dragHint') : undefined}
+      title={fullTitle(entry, subjectName, course)}
       onDragStart={
         onDragStart
           ? (event) => {
