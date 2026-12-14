@@ -73,7 +73,7 @@ export async function mockApi(
      * Exámenes, entregas y eventos inventados alrededor de `today` (fija el reloj de la página
      * en ese día) y una asignatura del profesor.
      */
-    calendar?: { today: string };
+    calendar?: { today: string; overdue?: boolean };
     /** Delegado o subdelegado: roles del alumno en su curso. */
     studentRoles?: ('student' | 'delegate' | 'subdelegate')[];
   } = {},
@@ -151,7 +151,10 @@ export async function mockApi(
   const requests: { method: string; path: string; body: unknown; csrf: string | null }[] = [];
   const subject = { id: '665f0000000000000000b001', name: 'Programación', color: 0 };
   let entries: Record<string, unknown>[] = options.calendar
-    ? calendarEntries(me.role, options.calendar.today)
+    ? [
+        ...calendarEntries(me.role, options.calendar.today),
+        ...(options.calendar.overdue ? pastAssignments(me.role, options.calendar.today) : []),
+      ]
     : [];
   let nextEntry = 1;
   const legacyRequests: Record<string, unknown>[] = [];
@@ -683,6 +686,38 @@ function calendarEntries(role: string, today: string): Record<string, unknown>[]
       title: 'Charla de ciberseguridad',
       date: shiftDay(today, 1),
       endDate: shiftDay(today, 2),
+    },
+  ];
+}
+
+/** Dos entregas de hace unos días: una sin marcar como hecha (atrasada) y otra hecha. */
+function pastAssignments(role: string, today: string): Record<string, unknown>[] {
+  const base = {
+    courseId: course.id,
+    authorId: teacher.id,
+    visibility: 'course',
+    hidden: false,
+    canHide: false,
+    canEdit: role === 'teacher',
+    type: 'assignment',
+    subjectId: '665f0000000000000000b001',
+  };
+  return [
+    {
+      ...base,
+      id: '665f00000000000000e00010',
+      title: 'Memoria del proyecto',
+      date: shiftDay(today, -4),
+      endDate: shiftDay(today, -4),
+      done: false,
+    },
+    {
+      ...base,
+      id: '665f00000000000000e00011',
+      title: 'Ejercicios de bucles',
+      date: shiftDay(today, -1),
+      endDate: shiftDay(today, -1),
+      done: true,
     },
   ];
 }

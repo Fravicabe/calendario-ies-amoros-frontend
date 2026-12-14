@@ -934,6 +934,10 @@
       "markedDone": "“{{title}}” marked as done. Only you can see this.",
       "markedUndone": "“{{title}}” is no longer marked as done."
     },
+    "overdue": {
+      "label": "Overdue",
+      "detail": "The due date has passed and you have not marked it as done. If you already handed it in, mark it as done."
+    },
     "move": {
       "dragHint": "Drag it to another day to change its date",
       "title": "Move “{{title}}”?",

@@ -402,6 +402,11 @@
     padding: 2px 4px;
   }
 
+  /* Sin sitio para todo: el aviso de atrasada manda sobre el punto de la asignatura. */
+  .entry--overdue .subject-dot {
+    display: none;
+  }
+
   /* Oculto a la vista, pero sigue en el nombre accesible del botón. */
   .entry-chip__title {
     position: absolute;
@@ -840,6 +845,30 @@
 .entry--done .entry-card__title,
 .entry--done .upcoming__link {
   text-decoration: line-through;
+}
+
+/* Entrega atrasada (solo alumnado): borde e icono de peligro, y la palabra en texto. */
+.entry-chip.entry--overdue {
+  border: 2px solid var(--color-danger);
+}
+
+.overdue-mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--color-danger);
+}
+
+.overdue-mark--text {
+  justify-self: start;
+  width: fit-content;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-danger);
+  border-radius: 999px;
+  background: var(--color-danger-bg);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 
 .entry-card__done,

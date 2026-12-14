@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { SuccessIcon } from '../../components/icons';
+import { SuccessIcon, WarningIcon } from '../../components/icons';
 import type { Entry } from './api';
 import type { CourseMark } from './course-mark';
 import { useDateFormat } from './format';
 import { ENTRY_ICONS } from './model';
+import { useIsOverdue } from './overdue';
 
 interface Props {
   entry: Entry;
@@ -41,6 +42,24 @@ export function CourseTag({ course }: { course: CourseMark | undefined }) {
   );
 }
 
+/**
+ * Marca de entrega atrasada: icono de peligro con «Atrasada» al pasar el ratón. La palabra va
+ * también en texto (oculto en el mes, visible en semana y lista): el tooltip solo no llega ni al
+ * táctil ni al lector de pantalla.
+ */
+function OverdueMark({ visible }: { visible?: boolean }) {
+  const { t } = useTranslation();
+  const label = t('calendar.overdue.label');
+  return (
+    <>
+      <span className={`overdue-mark${visible ? ' overdue-mark--text' : ''}`} title={label}>
+        <WarningIcon size={14} />
+        <span className={visible ? undefined : 'visually-hidden'}>{label}</span>
+      </span>{' '}
+    </>
+  );
+}
+
 /** Nombre del curso para el lector de pantalla, delante de todo lo demás. */
 function CourseLabel({ course }: { course: CourseMark | undefined }) {
   if (!course) return null;
@@ -66,11 +85,12 @@ export function EntryChip({
   onDragEnd,
 }: Props) {
   const { t } = useTranslation();
+  const overdue = useIsOverdue()(entry);
   const Icon = ENTRY_ICONS[entry.type];
   return (
     <button
       type="button"
-      className={`entry-chip entry--${entry.type}${entry.done ? ' entry--done' : ''}`}
+      className={`entry-chip entry--${entry.type}${entry.done ? ' entry--done' : ''}${overdue ? ' entry--overdue' : ''}`}
       draggable={onDragStart ? true : undefined}
       title={onDragStart ? t('calendar.move.dragHint') : undefined}
       onDragStart={
@@ -93,6 +113,7 @@ export function EntryChip({
       {!course && <SubjectDot color={subjectColor} />}
       <Icon size={14} />
       <span className="visually-hidden">{t(`calendar.types.${entry.type}`)}</span>{' '}
+      {overdue && <OverdueMark />}
       {entry.done && (
         <>
           <span className="visually-hidden">{t('calendar.done.label')}</span>{' '}
@@ -113,6 +134,7 @@ export function EntryChip({
 export function EntryCard({ entry, subjectName, subjectColor, course, onOpen }: Props) {
   const { t } = useTranslation();
   const format = useDateFormat();
+  const overdue = useIsOverdue()(entry);
   const Icon = ENTRY_ICONS[entry.type];
   const meta = [
     entry.time ? t('calendar.at', { time: entry.time }) : undefined,
@@ -123,7 +145,7 @@ export function EntryCard({ entry, subjectName, subjectColor, course, onOpen }: 
   return (
     <button
       type="button"
-      className={`entry-card entry--${entry.type}${entry.done ? ' entry--done' : ''}`}
+      className={`entry-card entry--${entry.type}${entry.done ? ' entry--done' : ''}${overdue ? ' entry--overdue' : ''}`}
       onClick={() => {
         onOpen(entry);
       }}
@@ -138,6 +160,7 @@ export function EntryCard({ entry, subjectName, subjectColor, course, onOpen }: 
           <span className="entry-card__type">{t(`calendar.types.${entry.type}`)}</span>
           <CourseTag course={course} />
         </span>{' '}
+        {overdue && <OverdueMark visible />}
         {entry.done && (
           <>
             <span className="entry-card__done">
