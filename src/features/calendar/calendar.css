@@ -377,6 +377,16 @@
   white-space: nowrap;
 }
 
+/* Con el teclado no hay tooltip: al enfocar la entrada se ve el título completo. */
+.entry-chip:focus-visible {
+  overflow: visible;
+}
+
+.entry-chip:focus-visible .entry-chip__title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* En móvil el mes solo muestra el icono de cada entrada (el nombre accesible lo dice todo). */
 @media (width < 40rem) {
   .month__day {

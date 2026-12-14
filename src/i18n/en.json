@@ -939,7 +939,6 @@
       "detail": "The due date has passed and you have not marked it as done. If you already handed it in, mark it as done."
     },
     "move": {
-      "dragHint": "Drag it to another day to change its date",
       "title": "Move “{{title}}”?",
       "confirm": "Move anyway",
       "moved": "“{{title}}” moved to {{date}}.",

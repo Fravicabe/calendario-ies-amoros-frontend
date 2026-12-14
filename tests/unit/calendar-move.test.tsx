@@ -53,3 +53,24 @@ describe('arrastrar una entrada a otro día', () => {
     expect(chip).not.toHaveAttribute('draggable');
   });
 });
+
+describe('tooltip de la entrada en el mes', () => {
+  it('muestra el título completo con la asignatura, no la pista de arrastrar', async () => {
+    mockCalendarApi({ canEdit: true });
+    signInAs(fakeTeacher, [teacherCourse]);
+    renderApp(`/calendario?vista=mes&fecha=${TODAY}`);
+
+    const chip = await screen.findByRole('button', { name: /^Examen Examen tema 3/ });
+    expect(chip).toHaveAttribute('draggable', 'true');
+    expect(chip).toHaveAttribute('title', 'Examen tema 3 · Programación');
+  });
+
+  it('el alumnado también ve el título completo', async () => {
+    mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    renderApp(`/calendario?vista=mes&fecha=${TODAY}`);
+
+    const chip = await screen.findByRole('button', { name: /^Examen Examen tema 3/ });
+    expect(chip).toHaveAttribute('title', 'Examen tema 3 · Programación');
+  });
+});

@@ -939,7 +939,6 @@
       "detail": "La fecha de entrega ya ha pasado y no la has marcado como hecha. Si ya la entregaste, márcala como hecha."
     },
     "move": {
-      "dragHint": "Arrástrala a otro día para cambiar la fecha",
       "title": "¿Mover «{{title}}»?",
       "confirm": "Mover igualmente",
       "moved": "«{{title}}» movida al {{date}}.",
