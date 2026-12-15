@@ -17,6 +17,7 @@ export const course = {
   name: '1º DAW',
   academicYear: '2026-2027',
   roles: ['student'],
+  delegatesCanPublish: false,
   delegateSubjects: [],
 } as const;
 

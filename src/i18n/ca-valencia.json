@@ -687,10 +687,10 @@
         "TOO_MANY_INVITATIONS": "has arribat al màxim d'invitacions de hui"
       }
     },
-    "delegateSubjects": {
+    "delegatesPublish": {
       "title": "Què pot publicar el delegat",
-      "intro": "Si vols, el delegat i el subdelegat poden posar exàmens i entregues de les teues assignatures per a portar el calendari al dia. Tu pots corregir o esborrar el que publiquen, i llevar el permís quan vulgues.",
-      "option": "Pot posar exàmens i entregues de {{subject}}"
+      "intro": "Si vols, el delegat i el subdelegat poden posar exàmens i entregues de qualsevol assignatura del curs per a portar el calendari al dia. Qui imparteix cada assignatura pot corregir o esborrar el que publiquen, i tu pots llevar el permís quan vulgues.",
+      "option": "El delegat i el subdelegat poden posar exàmens i entregues"
     },
     "rename": "Canviar el nom",
     "renameTitle": "Canviar el nom de {{name}}",

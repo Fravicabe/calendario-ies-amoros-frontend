@@ -149,15 +149,10 @@ export function mockCourseAdminApi(options: { mailWorks?: boolean } = {}) {
       return HttpResponse.json(invitation);
     }),
     ...(['put', 'delete'] as const).map((method) =>
-      http[method](
-        '/api/v1/courses/:id/delegate-subjects/:subjectId',
-        async ({ request, params }) => {
-          await record(request);
-          return HttpResponse.json({
-            subjectIds: method === 'put' ? [String(params.subjectId)] : [],
-          });
-        },
-      ),
+      http[method]('/api/v1/courses/:id/delegates-publish', async ({ request }) => {
+        await record(request);
+        return HttpResponse.json({ delegatesCanPublish: method === 'put' });
+      }),
     ),
     http.put('/api/v1/courses/:id/delegates', async ({ request }) => {
       await record(request);

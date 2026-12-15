@@ -240,6 +240,10 @@
               ]
             }
           },
+          "delegatesCanPublish": {
+            "type": "boolean",
+            "description": "Si el tutor deja al delegado y al subdelegado publicar exámenes y entregas del curso. Solo para profesorado, delegado y subdelegado; false para el resto del alumnado."
+          },
           "delegateSubjects": {
             "type": "array",
             "items": {
@@ -257,7 +261,7 @@
                 "name"
               ]
             },
-            "description": "Asignaturas en las que el delegado y el subdelegado pueden publicar exámenes y entregas. Solo para profesorado, delegado y subdelegado; vacío para el resto del alumnado."
+            "description": "Asignaturas en las que publica quien pide la sesión como delegado o subdelegado: todas las del curso si el tutor se lo permite. Vacío para el resto."
           }
         },
         "required": [
@@ -265,6 +269,7 @@
           "name",
           "academicYear",
           "roles",
+          "delegatesCanPublish",
           "delegateSubjects"
         ]
       },
@@ -643,18 +648,15 @@
         "additionalProperties": false,
         "description": "`null` deja el puesto vacío. Ambos deben estar matriculados en el curso."
       },
-      "DelegateSubjects": {
+      "DelegatesPublish": {
         "type": "object",
         "properties": {
-          "subjectIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "delegatesCanPublish": {
+            "type": "boolean"
           }
         },
         "required": [
-          "subjectIds"
+          "delegatesCanPublish"
         ]
       },
       "SubjectPage": {
@@ -4745,13 +4747,13 @@
         }
       }
     },
-    "/courses/{id}/delegate-subjects/{subjectId}": {
+    "/courses/{id}/delegates-publish": {
       "put": {
         "tags": [
           "Organización del centro"
         ],
-        "summary": "Deja al delegado publicar exámenes y entregas de una asignatura",
-        "description": "Quien imparte la asignatura en el curso, o la jefatura de estudios; a cualquier otro, 404. Vale para delegado y subdelegado. Asignatura de otro curso: `INVALID_SUBJECT`; curso archivado: `COURSE_ARCHIVED`. Devuelve las asignaturas con permiso.",
+        "summary": "Deja al delegado publicar exámenes y entregas del curso (tutor)",
+        "description": "Solo el tutor del curso; a cualquier otro, 404. Vale para delegado y subdelegado y para cualquier asignatura del curso (nunca eventos). Al quitarlo, lo publicado se queda. Curso archivado: `COURSE_ARCHIVED`.",
         "security": [
           {
             "session": [],
@@ -4761,38 +4763,21 @@
         "parameters": [
           {
             "schema": {
-              "type": "string"
+              "type": "string",
+              "example": "665f1c2a9b1e8a0012345678"
             },
             "required": true,
             "name": "id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string"
-            },
-            "required": true,
-            "name": "subjectId",
             "in": "path"
           }
         ],
         "responses": {
           "200": {
-            "description": "Asignaturas con permiso.",
+            "description": "Estado del permiso.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DelegateSubjects"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/DelegatesPublish"
                 }
               }
             }
@@ -4833,8 +4818,8 @@
         "tags": [
           "Organización del centro"
         ],
-        "summary": "Quita al delegado el permiso de publicar en una asignatura",
-        "description": "Quien imparte la asignatura en el curso, o la jefatura de estudios; a cualquier otro, 404. Vale para delegado y subdelegado. Asignatura de otro curso: `INVALID_SUBJECT`; curso archivado: `COURSE_ARCHIVED`. Devuelve las asignaturas con permiso.",
+        "summary": "Quita al delegado el permiso de publicar exámenes y entregas (tutor)",
+        "description": "Solo el tutor del curso; a cualquier otro, 404. Vale para delegado y subdelegado y para cualquier asignatura del curso (nunca eventos). Al quitarlo, lo publicado se queda. Curso archivado: `COURSE_ARCHIVED`.",
         "security": [
           {
             "session": [],
@@ -4844,38 +4829,21 @@
         "parameters": [
           {
             "schema": {
-              "type": "string"
+              "type": "string",
+              "example": "665f1c2a9b1e8a0012345678"
             },
             "required": true,
             "name": "id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string"
-            },
-            "required": true,
-            "name": "subjectId",
             "in": "path"
           }
         ],
         "responses": {
           "200": {
-            "description": "Asignaturas con permiso.",
+            "description": "Estado del permiso.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DelegateSubjects"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Datos no válidos (`VALIDATION_ERROR` u otro código concreto).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/DelegatesPublish"
                 }
               }
             }
