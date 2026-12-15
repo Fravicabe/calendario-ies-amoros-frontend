@@ -10,7 +10,7 @@ Aplicación web React del calendario interactivo por curso y de Legado (préstam
 - **Carga del curso**: semanas con exámenes y entregas acumulados, con avisos de límite y de días no lectivos.
 - **Cuentas**: invitación, activación, preferencias (idioma, tema claro/oscuro) y enlace iCal personal.
 - **Legado**: el alumnado propone material con fotos (el navegador las reduce), lo pide en préstamo o cesión y sigue sus cosas; quien gestiona recibe, aprueba, entrega y recoge, con cola, límites, plazos y cifras agregadas. Aviso de objetos y devoluciones en el calendario y ranking de promociones (solo las primeras).
-- **Mi curso**: el profesorado admite alumnado, nombra delegados y les da permiso por asignatura.
+- **Mi curso**: el profesorado admite alumnado, nombra delegados y el tutor les deja publicar exámenes y entregas.
 - **Administración y jefatura de estudios**: cursos, asignaturas, profesorado, calendario escolar, límites, estadísticas agregadas y administradores, con listas en bloques plegables y buscador.
 - **Accesibilidad**: WCAG 2.1 AA (axe en cada prueba, en claro y oscuro), teclado completo y pantallas de 360 px. Idiomas: castellano, valenciano e inglés.
 

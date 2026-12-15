@@ -687,10 +687,10 @@
         "TOO_MANY_INVITATIONS": "has llegado al máximo de invitaciones de hoy"
       }
     },
-    "delegateSubjects": {
+    "delegatesPublish": {
       "title": "Qué puede publicar el delegado",
-      "intro": "Si quieres, el delegado y el subdelegado pueden poner exámenes y entregas de tus asignaturas para llevar el calendario al día. Tú puedes corregir o borrar lo que publiquen, y quitar el permiso cuando quieras.",
-      "option": "Puede poner exámenes y entregas de {{subject}}"
+      "intro": "Si quieres, el delegado y el subdelegado pueden poner exámenes y entregas de cualquier asignatura del curso para llevar el calendario al día. Quien imparte cada asignatura puede corregir o borrar lo que publiquen, y tú puedes quitar el permiso cuando quieras.",
+      "option": "El delegado y el subdelegado pueden poner exámenes y entregas"
     },
     "rename": "Cambiar nombre",
     "renameTitle": "Cambiar el nombre de {{name}}",

@@ -21,9 +21,8 @@ import { TextField } from '../../components/TextField';
 import { UndoNotice } from '../../components/UndoNotice';
 import '../admin/admin.css';
 import { useCourseStudents, type CourseStudent } from './api';
-import { useSession } from '../auth/session';
 import { DelegatesForm } from './DelegatesForm';
-import { DelegateSubjectsForm } from './DelegateSubjectsForm';
+import { DelegatesPublishForm } from './DelegatesPublishForm';
 import { useManagedCourse, type CourseAdminPaths } from './useManagedCourse';
 import './course-admin.css';
 import type { ManagedCourse } from './useManagedCourses';
@@ -59,11 +58,6 @@ function CourseStudents({ course, paths }: { course: ManagedCourse; paths: Cours
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const students = useCourseStudents(course.id);
-  const session = useSession();
-  const teacherId =
-    session.data?.status === 'authenticated' && session.data.user.role === 'teacher'
-      ? session.data.user.id
-      : undefined;
   const [toWithdraw, setToWithdraw] = useState<CourseStudent | null>(null);
   const [withdrawn, setWithdrawn] = useState<CourseStudent | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -205,12 +199,8 @@ function CourseStudents({ course, paths }: { course: ManagedCourse; paths: Cours
         <DelegatesForm courseId={course.id} students={students.data} />
       )}
 
-      {course.roles.includes('teacher') && teacherId && (
-        <DelegateSubjectsForm
-          courseId={course.id}
-          teacherId={teacherId}
-          allowed={course.delegateSubjects}
-        />
+      {course.tutors && (
+        <DelegatesPublishForm courseId={course.id} allowed={course.delegatesCanPublish} />
       )}
 
       <ConfirmDialog

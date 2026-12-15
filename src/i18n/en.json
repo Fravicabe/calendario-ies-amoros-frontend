@@ -687,10 +687,10 @@
         "TOO_MANY_INVITATIONS": "you've reached today's invitation limit"
       }
     },
-    "delegateSubjects": {
+    "delegatesPublish": {
       "title": "What the class representative can publish",
-      "intro": "If you want, the class representative and deputy can add exams and assignments for your subjects to keep the calendar up to date. You can correct or delete what they publish and remove the permission at any time.",
-      "option": "Can add exams and assignments for {{subject}}"
+      "intro": "If you want, the class representative and deputy can add exams and assignments for any subject in the course to keep the calendar up to date. Whoever teaches each subject can correct or delete what they publish, and you can remove the permission at any time.",
+      "option": "The class representative and deputy can add exams and assignments"
     },
     "rename": "Change name",
     "renameTitle": "Change the name of {{name}}",

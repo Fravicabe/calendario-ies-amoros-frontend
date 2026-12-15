@@ -555,12 +555,13 @@ describe('varios cursos a la vez', () => {
 });
 
 describe('delegado con permiso para publicar (P6)', () => {
-  it('pone exámenes y entregas, nunca eventos, solo de sus asignaturas con permiso', async () => {
+  it('pone exámenes y entregas de las asignaturas del curso, nunca eventos', async () => {
     const { requests } = mockCalendarApi();
     signInAs(fakeStudent, [
       {
         ...fakeCourse,
         roles: ['student', 'delegate'],
+        delegatesCanPublish: true,
         delegateSubjects: [SUBJECT],
       },
     ]);
