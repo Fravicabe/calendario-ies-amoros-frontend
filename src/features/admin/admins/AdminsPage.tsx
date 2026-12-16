@@ -141,11 +141,11 @@ function AdminItem({
 }) {
   const { t } = useTranslation();
   const resend = useMutation({
-    mutationFn: () =>
+    mutationFn: (deliver: 'email' | 'link') =>
       unwrap(
         api.POST('/invitations/{id}/resend', {
           params: { path: { id: admin.id } },
-          body: { deliver: 'email' },
+          body: { deliver },
         }),
       ),
   });
@@ -163,10 +163,24 @@ function AdminItem({
             variant="secondary"
             busy={resend.isPending}
             onClick={() => {
-              resend.mutate();
+              resend.mutate('email');
             }}
           >
             {t('admin.teachers.resend')}{' '}
+            <span className="visually-hidden">
+              {t('admin.teachers.resendFor', { name: admin.name })}
+            </span>
+          </Button>
+        )}
+        {admin.status === 'invited' && !resend.data?.link && (
+          <Button
+            variant="secondary"
+            busy={resend.isPending}
+            onClick={() => {
+              resend.mutate('link');
+            }}
+          >
+            {t('invitation.getLink')}{' '}
             <span className="visually-hidden">
               {t('admin.teachers.resendFor', { name: admin.name })}
             </span>

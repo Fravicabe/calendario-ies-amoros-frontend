@@ -136,7 +136,10 @@ describe('alumnado del curso', () => {
     );
     const form = screen.getByRole('form', { name: 'Cambiar el nombre de Bruno Invitado Prueba' });
     const input = within(form).getByLabelText(/Nombre y apellidos/);
-    expect(input).toHaveFocus();
+    // El foco se pone en un efecto tras pintar el formulario: a veces llega un instante después.
+    await waitFor(() => {
+      expect(input).toHaveFocus();
+    });
     await expectNoA11yViolations(container);
 
     await user.clear(input);
@@ -229,6 +232,17 @@ describe('alumnado del curso', () => {
     expect(await screen.findByLabelText('Enlace de invitación')).toHaveValue(
       'https://calendario.example.test/activar#enlace-alumno',
     );
+  });
+
+  it('«Obtener el enlace» da el enlace sin enviar correo, aunque el correo funcione', async () => {
+    const { user, api } = openCourse(`/mi-curso/${COURSE_ID}`);
+    await user.click(await screen.findByRole('button', { name: /^Obtener el enlace/ }));
+    expect(await screen.findByLabelText('Enlace de invitación')).toHaveValue(
+      'https://calendario.example.test/activar#enlace-alumno',
+    );
+    expect(api.requests.find((r) => r.path.includes('/resend'))).toMatchObject({
+      body: { deliver: 'link' },
+    });
   });
 
   it('un tutor que no imparte en el curso ve el alumnado pero no lo gestiona', async () => {

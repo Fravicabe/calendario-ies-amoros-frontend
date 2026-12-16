@@ -98,11 +98,11 @@ function TeacherItem({ teacher, canGrant }: { teacher: Teacher; canGrant: boolea
     onSuccess: () => queryClient.invalidateQueries({ queryKey: adminKeys.teachers }),
   });
   const resend = useMutation({
-    mutationFn: () =>
+    mutationFn: (deliver: 'email' | 'link') =>
       unwrap(
         api.POST('/invitations/{id}/resend', {
           params: { path: { id: teacher.id } },
-          body: { deliver: 'email' },
+          body: { deliver },
         }),
       ),
   });
@@ -175,10 +175,24 @@ function TeacherItem({ teacher, canGrant }: { teacher: Teacher; canGrant: boolea
           variant="secondary"
           busy={resend.isPending}
           onClick={() => {
-            resend.mutate();
+            resend.mutate('email');
           }}
         >
           {t('admin.teachers.resend')}{' '}
+          <span className="visually-hidden">
+            {t('admin.teachers.resendFor', { name: teacher.name })}
+          </span>
+        </Button>
+      )}
+      {teacher.status === 'invited' && !resend.data?.link && (
+        <Button
+          variant="secondary"
+          busy={resend.isPending}
+          onClick={() => {
+            resend.mutate('link');
+          }}
+        >
+          {t('invitation.getLink')}{' '}
           <span className="visually-hidden">
             {t('admin.teachers.resendFor', { name: teacher.name })}
           </span>
