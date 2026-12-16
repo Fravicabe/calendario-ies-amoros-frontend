@@ -771,6 +771,7 @@
       "allTypes": "Todo",
       "subject": "Asignatura",
       "allSubjects": "Todas las asignaturas",
+      "mySubjects": "Mis asignaturas",
       "everyCourse": "Todos los cursos"
     },
     "types": {

@@ -132,6 +132,24 @@ export function useMySubjects(courseId: string, teacherId: string | null) {
   });
 }
 
+/**
+ * Ids de las asignaturas que imparte un profesor en un curso académico, en todos sus cursos.
+ * Sirve para el filtro «Mis asignaturas» del calendario.
+ */
+export function useTeacherSubjectIds(teacherId: string, academicYear: string, enabled: boolean) {
+  return useQuery({
+    enabled: enabled && teacherId !== '',
+    queryKey: ['calendar', 'teacher-subjects', teacherId, academicYear] as const,
+    queryFn: async () => {
+      const page = await unwrap(
+        api.GET('/subjects', { params: { query: { teacherId, academicYear, limit: 100 } } }),
+      );
+      return page.items.map((subject) => subject.id);
+    },
+    staleTime: 5 * 60_000,
+  });
+}
+
 /** Todos los cursos no archivados de un año, para la jefatura de estudios (P9). */
 export function useAllCourses(academicYear: string, enabled: boolean) {
   return useQuery({
