@@ -9,6 +9,8 @@ type Entry = Schemas['Entry'];
 
 export const TODAY = '2026-12-09';
 export const SUBJECT = { id: '665f0000000000000000b001', name: 'Programación' };
+/** Asignatura del mismo curso que imparte otra persona. */
+export const OTHER_SUBJECT = { id: '665f0000000000000000b002', name: 'Bases de datos' };
 
 const base = {
   courseId: fakeCourse.id,
@@ -129,11 +131,16 @@ export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } 
       const items = entries.filter(
         (e) => e.date <= to && e.endDate >= from && (!type || e.type === type),
       );
+      const subjectId = query.get('subjectId');
+      const shown = items.filter((e) => !subjectId || e.subjectId === subjectId);
       return HttpResponse.json({
         from,
         to,
-        items,
-        subjects: items.some((e) => e.subjectId) ? [{ ...SUBJECT, color: 0 }] : [],
+        items: shown,
+        subjects: [
+          { ...SUBJECT, color: 0 },
+          { ...OTHER_SUBJECT, color: 1 },
+        ].filter((s) => shown.some((e) => e.subjectId === s.id)),
       });
     }),
     http.get('/api/v1/school-calendar', ({ request }) => {
@@ -157,20 +164,26 @@ export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } 
         nextCursor: null,
       }),
     ),
-    http.get('/api/v1/subjects', () =>
-      HttpResponse.json({
+    // Filtra por profesor como el servidor; el curso no se mira (sirve para cualquiera).
+    http.get('/api/v1/subjects', ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      const teacherId = query.get('teacherId');
+      return HttpResponse.json({
         items: [
-          { ...SUBJECT, courseIds: [fakeCourse.id], teacherIds: [fakeTeacher.id] },
           {
-            id: '665f0000000000000000b002',
-            name: 'Bases de datos',
+            ...SUBJECT,
+            courseIds: [fakeCourse.id as string],
+            teacherIds: [fakeTeacher.id as string],
+          },
+          {
+            ...OTHER_SUBJECT,
             courseIds: [fakeCourse.id],
             teacherIds: ['665f0000000000000000a999'],
           },
-        ],
+        ].filter((s) => !teacherId || s.teacherIds.includes(teacherId)),
         nextCursor: null,
-      }),
-    ),
+      });
+    }),
     http.post('/api/v1/entries', async ({ request }) => {
       const body = (await record(request)) ?? {};
       const warning = warn(body);

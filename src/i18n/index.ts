@@ -1,7 +1,5 @@
-import i18n from 'i18next';
+import i18n, { type BackendModule, type ResourceKey } from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import caValencia from './ca-valencia.json';
-import en from './en.json';
 import es from './es.json';
 
 export const LANGUAGES = ['es', 'ca-valencia', 'en'] as const;
@@ -54,21 +52,51 @@ i18n.on('languageChanged', (language) => {
   document.documentElement.lang = language;
 });
 
-await i18n.use(initReactI18next).init({
-  resources: {
-    es: { translation: es },
-    'ca-valencia': { translation: caValencia },
-    en: { translation: en },
+/**
+ * El castellano va en el paquete inicial (es el idioma de reserva); el valenciano y el
+ * inglés se descargan solo si se eligen, para no gastar el presupuesto de JavaScript inicial.
+ */
+const otherLanguages: BackendModule = {
+  type: 'backend',
+  init: () => undefined,
+  read: (language, _namespace, callback) => {
+    const load: Promise<{ default: ResourceKey }> | null =
+      language === 'ca-valencia'
+        ? import('./ca-valencia.json')
+        : language === 'en'
+          ? import('./en.json')
+          : null;
+    if (!load) {
+      callback(null, {});
+      return;
+    }
+    load.then(
+      (bundle) => {
+        callback(null, bundle.default);
+      },
+      (error: unknown) => {
+        callback(error instanceof Error ? error : new Error(String(error)), null);
+      },
+    );
   },
-  lng: detectLanguage(readStoredLanguage(), navigator.languages),
-  fallbackLng: 'es',
-  supportedLngs: LANGUAGES,
-  // i18next no debe recortar ca-valencia a ca.
-  nonExplicitSupportedLngs: false,
-  load: 'currentOnly',
-  // React ya escapa el texto: escapar aquí lo haría dos veces.
-  interpolation: { escapeValue: false },
-  returnNull: false,
-});
+};
+
+await i18n
+  .use(otherLanguages)
+  .use(initReactI18next)
+  .init({
+    resources: { es: { translation: es } },
+    // Con `resources` solo para el castellano, el resto lo pide a `otherLanguages`.
+    partialBundledLanguages: true,
+    lng: detectLanguage(readStoredLanguage(), navigator.languages),
+    fallbackLng: 'es',
+    supportedLngs: LANGUAGES,
+    // i18next no debe recortar ca-valencia a ca.
+    nonExplicitSupportedLngs: false,
+    load: 'currentOnly',
+    // React ya escapa el texto: escapar aquí lo haría dos veces.
+    interpolation: { escapeValue: false },
+    returnNull: false,
+  });
 
 export { i18n };

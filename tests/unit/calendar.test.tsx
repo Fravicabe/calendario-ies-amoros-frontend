@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../helpers/axe';
 import { renderApp, signInAs } from '../helpers/render-app';
-import { fakeEntries, mockCalendarApi, SUBJECT, TODAY } from '../mocks/calendar-api';
+import { fakeEntries, mockCalendarApi, OTHER_SUBJECT, SUBJECT, TODAY } from '../mocks/calendar-api';
 import { fakeCourse, fakeStudent, fakeTeacher } from '../mocks/data';
 
 /** El título del periodo (mes o semana), dentro de la navegación del calendario. */
@@ -471,7 +471,7 @@ describe('calendario de la jefatura de estudios (P9)', () => {
       within(subject)
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['Todas las asignaturas', 'Bases de datos', 'Programación']);
+    ).toEqual(['Todas las asignaturas', 'Mis asignaturas', 'Bases de datos', 'Programación']);
     await user.selectOptions(subject, 'Bases de datos');
     await waitFor(() => {
       expect(requests.at(-1)?.query).toContain('subjectId=665f0000000000000000b002');
@@ -482,6 +482,98 @@ describe('calendario de la jefatura de estudios (P9)', () => {
     const dialog = await screen.findByRole('dialog');
     const formCourse = within(dialog).getByRole('combobox', { name: 'Curso' });
     expect(within(formCourse).getByRole('option', { name: '1º SMR' })).toBeInTheDocument();
+  });
+});
+
+/** Solo el calendario: «Próximos 7 días» repite las entradas. */
+const inBody = { selector: '.calendar-body *' };
+
+describe('filtro «Mis asignaturas» del profesorado', () => {
+  const smrCourse = {
+    ...teacherCourse,
+    id: '665f0000000000000000c002',
+    name: '1º SMR',
+  };
+  // Un examen de otra asignatura del curso, que imparte otra persona.
+  const otherExam = {
+    ...fakeEntries(false)[0],
+    id: '665f00000000000000e00050',
+    title: 'Examen de consultas',
+    subjectId: OTHER_SUBJECT.id,
+  } as ReturnType<typeof fakeEntries>[number];
+
+  it('en todos sus cursos ve de entrada solo sus asignaturas, y puede verlas todas', async () => {
+    mockCalendarApi({ extra: [otherExam] });
+    signInAs(fakeTeacher, [teacherCourse, smrCourse]);
+    const user = userEvent.setup();
+    renderApp('/calendario?vista=lista');
+
+    const subject = await screen.findByRole('combobox', { name: 'Asignatura' });
+    expect(subject).toHaveValue('mias');
+    expect(
+      within(subject)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Mis asignaturas', 'Todas las asignaturas']);
+    expect(await screen.findByText('Examen tema 3', inBody)).toBeInTheDocument();
+    // Lo que no es de ninguna asignatura (el evento) se sigue viendo.
+    expect(screen.getAllByText('Charla de ciberseguridad', inBody).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Examen de consultas', inBody)).not.toBeInTheDocument();
+
+    await user.selectOptions(subject, 'Todas las asignaturas');
+    expect(await screen.findByText('Examen de consultas', inBody)).toBeInTheDocument();
+  });
+
+  it('en un curso ve de entrada la carga entera y puede quedarse con las suyas', async () => {
+    mockCalendarApi({ extra: [otherExam] });
+    signInAs(fakeTeacher, [teacherCourse, smrCourse]);
+    const user = userEvent.setup();
+    renderApp(`/calendario?vista=lista&curso=${fakeCourse.id}`);
+
+    expect(await screen.findByText('Examen de consultas', inBody)).toBeInTheDocument();
+    const subject = await screen.findByRole('combobox', { name: 'Asignatura' });
+    await waitFor(() => {
+      expect(
+        within(subject)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['Todas las asignaturas', 'Mis asignaturas', 'Bases de datos', 'Programación']);
+    });
+    expect(subject).toHaveValue('todas');
+
+    await user.selectOptions(subject, 'Mis asignaturas');
+    await waitFor(() => {
+      expect(screen.queryByText('Examen de consultas', inBody)).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('Examen tema 3', inBody)).toBeInTheDocument();
+    // La leyenda tampoco nombra las asignaturas que no se ven.
+    const legend = screen.getByRole('list', { name: 'Asignaturas' });
+    expect(within(legend).queryByText(OTHER_SUBJECT.name)).not.toBeInTheDocument();
+  });
+});
+
+describe('filtro por asignatura del alumnado', () => {
+  it('elige una asignatura de su curso', async () => {
+    const { requests } = mockCalendarApi();
+    signInAs(fakeStudent, [fakeCourse]);
+    const user = userEvent.setup();
+    renderApp('/calendario?vista=lista');
+
+    const subject = await screen.findByRole('combobox', { name: 'Asignatura' });
+    await waitFor(() => {
+      expect(
+        within(subject)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual(['Todas las asignaturas', 'Bases de datos', 'Programación']);
+    });
+    await user.selectOptions(subject, 'Programación');
+    await waitFor(() => {
+      expect(requests.at(-1)?.query).toContain(`subjectId=${SUBJECT.id}`);
+    });
+    await waitFor(() => {
+      expect(screen.queryByText('Charla de ciberseguridad', inBody)).not.toBeInTheDocument();
+    });
   });
 });
 
