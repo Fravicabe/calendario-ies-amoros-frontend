@@ -606,6 +606,7 @@
     "notSent": "No se pudo enviar el correo a {{name}}. Copia este enlace y házselo llegar por otra vía. Vale hasta el {{date}}. No lo compartas con nadie más.",
     "linkOnly": "Este es el enlace de {{name}}. Vale hasta el {{date}}. No lo compartas con nadie más.",
     "linkLabel": "Enlace de invitación",
+    "getLink": "Obtener el enlace",
     "copy": "Copiar el enlace",
     "copied": "Enlace copiado."
   },

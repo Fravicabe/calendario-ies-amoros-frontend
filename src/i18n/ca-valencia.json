@@ -606,6 +606,7 @@
     "notSent": "No s'ha pogut enviar el correu a {{name}}. Copia este enllaç i fes-li'l arribar per una altra via. Val fins al {{date}}. No el compartisques amb ningú més.",
     "linkOnly": "Este és l'enllaç de {{name}}. Val fins al {{date}}. No el compartisques amb ningú més.",
     "linkLabel": "Enllaç d'invitació",
+    "getLink": "Obtindre l'enllaç",
     "copy": "Copiar l'enllaç",
     "copied": "Enllaç copiat."
   },

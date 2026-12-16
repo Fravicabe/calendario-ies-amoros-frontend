@@ -146,6 +146,16 @@ export function mockCourseAdminApi(options: { mailWorks?: boolean } = {}) {
     }),
     http.post('/api/v1/invitations/:id/resend', async ({ request }) => {
       await record(request);
+      const body = (await request.clone().json()) as { deliver?: string };
+      // Con «link» el servidor no envía correo y devuelve el enlace.
+      if (body.deliver === 'link') {
+        const withLink: Schemas['InvitationInfo'] = {
+          sent: false,
+          expiresAt: invitation.expiresAt,
+          link: 'https://calendario.example.test/activar#enlace-alumno',
+        };
+        return HttpResponse.json(withLink);
+      }
       return HttpResponse.json(invitation);
     }),
     ...(['put', 'delete'] as const).map((method) =>

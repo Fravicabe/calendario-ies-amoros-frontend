@@ -606,6 +606,7 @@
     "notSent": "We couldn't email {{name}}. Copy this link and get it to them another way. It's valid until {{date}}. Don't share it with anyone else.",
     "linkOnly": "This is {{name}}'s link. It's valid until {{date}}. Don't share it with anyone else.",
     "linkLabel": "Invitation link",
+    "getLink": "Get the link",
     "copy": "Copy the link",
     "copied": "Link copied."
   },
