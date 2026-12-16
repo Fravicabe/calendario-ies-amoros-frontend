@@ -772,6 +772,8 @@
       "subject": "Assignatura",
       "allSubjects": "Totes les assignatures",
       "mySubjects": "Les meues assignatures",
+      "someSubjects": "{{count}} assignatures",
+      "chooseSubjects": "Tria les assignatures",
       "everyCourse": "Tots els cursos"
     },
     "types": {

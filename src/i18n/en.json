@@ -772,6 +772,8 @@
       "subject": "Subject",
       "allSubjects": "All subjects",
       "mySubjects": "My subjects",
+      "someSubjects": "{{count}} subjects",
+      "chooseSubjects": "Choose the subjects",
       "everyCourse": "All courses"
     },
     "types": {

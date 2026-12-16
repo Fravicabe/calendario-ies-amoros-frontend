@@ -64,7 +64,15 @@ const error = (status: number, code: string, details?: unknown) =>
  * API del calendario simulada: entradas en memoria, avisos 409 como el backend (fin de
  * semana y más de un examen el mismo día) y registro de las peticiones.
  */
-export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } = {}) {
+export function mockCalendarApi(
+  options: {
+    canEdit?: boolean;
+    extra?: Entry[];
+    /** Más asignaturas del curso, que imparte otra persona. */
+    subjects?: { id: string; name: string }[];
+  } = {},
+) {
+  const extraSubjects = options.subjects ?? [];
   let entries = [...fakeEntries(options.canEdit ?? false), ...(options.extra ?? [])];
   const requests: { method: string; path: string; query: string; body: unknown }[] = [];
   let next = 10;
@@ -140,6 +148,7 @@ export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } 
         subjects: [
           { ...SUBJECT, color: 0 },
           { ...OTHER_SUBJECT, color: 1 },
+          ...extraSubjects.map((subject, index) => ({ ...subject, color: index + 2 })),
         ].filter((s) => shown.some((e) => e.subjectId === s.id)),
       });
     }),
@@ -180,6 +189,11 @@ export function mockCalendarApi(options: { canEdit?: boolean; extra?: Entry[] } 
             courseIds: [fakeCourse.id],
             teacherIds: ['665f0000000000000000a999'],
           },
+          ...extraSubjects.map((subject) => ({
+            ...subject,
+            courseIds: [fakeCourse.id as string],
+            teacherIds: ['665f0000000000000000a999'],
+          })),
         ].filter((s) => !teacherId || s.teacherIds.includes(teacherId)),
         nextCursor: null,
       });
