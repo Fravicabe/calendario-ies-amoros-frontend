@@ -136,7 +136,10 @@ describe('alumnado del curso', () => {
     );
     const form = screen.getByRole('form', { name: 'Cambiar el nombre de Bruno Invitado Prueba' });
     const input = within(form).getByLabelText(/Nombre y apellidos/);
-    expect(input).toHaveFocus();
+    // El foco se pone en un efecto tras pintar el formulario: a veces llega un instante después.
+    await waitFor(() => {
+      expect(input).toHaveFocus();
+    });
     await expectNoA11yViolations(container);
 
     await user.clear(input);
