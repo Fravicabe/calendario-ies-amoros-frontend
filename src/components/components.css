@@ -20,6 +20,9 @@
 
 .btn--primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
+  /* Un enlace con aspecto de botón heredaría el color de a:hover, que es el mismo que
+     este fondo, y el texto desaparecería (en ambos temas). */
+  color: var(--color-on-primary);
 }
 
 .btn--secondary {
@@ -30,9 +33,11 @@
 
 .btn--secondary:hover:not(:disabled) {
   background: var(--color-surface-alt);
+  color: var(--color-primary-hover);
 }
 
-.btn--danger {
+.btn--danger,
+.btn--danger:hover:not(:disabled) {
   background: var(--color-danger);
   color: var(--color-on-primary);
 }
