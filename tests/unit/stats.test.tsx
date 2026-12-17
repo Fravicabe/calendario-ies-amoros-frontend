@@ -69,6 +69,49 @@ describe('portada del panel: resumen con estadísticas', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('divide las asignaturas por curso con un selector', async () => {
+    const { user, container } = openStats();
+    const card = await screen.findByRole('region', { name: 'Exámenes y entregas por asignatura' });
+    const select = within(card).getByRole('combobox', { name: 'Curso' });
+    expect(select).toHaveDisplayValue('1º DAW');
+    let list = within(card).getByRole('list', { name: 'Asignaturas de 1º DAW' });
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Entorno servidor5 ex. · 1 ent.', 'IPE1 ex. · 0 ent.']);
+    expect(card).not.toHaveTextContent('Redes');
+
+    await user.selectOptions(select, '2º SMR');
+    list = within(card).getByRole('list', { name: 'Asignaturas de 2º SMR' });
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Redes3 ex. · 2 ent.', 'IPE2 ex. · 0 ent.']);
+    expect(card).not.toHaveTextContent('Entorno servidor');
+    await expectNoA11yViolations(container);
+  });
+
+  it('un curso sin exámenes ni entregas lo dice', async () => {
+    openStats({
+      stats: (year) => {
+        const base = fakeStats(year);
+        return {
+          ...base,
+          subjectsByCourse: base.subjectsByCourse.map((c) =>
+            c.name === '2º SMR' ? { ...c, subjects: [] } : c,
+          ),
+        };
+      },
+    });
+    const card = await screen.findByRole('region', { name: 'Exámenes y entregas por asignatura' });
+    await userEvent.selectOptions(within(card).getByRole('combobox', { name: 'Curso' }), '2º SMR');
+    expect(card).toHaveTextContent(
+      'Este curso todavía no tiene exámenes ni entregas con asignatura.',
+    );
+  });
+
   it('pide las estadísticas del año elegido', async () => {
     const { api, user } = openStats();
     await screen.findByRole('list', { name: 'Cifras clave' });
@@ -142,6 +185,8 @@ describe('CSV', () => {
     expect(lines[0]).toBe('Curso;Semana;Exámenes;Entregas;Supera');
     expect(lines).toContain('1º DAW;2026-12-14;4;0;sí');
     expect(lines).toContain('1º DAW;8;6;2');
-    expect(lines).toContain('Entorno servidor;5;1');
+    expect(lines).toContain('Curso;Asignatura;Exámenes;Entregas');
+    expect(lines).toContain('1º DAW;Entorno servidor;5;1');
+    expect(lines).toContain('2º SMR;IPE;2;0');
   });
 });

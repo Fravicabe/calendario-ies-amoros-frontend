@@ -298,6 +298,11 @@
   font-weight: 600;
 }
 
+/* Selector de curso de la tarjeta de asignaturas, a la derecha del título. */
+.stats-card__field {
+  margin-bottom: var(--space-3);
+}
+
 /* Exámenes por asignatura: barras horizontales */
 .stats-hbars {
   display: grid;

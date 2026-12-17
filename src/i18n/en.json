@@ -557,9 +557,11 @@
         "title": "Notice and date changes"
       },
       "subjects": {
-        "title": "Subjects with the most exams",
-        "empty": "No exams or assignments with a subject yet.",
-        "value": "{{exams}} ex. · {{assignments}} asg."
+        "title": "Exams and assignments by subject",
+        "empty": "This course has no exams or assignments with a subject yet.",
+        "value": "{{exams}} ex. · {{assignments}} asg.",
+        "course": "Course",
+        "listOf": "Subjects in {{course}}"
       },
       "alerts": {
         "title": "Alerts for the head of studies",

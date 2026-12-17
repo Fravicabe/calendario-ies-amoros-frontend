@@ -6481,6 +6481,17 @@ export interface components {
                 exams: number;
                 assignments: number;
             }[];
+            /** @description Exámenes y entregas de cada asignatura dentro de cada curso, de más a menos exámenes. Una asignatura común a varios cursos aparece en cada uno con sus propias cifras. */
+            subjectsByCourse: {
+                courseId: string;
+                name: string;
+                subjects: {
+                    subjectId: string;
+                    name: string;
+                    exams: number;
+                    assignments: number;
+                }[];
+            }[];
             accounts: {
                 teachers: {
                     active: number;

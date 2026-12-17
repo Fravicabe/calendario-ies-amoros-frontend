@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { errorMessage } from '../../../api/error-message';
@@ -119,7 +120,6 @@ function Dashboard({ stats }: { stats: Stats }) {
   const students = stats.accounts.students;
   const firstOverload = stats.alerts.overloadedWeeks[0];
   const maxPublished = Math.max(1, ...stats.publishedByWeek.map((w) => w.count));
-  const maxSubject = Math.max(1, ...stats.bySubject.map((s) => s.exams));
   const diff = next - previous;
 
   const kpis = [
@@ -333,34 +333,7 @@ function Dashboard({ stats }: { stats: Stats }) {
       </div>
 
       <div className="stats-row">
-        <section className="stats-card" aria-labelledby="stats-subjects">
-          <h2 id="stats-subjects">{t('admin.stats.subjects.title')}</h2>
-          {stats.bySubject.length === 0 ? (
-            <p>{t('admin.stats.subjects.empty')}</p>
-          ) : (
-            <ul className="stats-hbars">
-              {stats.bySubject.map((subject) => (
-                <li key={subject.subjectId}>
-                  <span className="stats-hbars__name">{subject.name}</span>
-                  <span className="stats-hbars__track">
-                    <span
-                      className="stats-hbars__bar"
-                      style={{
-                        width: `${String(Math.round((subject.exams / maxSubject) * 100))}%`,
-                      }}
-                    />
-                  </span>
-                  <span className="stats-hbars__value">
-                    {t('admin.stats.subjects.value', {
-                      exams: subject.exams,
-                      assignments: subject.assignments,
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <SubjectsByCourse stats={stats} />
 
         <section className="stats-card" aria-labelledby="stats-alerts">
           <h2 id="stats-alerts">{t('admin.stats.alerts.title')}</h2>
@@ -368,6 +341,82 @@ function Dashboard({ stats }: { stats: Stats }) {
         </section>
       </div>
     </div>
+  );
+}
+
+/**
+ * Exámenes y entregas de cada asignatura dentro de un curso: jefatura elige el curso, porque
+ * mezclar todas las asignaturas del centro no deja ver dónde se acumulan.
+ */
+function SubjectsByCourse({ stats }: { stats: Stats }) {
+  const { t } = useTranslation();
+  const selectId = useId();
+  const courses = stats.subjectsByCourse;
+  // Por defecto, el primer curso que ya tiene algo; si ninguno, el primero.
+  const [chosen, setChosen] = useState<string | null>(null);
+  const courseId =
+    (chosen && courses.some((c) => c.courseId === chosen) ? chosen : null) ??
+    courses.find((c) => c.subjects.length > 0)?.courseId ??
+    courses[0]?.courseId;
+  const course = courses.find((c) => c.courseId === courseId);
+  const subjects = course?.subjects ?? [];
+  const maxSubject = Math.max(1, ...subjects.map((s) => s.exams));
+
+  return (
+    <section className="stats-card" aria-labelledby="stats-subjects">
+      <div className="stats-card__head">
+        <h2 id="stats-subjects">{t('admin.stats.subjects.title')}</h2>
+        {courses.length > 0 && (
+          <div className="field stats-card__field">
+            <label htmlFor={selectId} className="field__label">
+              {t('admin.stats.subjects.course')}
+            </label>
+            <select
+              id={selectId}
+              className="field__input"
+              value={courseId}
+              onChange={(event) => {
+                setChosen(event.target.value);
+              }}
+            >
+              {courses.map((c) => (
+                <option key={c.courseId} value={c.courseId}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+      {subjects.length === 0 ? (
+        <p>{t('admin.stats.subjects.empty')}</p>
+      ) : (
+        <ul
+          className="stats-hbars"
+          aria-label={t('admin.stats.subjects.listOf', { course: course?.name })}
+        >
+          {subjects.map((subject) => (
+            <li key={subject.subjectId}>
+              <span className="stats-hbars__name">{subject.name}</span>
+              <span className="stats-hbars__track">
+                <span
+                  className="stats-hbars__bar"
+                  style={{
+                    width: `${String(Math.round((subject.exams / maxSubject) * 100))}%`,
+                  }}
+                />
+              </span>
+              <span className="stats-hbars__value">
+                {t('admin.stats.subjects.value', {
+                  exams: subject.exams,
+                  assignments: subject.assignments,
+                })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

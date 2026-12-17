@@ -244,8 +244,16 @@ function StudentItem({
       ),
   });
   const [renaming, setRenaming] = useState(false);
-  // Al cerrar el formulario, el foco vuelve a «Cambiar nombre».
+  // Al cerrar el formulario, el foco vuelve a «Cambiar nombre». El botón no existe mientras
+  // el formulario está abierto: se enfoca en un efecto, cuando React ya lo ha vuelto a pintar
+  // (con requestAnimationFrame dependía de que el pintado llegara antes que el fotograma).
   const renameButtonId = useId();
+  const returnFocus = useRef(false);
+  useEffect(() => {
+    if (renaming || !returnFocus.current) return;
+    returnFocus.current = false;
+    document.getElementById(renameButtonId)?.focus();
+  }, [renaming, renameButtonId]);
   return (
     <li className={`student-card student-card--${student.status}`}>
       <div className="student-card__head">
@@ -271,8 +279,8 @@ function StudentItem({
           courseId={courseId}
           student={student}
           onDone={() => {
+            returnFocus.current = true;
             setRenaming(false);
-            requestAnimationFrame(() => document.getElementById(renameButtonId)?.focus());
           }}
         />
       )}

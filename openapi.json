@@ -2474,6 +2474,54 @@
             },
             "description": "Las 10 asignaturas con más exámenes en el curso académico."
           },
+          "subjectsByCourse": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "courseId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "subjectId": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "exams": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "assignments": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "subjectId",
+                      "name",
+                      "exams",
+                      "assignments"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "courseId",
+                "name",
+                "subjects"
+              ]
+            },
+            "description": "Exámenes y entregas de cada asignatura dentro de cada curso, de más a menos exámenes. Una asignatura común a varios cursos aparece en cada uno con sus propias cifras."
+          },
           "accounts": {
             "type": "object",
             "properties": {
@@ -2626,6 +2674,7 @@
           "publishedByWeek",
           "leadTime",
           "bySubject",
+          "subjectsByCourse",
           "accounts",
           "alerts"
         ]
