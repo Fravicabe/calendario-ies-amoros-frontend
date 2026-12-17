@@ -100,9 +100,9 @@ export function WorkloadPage() {
         <Link to={calendarLink(day)} className="workload-day__date">
           {format.short(day)}
         </Link>
-        {off ? (
-          <span className="workload-day__off">{off.name ?? t('workload.noClasses')}</span>
-        ) : (
+        {off && <span className="workload-day__off">{off.name ?? t('workload.noClasses')}</span>}
+        {/* En un festivo solo se dice la cifra si hay algo: una entrega que vence ese día cuenta. */}
+        {(!off || load.exams + load.assignments > 0) && (
           <span className="workload-day__count">{counts(load)}</span>
         )}
         {load.loaded && (
@@ -120,6 +120,12 @@ export function WorkloadPage() {
     );
   };
 
+  /** Entregas que vencen en sábado o domingo: suman a la semana, pero esos días no se pintan. */
+  const weekendAssignments = (week: WorkloadWeek) =>
+    daysInRange(week.start, week.end)
+      .filter(isWeekend)
+      .reduce((sum, day) => sum + (byDate.get(day)?.assignments ?? 0), 0);
+
   const weekRow = (week: WorkloadWeek) => (
     <tr key={week.week}>
       <th scope="row">{format.range(week.start, week.end)}</th>
@@ -128,6 +134,11 @@ export function WorkloadPage() {
         .map(dayCell)}
       <td className={week.overloaded ? 'workload-week workload-week--over' : 'workload-week'}>
         <span>{counts(week)}</span>
+        {weekendAssignments(week) > 0 && (
+          <span className="workload-day__notes">
+            {t('workload.weekendAssignments', { count: weekendAssignments(week) })}
+          </span>
+        )}
         {week.overloaded && data && (
           <strong className="workload-day__loaded">
             <WarningIcon size={14} />

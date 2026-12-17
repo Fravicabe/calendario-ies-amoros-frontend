@@ -465,18 +465,12 @@ describe('calendario de la jefatura de estudios (P9)', () => {
     expect(screen.queryByText(/no estás en ningún curso/i)).not.toBeInTheDocument();
 
     await user.selectOptions(course, '1º DAW');
-    const subject = await screen.findByRole('combobox', { name: 'Asignatura' });
-    // Todas las asignaturas del curso, también las que no imparte.
-    expect(
-      within(subject)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Todas las asignaturas', 'Mis asignaturas', 'Bases de datos', 'Programación']);
-    await user.selectOptions(subject, 'Bases de datos');
     await waitFor(() => {
-      expect(requests.at(-1)?.query).toContain('subjectId=665f0000000000000000b002');
+      expect(requests.at(-1)?.query).toContain(`courseId=${fakeCourse.id}`);
     });
-    expect(requests.at(-1)?.query).toContain(`courseId=${fakeCourse.id}`);
+    // Todas las asignaturas del curso, también las que no imparte.
+    const panel = await openSubjects(user);
+    expect(subjectNames(panel)).toEqual(['Bases de datos', 'Programación']);
 
     await user.click(screen.getByRole('button', { name: 'Nuevo' }));
     const dialog = await screen.findByRole('dialog');
@@ -484,6 +478,20 @@ describe('calendario de la jefatura de estudios (P9)', () => {
     expect(within(formCourse).getByRole('option', { name: '1º SMR' })).toBeInTheDocument();
   });
 });
+
+/** Abre el filtro de asignaturas de un curso y devuelve su panel. */
+async function openSubjects(user: ReturnType<typeof userEvent.setup>) {
+  const button = await screen.findByRole('button', { name: /^Asignatura / });
+  if (button.getAttribute('aria-expanded') !== 'true') await user.click(button);
+  const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+  if (!panel) throw new Error('Falta el panel de asignaturas');
+  return within(panel);
+}
+
+type Panel = Awaited<ReturnType<typeof openSubjects>>;
+
+const subjectNames = (panel: Panel) =>
+  panel.getAllByRole('checkbox').map((box) => box.closest('label')?.textContent);
 
 /** Solo el calendario: «Próximos 7 días» repite las entradas. */
 const inBody = { selector: '.calendar-body *' };
@@ -531,17 +539,18 @@ describe('filtro «Mis asignaturas» del profesorado', () => {
     renderApp(`/calendario?vista=lista&curso=${fakeCourse.id}`);
 
     expect(await screen.findByText('Examen de consultas', inBody)).toBeInTheDocument();
-    const subject = await screen.findByRole('combobox', { name: 'Asignatura' });
-    await waitFor(() => {
-      expect(
-        within(subject)
-          .getAllByRole('option')
-          .map((o) => o.textContent),
-      ).toEqual(['Todas las asignaturas', 'Mis asignaturas', 'Bases de datos', 'Programación']);
-    });
-    expect(subject).toHaveValue('todas');
+    expect(
+      await screen.findByRole('button', { name: 'Asignatura Todas las asignaturas' }),
+    ).toBeInTheDocument();
+    const panel = await openSubjects(user);
+    expect(panel.getByRole('button', { name: 'Todas las asignaturas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
-    await user.selectOptions(subject, 'Mis asignaturas');
+    await user.click(panel.getByRole('button', { name: 'Mis asignaturas' }));
+    expect(panel.getByRole('checkbox', { name: 'Programación' })).toBeChecked();
+    expect(panel.getByRole('checkbox', { name: 'Bases de datos' })).not.toBeChecked();
     await waitFor(() => {
       expect(screen.queryByText('Examen de consultas', inBody)).not.toBeInTheDocument();
     });
@@ -550,30 +559,88 @@ describe('filtro «Mis asignaturas» del profesorado', () => {
     const legend = screen.getByRole('list', { name: 'Asignaturas' });
     expect(within(legend).queryByText(OTHER_SUBJECT.name)).not.toBeInTheDocument();
   });
+
+  it('marca varias asignaturas a la vez y lo guarda en la dirección', async () => {
+    const third = { id: '665f0000000000000000b003', name: 'Sostenibilidad' };
+    const thirdExam = {
+      ...otherExam,
+      id: '665f00000000000000e00051',
+      title: 'Examen ODS',
+      subjectId: third.id,
+    };
+    mockCalendarApi({ extra: [otherExam, thirdExam], subjects: [third] });
+    signInAs(fakeTeacher, [teacherCourse, smrCourse]);
+    const user = userEvent.setup();
+    renderApp(`/calendario?vista=lista&curso=${fakeCourse.id}`);
+
+    const panel = await openSubjects(user);
+    await waitFor(() => {
+      expect(subjectNames(panel)).toEqual(['Bases de datos', 'Programación', 'Sostenibilidad']);
+    });
+    await expectNoA11yViolations(document.body);
+    // Con «Todas» no hay ninguna marcada: marcar una deja solo esa.
+    await user.click(panel.getByRole('checkbox', { name: 'Programación' }));
+    await user.click(panel.getByRole('checkbox', { name: 'Sostenibilidad' }));
+    expect(screen.getByRole('button', { name: 'Asignatura 2 asignaturas' })).toBeInTheDocument();
+    expect(screen.getByText('Examen tema 3', inBody)).toBeInTheDocument();
+    expect(screen.getByText('Examen ODS', inBody)).toBeInTheDocument();
+    expect(screen.queryByText('Examen de consultas', inBody)).not.toBeInTheDocument();
+
+    // Desmarcar la última vuelve a «Todas».
+    await user.click(panel.getByRole('checkbox', { name: 'Programación' }));
+    await user.click(panel.getByRole('checkbox', { name: 'Sostenibilidad' }));
+    expect(
+      screen.getByRole('button', { name: 'Asignatura Todas las asignaturas' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Examen de consultas', inBody)).toBeInTheDocument();
+
+    // Escape cierra el panel y devuelve el foco al botón.
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('button', { name: /^Asignatura / })).toHaveFocus();
+  });
+
+  it('abre la dirección con varias asignaturas ya elegidas', async () => {
+    mockCalendarApi({ extra: [otherExam] });
+    signInAs(fakeTeacher, [teacherCourse, smrCourse]);
+    renderApp(
+      `/calendario?vista=lista&curso=${fakeCourse.id}&asignatura=${OTHER_SUBJECT.id},665f0000000000000000bfff`,
+    );
+    // Un id que no es del curso se ignora.
+    expect(
+      await screen.findByRole('button', { name: `Asignatura ${OTHER_SUBJECT.name}` }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Examen de consultas', inBody)).toBeInTheDocument();
+    expect(screen.queryByText('Examen tema 3', inBody)).not.toBeInTheDocument();
+  });
 });
 
 describe('filtro por asignatura del alumnado', () => {
   it('elige una asignatura de su curso', async () => {
-    const { requests } = mockCalendarApi();
+    mockCalendarApi({
+      extra: [
+        {
+          ...fakeEntries(false)[0],
+          id: '665f00000000000000e00052',
+          title: 'Examen de consultas',
+          subjectId: OTHER_SUBJECT.id,
+        } as ReturnType<typeof fakeEntries>[number],
+      ],
+    });
     signInAs(fakeStudent, [fakeCourse]);
     const user = userEvent.setup();
     renderApp('/calendario?vista=lista');
 
-    const subject = await screen.findByRole('combobox', { name: 'Asignatura' });
+    const panel = await openSubjects(user);
     await waitFor(() => {
-      expect(
-        within(subject)
-          .getAllByRole('option')
-          .map((o) => o.textContent),
-      ).toEqual(['Todas las asignaturas', 'Bases de datos', 'Programación']);
+      expect(subjectNames(panel)).toEqual(['Bases de datos', 'Programación']);
     });
-    await user.selectOptions(subject, 'Programación');
+    // No imparte nada: sin atajo «Mis asignaturas».
+    expect(panel.queryByRole('button', { name: 'Mis asignaturas' })).not.toBeInTheDocument();
+    await user.click(panel.getByRole('checkbox', { name: 'Programación' }));
     await waitFor(() => {
-      expect(requests.at(-1)?.query).toContain(`subjectId=${SUBJECT.id}`);
+      expect(screen.queryByText('Examen de consultas', inBody)).not.toBeInTheDocument();
     });
-    await waitFor(() => {
-      expect(screen.queryByText('Charla de ciberseguridad', inBody)).not.toBeInTheDocument();
-    });
+    expect(screen.getByText('Examen tema 3', inBody)).toBeInTheDocument();
   });
 });
 

@@ -540,7 +540,7 @@
       },
       "workload": {
         "title": "Workload by course over the next 6 weeks",
-        "caption": "Exams and assignments by course and week, counting school days only",
+        "caption": "Exams on school days and all assignments, by course and week",
         "legend1": "1",
         "legend2": "2 or 3",
         "legend3": "4 or more",
@@ -774,6 +774,8 @@
       "subject": "Subject",
       "allSubjects": "All subjects",
       "mySubjects": "My subjects",
+      "someSubjects": "{{count}} subjects",
+      "chooseSubjects": "Choose the subjects",
       "everyCourse": "All courses"
     },
     "types": {
@@ -967,6 +969,8 @@
     "overLimit": "More than {{max}} exams",
     "week": "Week",
     "weekTotal": "Week total",
+    "weekendAssignments_one": "{{count}} at the weekend",
+    "weekendAssignments_other": "{{count}} at the weekend",
     "caption": "Workload of {{course}} by week and day",
     "noCourses": "You don't teach any class yet.",
     "nav": {

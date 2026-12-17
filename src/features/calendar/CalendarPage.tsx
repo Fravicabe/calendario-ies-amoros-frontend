@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/error-message';
@@ -32,13 +32,11 @@ import { dayInfo, entriesByDay, isView, shiftAnchor, viewRange, type CalendarVie
 import { MonthView } from './MonthView';
 import { courseMarks } from './course-mark';
 import { SearchPanel } from './SearchPanel';
+import { SubjectFilter } from './SubjectFilter';
+import { ALL_PARAM, MINE_PARAM, parseSelection } from './subject-selection';
 import { UpcomingPanel } from './UpcomingPanel';
 import { LegacyHints } from '../legacy/LegacyHints';
 import './calendar.css';
-
-/** Valores de `?asignatura=` que no son una asignatura concreta. */
-const MINE = 'mias';
-const ALL = 'todas';
 
 interface CourseOption {
   id: string;
@@ -156,10 +154,6 @@ export function CalendarPage() {
     null,
   );
   const subjectParam = params.get('asignatura');
-  const subjectId =
-    subjectCourse && courseSubjects.data?.some((s) => s.id === subjectParam)
-      ? (subjectParam ?? undefined)
-      : undefined;
   // «Mis asignaturas»: lo que imparte el profesor, en todos sus cursos. Sin curso elegido es
   // lo que se ve de entrada, para no cargar la vista; en un curso, de entrada se ve todo,
   // que es como se ve la carga real del grupo.
@@ -168,11 +162,29 @@ export function CalendarPage() {
   const canFilterMine = subjectCourse
     ? (courseSubjects.data?.some((s) => mySubjectIds.has(s.id)) ?? false)
     : mySubjectIds.size > 0;
-  const onlyMine =
-    canFilterMine && !subjectId && (subjectParam === MINE || (subjectParam !== ALL && !courseId));
+  // Asignaturas elegidas una a una (?asignatura=id1,id2, solo las de ese curso), «mias» o
+  // «todas».
+  const selectionOptions = {
+    subjects: subjectCourse ? (courseSubjects.data ?? []) : [],
+    canMine: canFilterMine,
+    mineByDefault: !courseId,
+  };
+  const selection = parseSelection(subjectParam, selectionOptions);
+  const subjectParamRef = useRef(subjectParam);
+  useEffect(() => {
+    subjectParamRef.current = subjectParam;
+  }, [subjectParam]);
+  const onlyMine = selection.kind === 'mine';
+  const pickedIds = selection.kind === 'some' ? selection.ids : [];
+  const shownSubjects =
+    selection.kind === 'some'
+      ? new Set(pickedIds)
+      : selection.kind === 'mine'
+        ? mySubjectIds
+        : null;
 
   const range = viewRange(view, anchor);
-  const calendar = useCalendar({ ...range, courseId, subjectId, type });
+  const calendar = useCalendar({ ...range, courseId, type });
   const school = useSchoolCalendar(academicYearOfIso(anchor));
 
   const update = (patch: Record<string, string | null>) => {
@@ -190,15 +202,15 @@ export function CalendarPage() {
   };
 
   const days = daysInRange(range.from, range.to);
-  // Con «Mis asignaturas» se quitan las de otras asignaturas; lo que no es de ninguna
-  // (eventos, notas) se sigue viendo.
+  // Con un filtro de asignaturas se quitan las demás; lo que no es de ninguna (eventos,
+  // notas) se sigue viendo.
   const allItems = (calendar.data?.items ?? []).filter(
-    (e) => !onlyMine || !e.subjectId || mySubjectIds.has(e.subjectId),
+    (e) => !shownSubjects || !e.subjectId || shownSubjects.has(e.subjectId),
   );
   const items = allItems.filter((e) => !e.courseId || !hiddenCourses.includes(e.courseId));
   const byDay = entriesByDay(items, days);
   const subjectList = (calendar.data?.subjects ?? []).filter(
-    (s) => !onlyMine || mySubjectIds.has(s.id),
+    (s) => !shownSubjects || shownSubjects.has(s.id),
   );
   const subjects = new Map(subjectList.map((s) => [s.id, s]));
   const courseNames = new Map(courses.map((c) => [c.id, c.name]));
@@ -229,8 +241,11 @@ export function CalendarPage() {
 
   const printScope = [
     courses.find((c) => c.id === courseId)?.name,
-    subjectId
-      ? courseSubjects.data?.find((sub) => sub.id === subjectId)?.name
+    selection.kind === 'some'
+      ? courseSubjects.data
+          ?.filter((sub) => pickedIds.includes(sub.id))
+          .map((sub) => sub.name)
+          .join(', ')
       : onlyMine
         ? t('calendar.filters.mySubjects')
         : undefined,
@@ -323,35 +338,33 @@ export function CalendarPage() {
               <span className="calendar-filter__label">{t('calendar.filters.subject')}</span>
               <select
                 className="field__input"
-                value={onlyMine ? MINE : ALL}
+                value={onlyMine ? MINE_PARAM : ALL_PARAM}
                 onChange={(event) => {
                   update({ asignatura: event.target.value });
                 }}
               >
-                <option value={MINE}>{t('calendar.filters.mySubjects')}</option>
-                <option value={ALL}>{t('calendar.filters.allSubjects')}</option>
+                <option value={MINE_PARAM}>{t('calendar.filters.mySubjects')}</option>
+                <option value={ALL_PARAM}>{t('calendar.filters.allSubjects')}</option>
               </select>
             </label>
           )}
-          {subjectCourse && (courseSubjects.data?.length ?? 0) > 0 && (
-            <label className="calendar-filter">
-              <span className="calendar-filter__label">{t('calendar.filters.subject')}</span>
-              <select
-                className="field__input"
-                value={subjectId ?? (onlyMine ? MINE : ALL)}
-                onChange={(event) => {
-                  update({ asignatura: event.target.value });
-                }}
-              >
-                <option value={ALL}>{t('calendar.filters.allSubjects')}</option>
-                {canFilterMine && <option value={MINE}>{t('calendar.filters.mySubjects')}</option>}
-                {courseSubjects.data?.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {subjectCourse && courseSubjects.data && courseSubjects.data.length > 0 && (
+            <SubjectFilter
+              subjects={courseSubjects.data}
+              mine={
+                canFilterMine
+                  ? courseSubjects.data.filter((s) => mySubjectIds.has(s.id)).map((s) => s.id)
+                  : []
+              }
+              value={selection}
+              onChange={(next) => {
+                // Sobre el último valor pedido, aunque la dirección aún no se haya
+                // actualizado: así dos clics seguidos no se pisan.
+                const value = next(parseSelection(subjectParamRef.current, selectionOptions));
+                subjectParamRef.current = value;
+                update({ asignatura: value });
+              }}
+            />
           )}
           <label className="calendar-filter">
             <span className="calendar-filter__label">{t('calendar.filters.type')}</span>

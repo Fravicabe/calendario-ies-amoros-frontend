@@ -206,3 +206,55 @@ test('entrega atrasada: marca de peligro con «Atrasada», accesible y sin desbo
     }
   }
 });
+
+test('el profesorado elige varias asignaturas a la vez, accesible y sin desbordar', async ({
+  page,
+}) => {
+  await mockApi(page, { signedIn: true, as: teacher, calendar: { today } });
+  // Tres asignaturas en el curso: dos suyas y una de otra persona (datos inventados).
+  const subjects = [
+    { id: '665f0000000000000000b001', name: 'Programación', teacherIds: [teacher.id] },
+    {
+      id: '665f0000000000000000b002',
+      name: 'Bases de datos',
+      teacherIds: ['665f0000000000000000a999'],
+    },
+    { id: '665f0000000000000000b003', name: 'Sostenibilidad', teacherIds: [teacher.id] },
+  ].map((s) => ({ ...s, academicYear: '2026-2027', courseIds: ['665f0000000000000000c001'] }));
+  await page.route('**/api/v1/subjects?*', (route) => {
+    const teacherId = new URL(route.request().url()).searchParams.get('teacherId');
+    return route.fulfill({
+      json: {
+        items: subjects.filter((s) => !teacherId || s.teacherIds.includes(teacherId)),
+        nextCursor: null,
+      },
+    });
+  });
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/calendario?vista=lista');
+    const button = page.getByRole('button', { name: /^Asignatura / });
+    // Con un solo curso, de entrada «Mis asignaturas».
+    await expect(page.getByRole('button', { name: 'Asignatura Mis asignaturas' })).toBeVisible();
+    await button.click();
+    await page.getByRole('button', { name: 'Todas las asignaturas' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Asignatura Todas las asignaturas' }),
+    ).toBeVisible();
+    // click y no check: la casilla sigue a la dirección, que cambia justo después.
+    await page.getByRole('checkbox', { name: 'Programación' }).click();
+    await expect(page.getByRole('checkbox', { name: 'Programación' })).toBeChecked();
+    await page.getByRole('checkbox', { name: 'Bases de datos' }).click();
+    await expect(page.getByRole('checkbox', { name: 'Bases de datos' })).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Asignatura 2 asignaturas' })).toBeVisible();
+    // En el orden de la lista (alfabético), no en el de los clics.
+    await expect(page).toHaveURL(
+      /asignatura=665f0000000000000000b002(%2C|,)665f0000000000000000b001/,
+    );
+    await expectAccessible(page);
+    await noHorizontalOverflow(page);
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+  }
+});

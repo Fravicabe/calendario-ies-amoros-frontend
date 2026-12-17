@@ -7660,7 +7660,7 @@
           "Carga"
         ],
         "summary": "Exámenes y entregas de un curso por semana y por día",
-        "description": "Profesorado del curso, su tutor, la jefatura y el alumnado del curso (otros: 404). El alumnado ve solo las asignaturas de su matrícula (todas si no tiene ninguna concreta) y solo las notas del grupo visibles para el curso. Como mucho 92 días (`RANGE_TOO_LARGE`). Los días no lectivos y los fines de semana no suman a la carga. Un día está cargado si llega al máximo de exámenes o de elementos por día.",
+        "description": "Profesorado del curso, su tutor, la jefatura y el alumnado del curso (otros: 404). El alumnado ve solo las asignaturas de su matrícula (todas si no tiene ninguna concreta) y solo las notas del grupo visibles para el curso. Como mucho 92 días (`RANGE_TOO_LARGE`). Los exámenes en días no lectivos o fines de semana no suman a la semana; las entregas sí (vencen igual). Un día está cargado si llega al máximo de exámenes o de elementos por día.",
         "security": [
           {
             "session": []
@@ -7745,7 +7745,7 @@
           "Estadísticas"
         ],
         "summary": "Estadísticas del centro para jefatura",
-        "description": "Solo administración (otros: 403). Cifras agregadas por curso y asignatura: nunca nombres de alumnos ni datos por profesor. Los días no lectivos no suman a la carga.",
+        "description": "Solo administración (otros: 403). Cifras agregadas por curso y asignatura: nunca nombres de alumnos ni datos por profesor. Los exámenes en días no lectivos no suman a la carga; las entregas sí.",
         "security": [
           {
             "session": []
