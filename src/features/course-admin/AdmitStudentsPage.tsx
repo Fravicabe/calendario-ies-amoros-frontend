@@ -27,7 +27,7 @@ export function AdmitStudentsPage() {
   usePageTitle(t('courseAdmin.admitPage.title'));
   const { courseId = '' } = useParams();
   const managed = useManagedCourse(courseId);
-  const course = managed.course?.teaches ? managed.course : undefined;
+  const course = managed.course?.managesStudents ? managed.course : undefined;
 
   if (managed.isPending) return <p role="status">{t('common.loading')}</p>;
   if (!course) {

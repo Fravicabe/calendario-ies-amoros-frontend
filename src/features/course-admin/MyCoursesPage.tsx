@@ -34,7 +34,7 @@ export function MyCoursesPage() {
                 .filter(Boolean)
                 .join(' · '),
               students: `/mi-curso/${course.id}`,
-              invite: course.teaches ? `/mi-curso/${course.id}/admitir` : undefined,
+              invite: course.managesStudents ? `/mi-curso/${course.id}/admitir` : undefined,
             }))}
           />
         </>

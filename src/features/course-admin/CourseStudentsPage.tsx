@@ -140,7 +140,7 @@ function CourseStudents({ course, paths }: { course: ManagedCourse; paths: Cours
       {students.isSuccess && students.data.length > 0 && (
         <StudentSummary students={students.data} />
       )}
-      {course.teaches && !(students.isSuccess && students.data.length === 0) && (
+      {course.managesStudents && !(students.isSuccess && students.data.length === 0) && (
         <div className="invite-cta">
           <span className="invite-cta__icon" aria-hidden="true">
             <UserPlusIcon size={28} />
@@ -170,7 +170,7 @@ function CourseStudents({ course, paths }: { course: ManagedCourse; paths: Cours
           </span>
           <p className="students-empty__title">{t('courseAdmin.emptyTitle')}</p>
           <p>{t('courseAdmin.empty')}</p>
-          {course.teaches && (
+          {course.managesStudents && (
             <Link className="btn btn--primary" to={paths.admit}>
               <UserPlusIcon size={20} />
               {t('courseAdmin.admit')}
@@ -185,7 +185,7 @@ function CourseStudents({ course, paths }: { course: ManagedCourse; paths: Cours
               key={student.id}
               courseId={course.id}
               student={student}
-              canManage={course.teaches}
+              canManage={course.managesStudents}
               onWithdraw={() => {
                 withdraw.reset();
                 setToWithdraw(student);
