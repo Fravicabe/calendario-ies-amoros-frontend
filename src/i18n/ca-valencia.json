@@ -557,9 +557,11 @@
         "title": "Antelació i canvis de data"
       },
       "subjects": {
-        "title": "Assignatures amb més exàmens",
-        "empty": "Encara no hi ha exàmens ni entregues amb assignatura.",
-        "value": "{{exams}} ex. · {{assignments}} ent."
+        "title": "Exàmens i entregues per assignatura",
+        "empty": "Este curs encara no té exàmens ni entregues amb assignatura.",
+        "value": "{{exams}} ex. · {{assignments}} ent.",
+        "course": "Curs",
+        "listOf": "Assignatures de {{course}}"
       },
       "alerts": {
         "title": "Avisos per a la prefectura d'estudis",

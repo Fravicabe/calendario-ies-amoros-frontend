@@ -47,7 +47,9 @@ export function statsToCsv(stats: Stats, l: CsvLabels): string {
     c.withSevenDaysNotice,
     c.rescheduled,
   ]);
-  const subjects = stats.bySubject.map((s) => [s.name, s.exams, s.assignments]);
+  const subjects = stats.subjectsByCourse.flatMap((course) =>
+    course.subjects.map((s) => [course.name, s.name, s.exams, s.assignments]),
+  );
   return toCsv([
     [l.course, l.weekStart, l.exams, l.assignments, l.overLimit],
     ...workload,
@@ -55,7 +57,7 @@ export function statsToCsv(stats: Stats, l: CsvLabels): string {
     [l.course, l.exams, l.withNotice, l.rescheduled],
     ...lead,
     [],
-    [l.subject, l.exams, l.assignments],
+    [l.course, l.subject, l.exams, l.assignments],
     ...subjects,
   ]);
 }

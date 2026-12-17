@@ -557,9 +557,11 @@
         "title": "Antelación y cambios de fecha"
       },
       "subjects": {
-        "title": "Asignaturas con más exámenes",
-        "empty": "Todavía no hay exámenes ni entregas con asignatura.",
-        "value": "{{exams}} ex. · {{assignments}} ent."
+        "title": "Exámenes y entregas por asignatura",
+        "empty": "Este curso todavía no tiene exámenes ni entregas con asignatura.",
+        "value": "{{exams}} ex. · {{assignments}} ent.",
+        "course": "Curso",
+        "listOf": "Asignaturas de {{course}}"
       },
       "alerts": {
         "title": "Avisos para jefatura",

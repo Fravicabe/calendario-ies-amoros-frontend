@@ -79,6 +79,29 @@ export function fakeStats(academicYear: string): Stats {
       { subjectId: '665f0000000000000000b001', name: 'Entorno servidor', exams: 5, assignments: 1 },
       { subjectId: '665f0000000000000000b002', name: 'Redes', exams: 3, assignments: 2 },
     ],
+    subjectsByCourse: [
+      {
+        courseId: '665f0000000000000000c001',
+        name: '1º DAW',
+        subjects: [
+          {
+            subjectId: '665f0000000000000000b001',
+            name: 'Entorno servidor',
+            exams: 5,
+            assignments: 1,
+          },
+          { subjectId: '665f0000000000000000b003', name: 'IPE', exams: 1, assignments: 0 },
+        ],
+      },
+      {
+        courseId: '665f0000000000000000c002',
+        name: '2º SMR',
+        subjects: [
+          { subjectId: '665f0000000000000000b002', name: 'Redes', exams: 3, assignments: 2 },
+          { subjectId: '665f0000000000000000b003', name: 'IPE', exams: 2, assignments: 0 },
+        ],
+      },
+    ],
     accounts: { teachers: { active: 12, invited: 2 }, students: { active: 86, invited: 18 } },
     alerts: {
       overloadedWeeks: [

@@ -1222,7 +1222,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lista las asignaturas (administración y profesorado) */
+        /**
+         * Lista las asignaturas (administración y profesorado)
+         * @description El alumnado solo puede pedir las de un curso suyo (`courseId`), y le llegan sin `teacherIds`; un curso ajeno da 404.
+         */
         get: {
             parameters: {
                 query?: {
@@ -6477,6 +6480,17 @@ export interface components {
                 name: string;
                 exams: number;
                 assignments: number;
+            }[];
+            /** @description Exámenes y entregas de cada asignatura dentro de cada curso, de más a menos exámenes. Una asignatura común a varios cursos aparece en cada uno con sus propias cifras. */
+            subjectsByCourse: {
+                courseId: string;
+                name: string;
+                subjects: {
+                    subjectId: string;
+                    name: string;
+                    exams: number;
+                    assignments: number;
+                }[];
             }[];
             accounts: {
                 teachers: {
