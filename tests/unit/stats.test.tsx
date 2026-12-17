@@ -39,7 +39,9 @@ describe('portada del panel: resumen con estadísticas', () => {
     expect(items[3]).toHaveTextContent('Alumnado: 86 de 104');
 
     // La tabla de carga se lee celda a celda: cifra, desglose y aviso, no solo color.
-    const table = screen.getByRole('table', { name: /Exámenes y entregas por curso y semana/ });
+    const table = screen.getByRole('table', {
+      name: /Exámenes en días con clase y todas las entregas, por curso y semana/,
+    });
     const daw = within(table).getByRole('row', { name: /^1º DAW/ });
     const cells = within(daw).getAllByRole('cell');
     expect(cells[2]).toHaveTextContent('4 exámenes y 0 entregas');
