@@ -540,7 +540,7 @@
       },
       "workload": {
         "title": "Càrrega per curs en les pròximes 6 setmanes",
-        "caption": "Exàmens i entregues per curs i setmana, comptant només dies amb classe",
+        "caption": "Exàmens en dies amb classe i totes les entregues, per curs i setmana",
         "legend1": "1",
         "legend2": "2 o 3",
         "legend3": "4 o més",
@@ -967,6 +967,8 @@
     "overLimit": "Més de {{max}} exàmens",
     "week": "Setmana",
     "weekTotal": "Total de la setmana",
+    "weekendAssignments_one": "{{count}} en cap de setmana",
+    "weekendAssignments_other": "{{count}} en cap de setmana",
     "caption": "Càrrega de {{course}} per setmanes i dies",
     "noCourses": "Encara no fas classe en cap curs.",
     "nav": {

@@ -16,7 +16,10 @@ type Workload = Schemas['Workload'];
 const teacherCourse = { ...fakeCourse, roles: ['teacher'] as MyCourse['roles'] };
 const otherCourse = { ...teacherCourse, id: '665f0000000000000000c002', name: '1º SMR' };
 
-/** El jueves 10 está cargado, el viernes 11 tiene una nota del grupo y el 8 es festivo. */
+/**
+ * El jueves 10 está cargado, el viernes 11 tiene una nota del grupo, el 8 es festivo con
+ * una entrega y el domingo 13 vence otra.
+ */
 function workloadFor(courseId: string, from: string, to: string): Workload {
   const days = daysInRange(from, to).map((date) => {
     const weekend = isWeekend(date);
@@ -29,7 +32,7 @@ function workloadFor(courseId: string, from: string, to: string): Workload {
         ? { nonLective: { date, reason: 'holiday' as const, name: 'Inmaculada Concepción' } }
         : {}),
       exams: date === '2026-12-10' ? 2 : date === TODAY ? 1 : 0,
-      assignments: date === '2026-12-10' ? 1 : 0,
+      assignments: ['2026-12-08', '2026-12-10', '2026-12-13'].includes(date) ? 1 : 0,
       groupNotes: date === '2026-12-11' ? 1 : 0,
       loaded: date === '2026-12-10',
     };
@@ -113,7 +116,13 @@ describe('vista de carga (P3)', () => {
     expect(within(table).getByText('Inmaculada Concepción')).toBeInTheDocument();
     expect(within(table).getByText('1 nota del grupo')).toBeInTheDocument();
     const firstWeek = within(table).getByRole('link', { name: '9 dic' }).closest('tr');
-    expect(firstWeek).toHaveTextContent('3 exámenes · 1 entrega');
+    // Las entregas del festivo y del domingo suman a la semana: el trabajo se hace igual.
+    const holiday = within(table).getByRole('link', { name: '8 dic' }).closest('td');
+    expect(holiday).toHaveTextContent('Inmaculada Concepción');
+    expect(holiday).toHaveTextContent('1 entrega');
+    expect(holiday).not.toHaveTextContent('Día cargado');
+    expect(firstWeek).toHaveTextContent('3 exámenes · 3 entregas');
+    expect(firstWeek).toHaveTextContent('1 en fin de semana');
     expect(firstWeek).toHaveTextContent('Más de 2 exámenes');
     // Cada día lleva a esa semana en el calendario del curso.
     expect(within(table).getByRole('link', { name: '10 dic' })).toHaveAttribute(

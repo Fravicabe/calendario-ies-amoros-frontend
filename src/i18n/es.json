@@ -540,7 +540,7 @@
       },
       "workload": {
         "title": "Carga por curso en las próximas 6 semanas",
-        "caption": "Exámenes y entregas por curso y semana, contando solo días con clase",
+        "caption": "Exámenes en días con clase y todas las entregas, por curso y semana",
         "legend1": "1",
         "legend2": "2 o 3",
         "legend3": "4 o más",
@@ -967,6 +967,8 @@
     "overLimit": "Más de {{max}} exámenes",
     "week": "Semana",
     "weekTotal": "Total de la semana",
+    "weekendAssignments_one": "{{count}} en fin de semana",
+    "weekendAssignments_other": "{{count}} en fin de semana",
     "caption": "Carga de {{course}} por semanas y días",
     "noCourses": "No das clase en ningún curso todavía.",
     "nav": {
