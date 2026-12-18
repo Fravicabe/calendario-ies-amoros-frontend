@@ -55,12 +55,15 @@ describe('mis cursos', () => {
     ).toEqual(['1º DAW', '2º DAW']);
     expect(screen.queryByRole('heading', { name: /SMR/ })).toBeNull();
     expect(screen.getByText('2026-2027 · Tutoría')).toBeInTheDocument();
-    // Solo se invita donde se imparte clase: el tutor de 2º DAW no.
+    // Se invita donde se imparte clase y donde se es tutor, aunque no se dé ninguna asignatura.
     expect(screen.getByRole('link', { name: 'Invitar alumnos 1º DAW' })).toHaveAttribute(
       'href',
       `/mi-curso/${COURSE_ID}/admitir`,
     );
-    expect(screen.queryByRole('link', { name: 'Invitar alumnos 2º DAW' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Invitar alumnos 2º DAW' })).toHaveAttribute(
+      'href',
+      '/mi-curso/665f0000000000000000c002/admitir',
+    );
     expect(screen.getByRole('link', { name: 'Ver alumnado 2º DAW' })).toBeInTheDocument();
     await expectNoA11yViolations(container);
     await user.click(screen.getByRole('link', { name: 'Ver alumnado 1º DAW' }));
@@ -245,12 +248,29 @@ describe('alumnado del curso', () => {
     });
   });
 
-  it('un tutor que no imparte en el curso ve el alumnado pero no lo gestiona', async () => {
-    openCourse(`/mi-curso/${COURSE_ID}`, [myCourse(['tutor'])]);
-    await screen.findByRole('list', { name: 'Alumnado' });
-    expect(screen.queryByRole('link', { name: 'Invitar alumnos' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Retirar/ })).toBeNull();
+  it('un tutor sin asignaturas en el curso lo gestiona entero', async () => {
+    const { container } = openCourse(`/mi-curso/${COURSE_ID}`, [myCourse(['tutor'])]);
+    const list = await screen.findByRole('list', { name: 'Alumnado' });
+    expect(screen.getByRole('link', { name: 'Invitar alumnos' })).toHaveAttribute(
+      'href',
+      `/mi-curso/${COURSE_ID}/admitir`,
+    );
+    expect(
+      within(list).getByRole('button', { name: 'Reenviar la invitación a Bruno Invitado Prueba' }),
+    ).toBeInTheDocument();
+    expect(
+      within(list).getByRole('button', { name: 'Cambiar nombre Ana Activa Prueba' }),
+    ).toBeInTheDocument();
+    expect(
+      within(list).getByRole('button', { name: 'Retirar del curso Ana Activa Prueba' }),
+    ).toBeInTheDocument();
     expect(await screen.findByLabelText('Delegado o delegada')).toBeInTheDocument();
+    expect(
+      screen.getByRole('checkbox', {
+        name: 'El delegado y el subdelegado pueden poner exámenes y entregas',
+      }),
+    ).toBeInTheDocument();
+    await expectNoA11yViolations(container);
   });
 
   it('quien imparte sin ser tutor no nombra delegados', async () => {
@@ -411,14 +431,16 @@ describe('admitir alumnos', () => {
     expect(api.requests.filter((r) => r.method === 'POST')).toEqual([]);
   });
 
-  it('quien solo es tutor no puede admitir', async () => {
-    openCourse(`/mi-curso/${COURSE_ID}/admitir`, [myCourse(['tutor'])]);
-    expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'No encontramos ese curso entre los tuyos',
-      }),
-    ).toBeInTheDocument();
+  it('quien solo es tutor también admite alumnos', async () => {
+    const { api, user } = openCourse(`/mi-curso/${COURSE_ID}/admitir`, [myCourse(['tutor'])]);
+    await screen.findByRole('heading', { level: 1, name: 'Invitar alumnos' });
+    await user.click(screen.getByLabelText('Correos del alumnado'));
+    await user.paste('nuevo.uno@alu.edu.gva.es');
+    await user.click(screen.getByRole('button', { name: 'Invitar 1 alumno' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('1 alumno nuevo invitado.');
+    expect(api.requests.find((r) => r.method === 'POST')?.body).toMatchObject({
+      emails: ['nuevo.uno@alu.edu.gva.es'],
+    });
   });
 });
 

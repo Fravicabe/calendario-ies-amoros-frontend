@@ -52,8 +52,9 @@ export function useManagedCourse(courseId: string): {
           roles: [],
           delegatesCanPublish: false,
           delegateSubjects: [],
-          teaches: true,
+          teaches: false,
           tutors: false,
+          managesStudents: true,
         }
       : undefined,
     isPending: adminCourse.isPending,

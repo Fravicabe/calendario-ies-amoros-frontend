@@ -5276,7 +5276,7 @@
           "Organización del centro"
         ],
         "summary": "Da de alta un profesor y le envía la invitación (administración)",
-        "description": "Correo `@edu.gva.es`. Si ya existe: `EMAIL_IN_USE`. Límite: 200 invitaciones al día por persona.",
+        "description": "Correo `@edu.gva.es`. Si ya hay una cuenta activa o invitada: `EMAIL_IN_USE`; si la cuenta estaba retirada, se reabre como profesor invitado. Límite: 200 invitaciones al día por persona.",
         "security": [
           {
             "session": [],
@@ -5708,7 +5708,7 @@
           "Organización del centro"
         ],
         "summary": "Invita a otra persona como administración (administración)",
-        "description": "Correo `@edu.gva.es` (solo la primera cuenta, creada en la primera configuración, puede ser de alumnado). Si ya existe: `EMAIL_IN_USE`.",
+        "description": "Correo `@edu.gva.es` (solo la primera cuenta, creada en la primera configuración, puede ser de alumnado). Si ya hay una cuenta activa o invitada: `EMAIL_IN_USE`; si la cuenta estaba retirada, se reabre como administración invitada.",
         "security": [
           {
             "session": [],
@@ -6188,8 +6188,8 @@
         "tags": [
           "Alumnado"
         ],
-        "summary": "Admite alumnos por correo (profesor que imparte en el curso, o administración)",
-        "description": "Hasta 100 correos. Responde con un resultado por correo: invitado, matriculado, ya matriculado o rechazado (con el motivo). Errores generales: `INVALID_SUBJECT`, `COURSE_ARCHIVED`.",
+        "summary": "Admite alumnos por correo (profesor que imparte en el curso, su tutor o administración)",
+        "description": "Hasta 100 correos. Responde con un resultado por correo: invitado, matriculado, ya matriculado o rechazado (con el motivo). El correo de una cuenta retirada (por ejemplo, una administración provisional ya cedida) se reabre como alumno invitado. Errores generales: `INVALID_SUBJECT`, `COURSE_ARCHIVED`.",
         "security": [
           {
             "session": [],
@@ -6285,7 +6285,7 @@
         "tags": [
           "Alumnado"
         ],
-        "summary": "Cambia el nombre de un alumno del curso (profesor que imparte en el curso, o administración)",
+        "summary": "Cambia el nombre de un alumno del curso (profesor que imparte en el curso, su tutor o administración)",
         "description": "El nombre provisional sale del correo, que suele ser una abreviatura. Es el de la cuenta: se ve en todos sus cursos.",
         "security": [
           {
@@ -6378,7 +6378,7 @@
         "tags": [
           "Alumnado"
         ],
-        "summary": "Retira a un alumno del curso (profesor que imparte en el curso, o administración)",
+        "summary": "Retira a un alumno del curso (profesor que imparte en el curso, su tutor o administración)",
         "description": "Pierde el acceso al instante. Si era delegado o subdelegado, deja de serlo.",
         "security": [
           {

@@ -1483,7 +1483,7 @@ export interface paths {
         put?: never;
         /**
          * Da de alta un profesor y le envía la invitación (administración)
-         * @description Correo `@edu.gva.es`. Si ya existe: `EMAIL_IN_USE`. Límite: 200 invitaciones al día por persona.
+         * @description Correo `@edu.gva.es`. Si ya hay una cuenta activa o invitada: `EMAIL_IN_USE`; si la cuenta estaba retirada, se reabre como profesor invitado. Límite: 200 invitaciones al día por persona.
          */
         post: {
             parameters: {
@@ -1862,7 +1862,7 @@ export interface paths {
         put?: never;
         /**
          * Invita a otra persona como administración (administración)
-         * @description Correo `@edu.gva.es` (solo la primera cuenta, creada en la primera configuración, puede ser de alumnado). Si ya existe: `EMAIL_IN_USE`.
+         * @description Correo `@edu.gva.es` (solo la primera cuenta, creada en la primera configuración, puede ser de alumnado). Si ya hay una cuenta activa o invitada: `EMAIL_IN_USE`; si la cuenta estaba retirada, se reabre como administración invitada.
          */
         post: {
             parameters: {
@@ -2326,8 +2326,8 @@ export interface paths {
         };
         put?: never;
         /**
-         * Admite alumnos por correo (profesor que imparte en el curso, o administración)
-         * @description Hasta 100 correos. Responde con un resultado por correo: invitado, matriculado, ya matriculado o rechazado (con el motivo). Errores generales: `INVALID_SUBJECT`, `COURSE_ARCHIVED`.
+         * Admite alumnos por correo (profesor que imparte en el curso, su tutor o administración)
+         * @description Hasta 100 correos. Responde con un resultado por correo: invitado, matriculado, ya matriculado o rechazado (con el motivo). El correo de una cuenta retirada (por ejemplo, una administración provisional ya cedida) se reabre como alumno invitado. Errores generales: `INVALID_SUBJECT`, `COURSE_ARCHIVED`.
          */
         post: {
             parameters: {
@@ -2417,7 +2417,7 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Retira a un alumno del curso (profesor que imparte en el curso, o administración)
+         * Retira a un alumno del curso (profesor que imparte en el curso, su tutor o administración)
          * @description Pierde el acceso al instante. Si era delegado o subdelegado, deja de serlo.
          */
         delete: {
@@ -2471,7 +2471,7 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Cambia el nombre de un alumno del curso (profesor que imparte en el curso, o administración)
+         * Cambia el nombre de un alumno del curso (profesor que imparte en el curso, su tutor o administración)
          * @description El nombre provisional sale del correo, que suele ser una abreviatura. Es el de la cuenta: se ve en todos sus cursos.
          */
         patch: {
